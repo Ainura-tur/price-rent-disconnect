@@ -2,7 +2,9 @@
 
 These scripts produce the four-city results of the December 2026 version of
 the paper: Figure 1 and Section 5, the held-out test in Section 6.4 and
-Table 5, and parts of Online Appendices S2 and S3. They read the analysis
+Table 5, parts of Online Appendices S2 and S3, the APRA instruments of
+Section 4.3 and Online Appendix S5, and the growth figures in the
+Introduction. They read the analysis
 panel, the index of rents on new leases and outputs of the R stages, so run
 the R pipeline first, at least stages 01, 02c, 02f and 04.
 
@@ -13,17 +15,17 @@ and `pyreadr` for `apra/pc_event.py` (`pip install -r analysis/requirements.txt`
 minutes on four cores. It writes over the files in `results/`, so `git diff`
 shows any change.
 
-From the repository root:
+To run the main scripts one at a time, from the repository root:
 
 ```sh
-OPENBLAS_NUM_THREADS=1 python analysis/run_matched_validation.py . results --draws 399 --workers 7
+OPENBLAS_NUM_THREADS=1 python analysis/run_matched_validation.py . results --draws 399 --workers 4
 OPENBLAS_NUM_THREADS=1 python analysis/run_sensitivity.py . results
 python analysis/plot_matched_validation.py results/full_block8.csv output/fig_common_control.pdf
 ```
 
 `results/` holds the files these commands write, as used in the paper. The
-first command takes hours on a few cores, because it refits the model on 399
-bootstrap draws; the other two take about a minute.
+first command refits the model on 399 bootstrap draws and takes a few
+minutes; the other two take about a minute.
 
 ## What the scripts do
 
@@ -79,28 +81,25 @@ the projections with Sydney's hedonic index of new-lease rents.
 
 ## Checks
 
-On 10 December 2026, with the repository's panel and index of rents on new
-leases (`01b` version 7), R 4.3.3 and Python 3.13 on Linux, these scripts
-reproduced every file in `results/` to within 1e-15, except three groups:
-- `benchmark_bootstrap.csv` and the bootstrap columns of
-  `matched_estimates.csv` and `matched_prediction.csv`, which were not rerun.
-  The point estimates and the prediction matched to within 1e-9.
-- `own_hedonic.csv` and `common_hedonic.csv`, whose input is not in the
-  repository (see below).
+On 11 December 2026 a full run of `run_all.sh` (Python 3.13, NumPy 2.5,
+SciPy 1.18, pandas 3.1) reproduced every file in `results/` to rounding error.
+The exception is 12 to 18 of the 399 bootstrap refits in
+`benchmark_bootstrap*.csv`, which stop at different points on the κ–η ridge;
+the percentiles do not change.
 
-## Not yet in the repository
+Later that day, a run from a fresh clone (R 4.3.3, Python 3.13, NumPy 2.5.3,
+SciPy 1.18.1, pandas 3.0.5, two cores) gave the same result. Point estimates
+and predictions matched the committed files to within 1e-7. In each
+bootstrap file, 55 to 66 of the 399 refits stopped at different points on the
+ridge; percentiles moved by at most 0.0015 (κ), and no number reported in the
+paper changed. `apra/pc_event.py` did not run, because it needs the NSW bond
+records.
 
-- `clean_rev/new_lease_rents_syd_hedonic.csv`, Sydney's hedonic index of
-  rents on new bonds, and the code that builds it from NSW Fair Trading's
-  rental bond lodgement records. Without the file, `run_sensitivity.py` skips
-  the hedonic check. The upper panel of Table S2.4 and the postcode comparison
-  in Online Appendix S2 also come from those records.
-- The held-out test with ω held at 0.35 and 0.16 (the other rows of
-  Table S2.1, and Figure S2.2).
-- The five-city projections with controls over the window and the model
-  re-estimated on them (the lower panel of Table S3.2, and Table S3.3).
+The upper panel of Table S2.4 (`01c_sydney_bond_index.R`) and the postcode
+comparison in Online Appendix S2 (`01d_sydney_bond_plots.R`) come from the NSW
+bond records, which are not in the repository.
 
-## Added for the v47 version (11 December 2026)
+## Other scripts
 
 `run_omega_variants.py` repeats the held-out test with the repricing rate ω
 estimated (0.63) or fixed at 0.35 or 0.16. It imports
@@ -132,9 +131,3 @@ panel from `output/panel_combined.csv`, `raw/ABS_LEND_HOUSING*.csv` and
 | `placebo.py` | printed | Do policy switches predict the pre-period change? |
 | `event2.py` | `results/instrument_search/event_signed.csv` | Stacked signed event study over four episodes |
 | `pc_event.py` | `results/instrument_search/postcode_event.csv` | Sydney postcodes by 2016 flat share, a reduced form. Reads `output/sydney_bond/bonds_clean.rds` from `01c_sydney_bond_index.R`, which needs the NSW bond records |
-
-On 11 December 2026 a full run of `run_all.sh` (Python 3.13, NumPy 2.5,
-SciPy 1.18, pandas 3.1) reproduced every file in `results/` to rounding error.
-The exception is 12 to 18 of the 399 bootstrap refits in
-`benchmark_bootstrap*.csv`, which stop at different points on the κ–η ridge;
-the percentiles do not change.
