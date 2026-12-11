@@ -42,6 +42,12 @@
 #                                  (2011-12 = 100), weight coverage
 #   clean_rev/new_lease_checks.txt coverage, weights, seasonality and checks
 #
+# Seasonal adjustment: each change less its city's mean change for that
+# quarter of the year, plus the city's mean change. DCJ's rent tables, which
+# give Sydney's changes from September 2017, are far more seasonal than its
+# earlier time series, so for Sydney both means are taken separately over
+# the changes to June 2017 and those from September 2017 (version 7).
+#
 # Sydney: four cells, Greater Sydney new bonds for all dwellings with one,
 # two, three, and four or more bedrooms.
 #   To June 2017: DCJ's time series of median rents, March 1990 to June
@@ -83,13 +89,15 @@ summarise <- dplyr::summarise; summarize <- dplyr::summarize
 arrange   <- dplyr::arrange;   count     <- dplyr::count
 lag       <- dplyr::lag
 
-SCRIPT_VERSION <- "version 6, 5 November 2026"   # written at the top of the checks file
+SCRIPT_VERSION <- "version 7, 10 December 2026"   # written at the top of the checks file
 
 RAW_REV   <- "raw_rev"
 CLEAN_REV <- "clean_rev"
 dir.create(CLEAN_REV, showWarnings = FALSE)
 
 MIN_COVER <- 0.5   # a quarter's change needs cells holding half the weight
+SYD_SEASON_SPLIT <- 2017L * 4L + 2L   # 2017Q3: Sydney's seasonal means are taken
+                                      # separately before and from this quarter
 MONTHS    <- c("Mar", "Jun", "Sep", "Dec")
 
 # Sydney before June 2017: "series" (DCJ's 1990-2017 time series) or "pdf"
@@ -563,9 +571,11 @@ weights_from_bonds <- function(cells) {
 }
 
 finish_index <- function(idx) {
-  idx |> arrange(city, qn) |> group_by(city) |>
+  idx |> arrange(city, qn) |>
     mutate(qtr = qn %% 4L + 1L,
-           dlog_sa = dlog - ave(dlog, qtr, FUN = function(v) mean(v, na.rm = TRUE)) +
+           season = city == "Sydney" & qn >= SYD_SEASON_SPLIT) |>
+    group_by(city, season) |>
+    mutate(dlog_sa = dlog - ave(dlog, qtr, FUN = function(v) mean(v, na.rm = TRUE)) +
              mean(dlog, na.rm = TRUE)) |>
     group_by(city) |>
     group_modify(function(g, key) {
@@ -748,6 +758,14 @@ for (cty in unique(idx$city)) {
   note(sprintf("%s: %d quarterly changes, %s to %s; lowest weight coverage %.2f; mean change by quarter of year %s",
                cty, sum(!is.na(g$dlog)), g$quarter[which(!is.na(g$dlog))[1]], tail(g$quarter, 1),
                min(g$cover, na.rm = TRUE), paste(sprintf("Q%d %+.4f", 1:4, sm), collapse = " ")))
+  if (cty == "Sydney") {
+    late <- g$year * 4L + g$qtr - 1L >= SYD_SEASON_SPLIT
+    s1 <- tapply(g$dlog[!late], g$qtr[!late], mean, na.rm = TRUE)
+    s2 <- tapply(g$dlog[late], g$qtr[late], mean, na.rm = TRUE)
+    note(sprintf("Sydney: mean change by quarter of year to %s, %s; from %s, %s (each period's means set its seasonal adjustment)",
+                 q_label(SYD_SEASON_SPLIT - 1L), paste(sprintf("Q%d %+.4f", 1:4, s1), collapse = " "),
+                 q_label(SYD_SEASON_SPLIT), paste(sprintf("Q%d %+.4f", 1:4, s2), collapse = " ")))
+  }
 }
 
 mri_file <- latest_file(file.path(RAW_REV, "vic"), "^tables_from_rental_report.*\\.xlsx$")
