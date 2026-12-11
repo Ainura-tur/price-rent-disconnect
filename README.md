@@ -94,13 +94,15 @@ November numbering; the tables here use the December numbering.
 | Python | `analysis/apra/` | APRA-instrumented projections with new-lease rents, the three-episode instruments, event studies and placebos: Tables S5.1–S5.2, Online Appendix S5, Section 4.3 |
 
 These R scripts are not in `run_all.R`. Run each from the repository root after
-`run_all.R --bootstrap`, in this order; each header lists what it reads and
-writes.
+`run_all.R`, in this order; each header lists what it reads and writes. None
+needs the bootstrap draws. Stages 1c and 1d need the NSW bond records (see
+"Rents on new leases" under Data); the other four run on the repository's
+files and take about seven minutes together.
 
 | Stage | Script | What it produces |
 |---|---|---|
 | 1c | `01c_sydney_bond_index.R` | Mix-adjusted Sydney indices from individual NSW bond records: `clean_rev/new_lease_rents_syd_{strat,hedonic}.csv` and `output/sydney_bond/` (Table S2.4). Needs the records in `raw_rev/nsw/bonds/` |
-| 1d | `01d_sydney_bond_plots.R` | Exploratory figures for the Sydney check (not in the paper) |
+| 1d | `01d_sydney_bond_plots.R` | Exploratory figures for the Sydney check (not in the paper), and the postcode comparison in Online Appendix S2 (`output/sydney_bond/postcode_changes.csv`) |
 | 2g | `02g_pandemic_window_tests.R` | Rent responses for subsets of lending innovations around the pandemic (Table S3.1) |
 | 2h | `02h_window_tightness.R` | Responses with controls for rental tightness over the projection window, four and five cities (Table S3.2) |
 | 4e | `04e_window_matching.R` | The model estimated on targets with window controls (Table S3.3); `04_model_matching.R` takes `LP_FILE`, `OUT_TAG` and `FIX_CHI` for this |
@@ -177,11 +179,20 @@ lie between 0.02 and 0.68, against 0.03 to 0.66 in Online Appendix S7.3.
 
 On 10 December 2026, stages 01, 02c, 02f and 04 with R 4.3.3 on Linux, and the
 Python scripts, reproduced Tables S2.2–S2.3 and the four-city results with the
-version 7 index of rents on new leases. `analysis/README.md` lists what that
-check covered. On 11 December 2026, `sh analysis/run_all.sh` with Python 3.13
-reproduced every file in `results/` to rounding error, except that 12 to 18 of
-the 399 bootstrap refits of the model stop at different points on the κ–η
-ridge; the percentiles do not change.
+version 7 index of rents on new leases. On 11 December 2026,
+`sh analysis/run_all.sh` with Python 3.13 reproduced every file in `results/`
+to rounding error, except that 12 to 18 of the 399 bootstrap refits of the
+model stop at different points on the κ–η ridge; the percentiles do not change.
+
+Later on 11 December 2026, a fresh clone of the repository ran
+`Rscript run_all.R`, stages 2g, 2h and both 4e scripts, and
+`sh analysis/run_all.sh` without errors, with R 4.3.3 and Python 3.13 on
+Linux, in under an hour on two cores. It reproduced Tables 2, 3, S1.1, S2.1,
+S3.1, S3.2, S3.3 and S7.1, the estimates and distances in Table 4, the growth
+figures in the Introduction, and every file in `results/`
+(`analysis/README.md` gives the details). It did not run stages 1b to 1d,
+which need data the repository does not hold, or the bootstrap and the Monte
+Carlo (`--bootstrap`).
 
 Optional:
 - `ivcrtest` for `03g_cr_endpoints.R`:
@@ -280,12 +291,14 @@ licences: CC BY 4.0, except CC BY 3.0 Australia for the Queensland RTA.
 
 The check of Sydney's index in Online Appendix S2 uses individual rental bond
 lodgement records from NSW Fair Trading. Those from 2021 onward are published
-under a Creative Commons Attribution licence; those for 2016 to 2020 were
-released to the authors under the Government Information (Public Access) Act
-2009 (application 26/52455). The repository holds the code
-(`01c_sydney_bond_index.R`) and the resulting hedonic index
-(`clean_rev/new_lease_rents_syd_hedonic.csv`), but not the records, which are
-available from NSW Fair Trading. To rebuild the index, save them in
+under a Creative Commons Attribution licence, as annual files on NSW Fair
+Trading's [Rental bond data](https://www.nsw.gov.au/housing-and-construction/rental-forms-surveys-and-data/rental-bond-data)
+page; those for 2016 to 2020 were released to the authors under the
+Government Information (Public Access) Act 2009 (application 26/52455). The
+repository holds the code (`01c_sydney_bond_index.R`) and the resulting
+hedonic index (`clean_rev/new_lease_rents_syd_hedonic.csv`, with its
+attribution in [`clean_rev/README.md`](clean_rev/README.md)), but not the
+records, which are available from NSW Fair Trading. To rebuild the index, save them in
 `raw_rev/nsw/bonds/` as `RentalBond_Lodgements_Year_YYYY.xlsx`.
 
 ## Citation

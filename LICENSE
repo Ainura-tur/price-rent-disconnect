@@ -22,9 +22,12 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 SCOPE: This MIT licence applies ONLY to the software in this repository (the R
-scripts, the targets pipeline, and the LaTeX source authored by the copyright
-holders). It does NOT apply to the raw data files under raw/, which are the
-property of their respective sources and remain subject to those sources'
-terms: ABS data under CC BY 4.0; RBA data under the RBA Financial Data terms;
-BIS data under the BIS terms of permitted use. See raw/README.md for the
-per-file attribution and licence details.
+scripts, the Python scripts in analysis/, the targets pipeline, and the LaTeX
+source authored by the copyright holders). It does NOT apply to the raw data
+files under raw/, which are the property of their respective sources and
+remain subject to those sources' terms: ABS data under CC BY 4.0; RBA data
+under the RBA Financial Data terms; BIS data under the BIS terms of permitted
+use. See raw/README.md for the per-file attribution and licence details. Nor
+does it apply to the indices of rents on new leases in clean_rev/, which
+remain subject to the terms of the data they are built from; see
+clean_rev/README.md.

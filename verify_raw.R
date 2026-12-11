@@ -12,7 +12,7 @@
 #
 # Usage (from project root):
 #   Rscript verify_raw.R
-# Exit status 0 if all expected inputs are present, 1 otherwise — so it can gate
+# Exit status 0 if all expected inputs are present, 1 otherwise, so it can gate
 # a run:  Rscript verify_raw.R && Rscript run_all.R
 # =============================================================================
 
@@ -77,7 +77,7 @@ stray_abs <- abs_present[!(abs_present %in% expected) &
                          !(punct_key(abs_present) %in% matched_keys)]
 
 # --- Report ------------------------------------------------------------------
-cat("verify_raw.R — checking", RAW, "/\n")
+cat("verify_raw.R: checking", RAW, "/\n")
 cat(strrep("-", 60), "\n")
 
 ok_files <- intersect(expected, present)
@@ -85,7 +85,7 @@ cat(sprintf("Present and canonical : %d / %d expected inputs\n",
             length(ok_files), length(expected)))
 
 if (length(punct)) {
-  cat("\nRENAME NEEDED (punctuation variant found — see raw/README.md):\n")
+  cat("\nRENAME NEEDED (punctuation variant found; see raw/README.md):\n")
   for (e in names(punct))
     cat(sprintf("  have: %s\n  ->    %s\n", punct[[e]], e))
 }
@@ -97,7 +97,7 @@ if (length(missing)) {
 
 stray_known <- intersect(present, known_strays)
 if (length(stray_known)) {
-  cat("\nKNOWN NON-INPUTS present (safe to leave; NOT committed — raw/README.md):\n")
+  cat("\nKNOWN NON-INPUTS present (safe to leave; NOT committed, see raw/README.md):\n")
   for (s in stray_known) cat("  ", s, "\n")
 }
 
