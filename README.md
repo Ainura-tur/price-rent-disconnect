@@ -1,9 +1,7 @@
-# Investor Lending, New Leases, and the Price–Rent Disconnect in Australia
+# Who Pays First? Tenure Choice, Lease Repricing, and the Price--Rent Disconnect in Australia
 
-Replication package for the paper *Investor Lending, New Leases, and the
-Price–Rent Disconnect in Australia* (December 2026 version). The November 2026
-version had the title *Credit, Fundamentals, and the Price–Rent Disconnect in
-Australian Housing Markets: Evidence from Five Capital Cities, 2006–2025*.
+Replication package for the paper *Who Pays First? Tenure Choice, Lease Repricing, and the Price--Rent
+Disconnect in Australia* (December 2026 version). 
 
 The paper asks where the gap between dwelling prices and CPI rents opens after
 investor loan commitments grow faster than controls predict. It builds indices
