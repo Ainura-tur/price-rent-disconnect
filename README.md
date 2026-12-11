@@ -1,8 +1,7 @@
-# Credit, Fundamentals, and the Price–Rent Disconnect in Australian Housing Markets
+# Who Pays First? Tenure Choice, Lease Repricing, and the Price--Rent Disconnect in Australia
 
-Replication package for the paper *Credit, Fundamentals, and the Price–Rent
-Disconnect in Australian Housing Markets: Evidence from Five Capital Cities,
-2006–2025*.
+Replication package for the paper *Who Pays First? Tenure Choice, Lease Repricing, and the Price--Rent
+Disconnect in Australia*.
 
 The paper models a city housing market in which investors price dwellings under
 a collateral constraint while rents clear against renter incomes, reprice only as
