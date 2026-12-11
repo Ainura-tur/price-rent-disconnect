@@ -20,8 +20,8 @@ library(dplyr); library(tidyr); library(ggplot2); library(zoo); library(readr)
 # Use the project's shared paths/filenames when run inside the pipeline; fall
 # back to standalone definitions so the script still runs from raw/ without a
 # panel rebuild (its original design). 00_setup.R defines F_OMAD, OUTDIR, RAW.
-if (file.exists("00_setup.R")) {
-  source("00_setup.R")
+if (file.exists("code/00_setup.R")) {
+  source("code/00_setup.R")
   OMAD <- F_OMAD                 # raw/ABS_OMAD_VISA_..._AUS_Q.csv
   OUT  <- OUTDIR                 # output/
 } else {

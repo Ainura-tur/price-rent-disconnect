@@ -16,7 +16,7 @@
 # Standard errors: Driscoll-Kraay (HC0, maxlag 4) unless stated.
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({
   library(plm); library(lmtest); library(sandwich); library(car)
 })

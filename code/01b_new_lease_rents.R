@@ -73,7 +73,7 @@
 #   Weights: new bonds by bedrooms in the rent tables, September 2017 on.
 #     The time series and the PDFs have no bond counts by bedrooms.
 #
-# Run from the repository folder: Rscript 01b_new_lease_rents.R
+# Run from the repository folder: Rscript code/01b_new_lease_rents.R
 
 suppressPackageStartupMessages({
   library(readxl)

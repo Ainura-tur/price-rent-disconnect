@@ -17,7 +17,7 @@
 #         output/mc_small_*.rds (chunks of 25 pseudo-samples)
 # =============================================================================
 
-source("04_model_matching.R")   # model, targets (m_data, W), estimates (th, J0, lo, hi)
+source("code/04_model_matching.R")   # model, targets (m_data, W), estimates (th, J0, lo, hi)
 suppressPackageStartupMessages(library(parallel))
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)

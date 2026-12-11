@@ -9,8 +9,8 @@
 #         March 2008 to March 2017). Saved to raw_rev/nsw/dcj_pdf/.
 #
 # Run from the repository folder:
-#   Rscript fetch_rent_reports.R          # both sources
-#   Rscript fetch_rent_reports.R sa       # one source
+#   Rscript code/extras/fetch_rent_reports.R          # both sources
+#   Rscript code/extras/fetch_rent_reports.R sa       # one source
 #
 # Files already saved are skipped, so rerun the script after any failure.
 # Each source writes inventory.csv next to its files. A file counts as saved

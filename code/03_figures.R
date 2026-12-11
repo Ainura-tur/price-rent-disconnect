@@ -7,7 +7,7 @@
 #         output/fig_transmission.{pdf,png} (Figure 1; needs no data).
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 library(ggplot2); library(plm); library(lmtest); library(sandwich)
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)

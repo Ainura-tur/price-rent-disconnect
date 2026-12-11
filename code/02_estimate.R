@@ -28,7 +28,7 @@ recode <- dplyr::recode;       rename    <- dplyr::rename
 summarise <- dplyr::summarise; summarize <- dplyr::summarize
 arrange <- dplyr::arrange;     count     <- dplyr::count;  lag <- dplyr::lag
 
-source("00_setup.R")
+source("code/00_setup.R")
 library(plm); library(lmtest); library(sandwich)
 HAS_FIXEST <- requireNamespace("fixest", quietly = TRUE)   # only for the superseded Bartik IV (section 5)
 

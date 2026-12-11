@@ -25,7 +25,7 @@ recode <- dplyr::recode;       rename    <- dplyr::rename
 summarise <- dplyr::summarise; summarize <- dplyr::summarize
 arrange <- dplyr::arrange;     count     <- dplyr::count;  lag <- dplyr::lag
 
-source("00_setup.R")
+source("code/00_setup.R")
 
 ANCHOR <- as.yearqtr("2024 Q3")   # last_hist: existing panel ends here
 

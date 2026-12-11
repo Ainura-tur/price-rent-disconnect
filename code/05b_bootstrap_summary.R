@@ -8,7 +8,7 @@
 #   output/fig_model_counterfactual.png  counterfactual with bootstrap bands
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({ library(ggplot2) })
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)

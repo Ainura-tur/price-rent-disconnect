@@ -1,48 +1,36 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# run_all.R  --  master script for the rent/price divergence pipeline
+# run_all.R  --  runs every R stage of the replication package
 #
-# Pipeline (each stage reads the panel from 01 and earlier stages' outputs):
-#   00_setup.R       constants, paths, namespace, helpers      (sourced, not a step)
-#   01_build_panel.R price reconstruction + combined + extended panel
-#   01b_new_lease_rents.R  rents on new leases from the state bond reports in
-#                    raw_rev/ (Online Appendix F); skipped if raw_rev/ is absent
-#   02_estimate.R    Tables 3-4, Table C.1, rolling R^2, Appendix E robustness
-#   02a_migration_granularity.R  migration-disaggregation robustness
-#   02c_sa_additions.R  price momentum, dynamic rent equation (omega), local
-#                    projections (Figure 5, Figure E.1), channel test, checks
-#   02d_sa_tables.R  Tables C.2-C.3, stacked tests, seasonal, Sydney, cash rate,
-#                    Tables 1-2 summary statistics, Table E.1 unit-root tests
-#   02f_new_lease_tests.R  new-lease rents against the model (Figure 6,
-#                    Tables F.1-F.2); reads clean_rev/new_lease_rents.csv
-#                    (committed; 01b rebuilds it)
-#   03_figures.R     Figure 1 and descriptive figures (Figures 2-4)
-#   03f_missing_figures.R  APRA instruments: Table D.1, Figures D.1-D.2
-#   03g_cr_endpoints.R     MCUB valid-range endpoints (needs the ivcrtest package)
-#   04_model_matching.R    model estimation, decomposition, counterfactual
-#   04b_identification.R   distance profiles and sensitivity (identification)
-#   04d_purchase_volumes.R investor purchase volumes and loan numbers (Section
-#                          6.3, Table 6); uses R/fast_solver.R once it matches
-#                          04's solver
-#   05_bootstrap.R         block bootstrap of the model, 22 chunks of draws, each
-#                          in its own R process (six at once on Windows)
-#   05c_small_sample.R     small-sample Monte Carlo built on the bootstrap draws
-#   05b_bootstrap_summary.R  Tables 5 and 7 intervals, bands on Figures 7 and 9
-#                    These three take most of the run time, so they run only
-#                    with --bootstrap.
-#   04c_inflation.R  credit conditions and measured inflation (Section 6.7,
-#                    Figure 10); reads the bootstrap draws, so it runs after them,
-#                    or in a later run that finds a full set in output/
-#   06_paper_figures.R  redraws Figures 5, 7-9, D.1-D.2 and E.1-E.2 in one style
-#                    from saved results; runs last, because earlier stages write
-#                    older versions of the same files
+# Usage, from the repository root (the folder that holds this file):
+#   Rscript run_all.R               every stage except the bootstrap
+#   Rscript run_all.R --bootstrap   also the bootstrap and the Monte Carlo
+# From the R console, with the repository root as the working directory:
+#   system2(file.path(R.home("bin"), "Rscript"), c("run_all.R", "--bootstrap"))
 #
-# Usage:  Rscript run_all.R               all stages except the bootstrap
-#         Rscript run_all.R --bootstrap   all stages including the bootstrap
-# From the R console, with the project folder as the working directory:
-#         system2(file.path(R.home("bin"), "Rscript"), c("run_all.R", "--bootstrap"))
+# The stage scripts are in code/. README.md maps each table and figure to the
+# script and the output file behind it. The stages, in the order they run:
+#   verify_raw.R       checks that raw/ holds the expected inputs
+#   01                 the analysis panel, clean/panel_combined.{rds,csv}
+#   01b                indices of rents on new leases from the state bond
+#                      reports; only if raw_rev/ exists, since the repository
+#                      holds the index (clean_rev/new_lease_rents.csv)
+#   01c, 01d           the Sydney check on individual bond records; only if
+#                      the records are in raw_rev/nsw/bonds/
+#   02, 02a, 02c, 02d  five-city estimates and supporting checks
+#   02f, 02g, 02h      new-lease rents, subsets of innovations, window controls
+#   03, 03f, 03g       descriptive figures, APRA instruments, MCUB endpoints
+#                      (03g only if the ivcrtest package is installed)
+#   04, 04b, 04d       the model: estimates, identification, purchase volumes
+#   04e (two scripts)  the model on targets with controls over the window
+#   05, 05c, 05b       bootstrap, Monte Carlo, intervals; only with --bootstrap
+#   04c                credit and measured inflation; reads the bootstrap draws
+#   06                 redraws the paper's figures; runs last, because earlier
+#                      stages write older versions of the same files
+# Comments inside the stage scripts use the numbering of the November 2026
+# version of the paper.
 # =============================================================================
-source("00_setup.R")   # constants, paths, namespace protection, helpers
+source("code/00_setup.R")   # constants, paths, namespace protection, helpers
 
 options(warn = 1)      # print warnings as they happen, so they reach the log
 
@@ -84,33 +72,39 @@ run_step <- function(script) {
 # single "session ended" line). Wrapping the body fixes that and lets the driver
 # below capture every step's output to the log.
 main <- function() {
-  # Rents on new leases (Online Appendix F): 01b builds
-  # clean_rev/new_lease_rents.csv from the state bond reports in raw_rev/,
-  # which the repository does not hold (README.md lists the sources). The
-  # repository includes that file, so without raw_rev/ 01b is skipped and 02f
-  # runs on the committed copy.
+  # Rents on new leases: 01b builds clean_rev/new_lease_rents.csv from the
+  # state bond reports in raw_rev/, which the repository does not hold
+  # (README.md lists the sources). The repository includes that file, so
+  # without raw_rev/ 01b is skipped and the later stages use the committed copy.
+  # 01c and 01d need NSW Fair Trading's individual bond records in
+  # raw_rev/nsw/bonds/; 01c rebuilds clean_rev/new_lease_rents_syd_hedonic.csv.
   steps <- "01_build_panel.R"
   if (dir.exists("raw_rev")) steps <- c(steps, "01b_new_lease_rents.R")
   else cat("\n(raw_rev/ not found; skipping 01b_new_lease_rents.R, which rebuilds clean_rev/new_lease_rents.csv from the bond reports listed in README.md.)\n")
+  if (length(list.files(file.path("raw_rev", "nsw", "bonds"), pattern = "lodgement.*\\.xlsx$", ignore.case = TRUE)))
+    steps <- c(steps, "01c_sydney_bond_index.R", "01d_sydney_bond_plots.R")
+  else cat("\n(No NSW bond records in raw_rev/nsw/bonds/; skipping 01c_sydney_bond_index.R and 01d_sydney_bond_plots.R.)\n")
   steps <- c(steps, "02_estimate.R", "02a_migration_granularity.R",
              "02c_sa_additions.R", "02d_sa_tables.R")
   if (dir.exists("raw_rev") || file.exists(file.path("clean_rev", "new_lease_rents.csv")))
-    steps <- c(steps, "02f_new_lease_tests.R")
-  else cat("\n(clean_rev/new_lease_rents.csv not found; skipping 02f_new_lease_tests.R.)\n")
+    steps <- c(steps, "02f_new_lease_tests.R", "02g_pandemic_window_tests.R", "02h_window_tightness.R")
+  else cat("\n(clean_rev/new_lease_rents.csv not found; skipping 02f, 02g and 02h.)\n")
   steps <- c(steps, "03_figures.R", "03f_missing_figures.R")
   if (requireNamespace("ivcrtest", quietly = TRUE)) steps <- c(steps, "03g_cr_endpoints.R")
   else cat("\n(ivcrtest not installed; skipping 03g_cr_endpoints.R. Install with\n",
            " remotes::install_github('Ainura-tur/ivcrtest').)\n")
-  steps <- c(steps, "04_model_matching.R", "04b_identification.R", "04d_purchase_volumes.R")
-  
+  steps <- c(steps, "04_model_matching.R", "04b_identification.R", "04d_purchase_volumes.R",
+             "04e_window_matching.R", "04e_chi_check.R")
+  steps <- file.path("code", steps)
+
   # Pre-flight: verify raw/ inputs before running anything.
   # verify_raw.R is read-only and calls quit() with status 0/1. We run it in a
   # separate R process so its quit() does not end THIS session, and gate the run
   # on its exit status: a missing or mis-named input stops the pipeline here with
   # a clear message rather than failing deep inside stage 01.
-  if (file.exists("verify_raw.R")) {
+  if (file.exists(file.path("code", "verify_raw.R"))) {
     cat("\n>>> PRE-FLIGHT: verify_raw.R\n")
-    r <- run_r("verify_raw.R")
+    r <- run_r(file.path("code", "verify_raw.R"))
     writeLines(r$out)
     if (r$status != 0) {
       cat("\n!! Pre-flight check failed (see above). Fix raw/ inputs and re-run.\n")
@@ -125,7 +119,7 @@ main <- function() {
   # Block bootstrap: each chunk of 30 draws runs in its own R process and is
   # saved as output/boot_b<block>_<first>_<last>.rds, so an interrupted run
   # resumes where it stopped. 399 draws with blocks of 8 quarters and 120 each
-  # with blocks of 4 and 12 (Section 5.6).
+  # with blocks of 4 and 12 (Table 4 and Figure 3).
   if (RUN_BOOT) {
     chunks <- list()
     for (bt in list(c(8, 399), c(4, 120), c(12, 120)))
@@ -141,7 +135,7 @@ main <- function() {
     run_batch <- function(batch, cl = NULL) {
       cat(sprintf(">>> bootstrap %s ( %s )\n", format(Sys.time()),
                   paste(sapply(batch, function(x) sprintf("block %d draws %d-%d", x[1], x[2], x[3])), collapse = ", ")))
-      args <- lapply(batch, function(x) c("05_bootstrap.R", x))
+      args <- lapply(batch, function(x) c(file.path("code", "05_bootstrap.R"), x))
       res <- if (is.null(cl)) lapply(args, run_r)
              else tryCatch(parallel::clusterApply(cl, args, run_r, rscript = RSCRIPT),
                            error = function(e) { cat("!!", conditionMessage(e), "\n"); NULL })
@@ -173,12 +167,13 @@ main <- function() {
     if (boot_ok && length(todo))
       for (batch in split(todo, ceiling(seq_along(todo) / max(1L, length(cl))))) run_batch(batch, cl)
     if (!is.null(cl)) parallel::stopCluster(cl)
-    results <- c(results, "05_bootstrap.R" = boot_ok)
-    # 05c sources 04_model_matching.R, which redraws Figures 7 and 9 without bands,
-    # so 05b, which draws them with bands, must run after it. Both need every chunk.
+    results <- c(results, "code/05_bootstrap.R" = boot_ok)
+    # 05c sources 04_model_matching.R, which redraws the model figures without
+    # bands, so 05b, which draws them with bands, must run after it. Both need
+    # every chunk.
     if (boot_ok) {
-      results <- c(results, "05c_small_sample.R" = run_step("05c_small_sample.R"))
-      results <- c(results, "05b_bootstrap_summary.R" = run_step("05b_bootstrap_summary.R"))
+      results <- c(results, "code/05c_small_sample.R" = run_step("code/05c_small_sample.R"))
+      results <- c(results, "code/05b_bootstrap_summary.R" = run_step("code/05b_bootstrap_summary.R"))
     }
     steps <- names(results)
   }
@@ -187,17 +182,17 @@ main <- function() {
   # full set exists. 06 redraws eight figures that 02c, 03_figures, 03f, 04,
   # 04b, 05c and 05b also write, so it runs last.
   have_draws <- length(list.files("output", pattern = "^boot_b8_\\d+_\\d+\\.rds$")) > 0
-  if (have_draws && (!RUN_BOOT || isTRUE(results[["05_bootstrap.R"]])))
-    results <- c(results, "04c_inflation.R" = run_step("04c_inflation.R"))
+  if (have_draws && (!RUN_BOOT || isTRUE(results[["code/05_bootstrap.R"]])))
+    results <- c(results, "code/04c_inflation.R" = run_step("code/04c_inflation.R"))
   else cat("\n(no full set of bootstrap draws in output/; skipping 04c_inflation.R. Run with --bootstrap.)\n")
-  results <- c(results, "06_paper_figures.R" = run_step("06_paper_figures.R"))
+  results <- c(results, "code/06_paper_figures.R" = run_step("code/06_paper_figures.R"))
   steps <- names(results)
 
   cat("\n=============================================================\n  SUMMARY\n")
   for (i in seq_along(steps)) cat(sprintf("  [%s] %s\n", if (results[i]) "OK " else "FAIL", steps[i]))
   cat("\n  Outputs: clean/panel_combined.{rds,csv}; output/est_*, robust_*, sa_*,\n")
   cat("           sa2_*, lpiv_apra.csv, new_lease_*, model_*, purchase_*, boot_* and fig_*.png;\n")
-  cat("           clean_rev/new_lease_*.csv from 01b. See README.md\n")
+  cat("           clean_rev/new_lease_*.csv from 01b and 01c. See README.md\n")
   cat("           for which file holds each table and figure.\n")
   
   invisible(all(results))
@@ -233,7 +228,7 @@ tryCatch({
 
   # Which copy of each script ran, for the record.
   cat("\n---- script checksums (first 8 characters of the MD5) ----\n")
-  scripts <- c(sort(list.files(pattern = "[.]R$")), sort(list.files("R", pattern = "[.]R$", full.names = TRUE)))
+  scripts <- c("run_all.R", sort(list.files("code", pattern = "[.]R$", full.names = TRUE, recursive = TRUE)))
   cat(sprintf("  %s  %s\n", substr(unname(tools::md5sum(scripts)), 1, 8), scripts), sep = "")
   
   ok_all <- main()   # <- all step output is captured here, inside the sink

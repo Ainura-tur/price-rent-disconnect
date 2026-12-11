@@ -15,7 +15,7 @@
 # every pass/fail verdict in Table D.1.
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({ library(plm); library(lmtest); library(ggplot2) })
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)

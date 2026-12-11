@@ -16,7 +16,7 @@
 #         output/fig_model_profile.png
 # =============================================================================
 
-source("04_model_matching.R")   # model, targets, estimates and fit_best()
+source("code/04_model_matching.R")   # model, targets, estimates and fit_best()
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)
 select    <- dplyr::select;    filter    <- dplyr::filter

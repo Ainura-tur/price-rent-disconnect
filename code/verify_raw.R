@@ -11,9 +11,9 @@
 #               (e.g. the superseded all-groups OMAD export, or a wrong export)
 #
 # Usage (from project root):
-#   Rscript verify_raw.R
+#   Rscript code/verify_raw.R
 # Exit status 0 if all expected inputs are present, 1 otherwise, so it can gate
-# a run:  Rscript verify_raw.R && Rscript run_all.R
+# a run:  Rscript code/verify_raw.R && Rscript run_all.R
 # =============================================================================
 
 RAW <- "raw"

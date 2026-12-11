@@ -46,7 +46,7 @@
 # rent responses in N6 are unchanged.
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({
   library(dplyr); library(zoo); library(plm); library(lmtest); library(sandwich); library(ggplot2)
 })
