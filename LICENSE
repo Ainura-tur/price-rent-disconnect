@@ -22,7 +22,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 SCOPE: This MIT licence applies ONLY to the software in this repository (the R
-scripts, the Python scripts in analysis/, the targets pipeline, and the LaTeX
+scripts in run_all.R and code/, the Python scripts in analysis/, and the LaTeX
 source authored by the copyright holders). It does NOT apply to the raw data
 files under raw/, which are the property of their respective sources and
 remain subject to those sources' terms: ABS data under CC BY 4.0; RBA data

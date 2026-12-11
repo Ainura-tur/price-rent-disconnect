@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run every Python script, after the R pipeline (Rscript run_all.R --bootstrap).
+# Run every Python script, after the R stages (Rscript run_all.R).
 # Usage, from the repository root:  sh analysis/run_all.sh [WORKERS]
 # Writes to results/, over the copies the paper uses; git diff shows any change.
 # About five minutes on four cores, most of it the four bootstrap runs.

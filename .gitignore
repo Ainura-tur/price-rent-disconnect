@@ -1,6 +1,3 @@
-# --- targets cache -----------------------------------------------------------
-_targets/
-
 # --- regenerated artefacts (rebuilt by the pipeline; do not commit) ----------
 clean/
 clean_rev/*

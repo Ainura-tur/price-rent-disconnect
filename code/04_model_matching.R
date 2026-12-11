@@ -23,7 +23,7 @@
 # restart R (or rm() them) before running the paper's estimates again.
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({
   library(plm); library(lmtest); library(sandwich); library(ggplot2)
 })

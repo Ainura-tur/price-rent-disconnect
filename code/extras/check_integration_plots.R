@@ -18,8 +18,8 @@ library(dplyr); library(tidyr); library(ggplot2); library(zoo)
 # Shared paths/constants from setup when present; else stand alone against the
 # project layout. Defining these BEFORE the read fixes an ordering bug in the
 # original (CLEAN/CITY_LEVELS were referenced above their definition).
-if (file.exists("00_setup.R")) {
-  source("00_setup.R")                       # CLEAN, OUTDIR, CITIES, as.yearqtr
+if (file.exists("code/00_setup.R")) {
+  source("code/00_setup.R")                       # CLEAN, OUTDIR, CITIES, as.yearqtr
   OUT         <- OUTDIR
   CITY_LEVELS <- CITIES
 } else {

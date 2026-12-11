@@ -41,7 +41,7 @@ recode <- dplyr::recode;       rename    <- dplyr::rename
 summarise <- dplyr::summarise; summarize <- dplyr::summarize
 arrange <- dplyr::arrange;     count     <- dplyr::count;  lag <- dplyr::lag
 
-source("00_setup.R")
+source("code/00_setup.R")
 library(plm); library(lmtest); library(sandwich)
 
 # Driscoll-Kraay vcov, identical to 02_estimate.R line 136. dk_coeftest() comes

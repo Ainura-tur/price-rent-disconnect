@@ -10,9 +10,9 @@
 #   4. recomputes the model impulse responses, the decomposition of the
 #      twelve-quarter wedge, and the counterfactual tightening.
 #
-# Usage: Rscript 05_bootstrap.R <block> <first draw> <last draw>
+# Usage: Rscript code/05_bootstrap.R <block> <first draw> <last draw>
 #        writes output/boot_b<block>_<first>_<last>.rds.
-#   or:  source("05_bootstrap.R"), with no arguments, as from RStudio
+#   or:  source("code/05_bootstrap.R"), with no arguments, as from RStudio
 #        runs every chunk of 30 draws with blocks of 8 quarters (draws 1 to 399)
 #        that output/ lacks: the same chunks as run_all.R --bootstrap, which
 #        reuses them. Each chunk is saved as it finishes, so a stopped run
@@ -23,11 +23,11 @@
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) %in% 1:2)
-  stop("Give the block and the first and last draw, e.g. Rscript 05_bootstrap.R 8 1 30, ",
+  stop("Give the block and the first and last draw, e.g. Rscript code/05_bootstrap.R 8 1 30, ",
        "or no arguments to run the missing chunks with blocks of 8.", call. = FALSE)
 BLOCK <- if (length(args) == 3) as.integer(args[1]) else 8L
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({ library(parallel) })
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)

@@ -17,16 +17,16 @@
 # 2026). It reads the pipeline's own output/ rather than frozen copies, starts
 # afresh on every run, and writes Table 6. The model definitions come from
 # 04_model_matching.R, so they cannot drift from the baseline, and
-# R/fast_solver.R must reproduce 04's solver before it replaces it.
+# code/fast_solver.R must reproduce 04's solver before it replaces it.
 #
 # Reads:  output/sa_B_omega.csv, output/sa_C_lp.csv (02c),
-#         output/model_estimates.csv (04), 04_model_matching.R, R/fast_solver.R,
+#         output/model_estimates.csv (04), 04_model_matching.R, code/fast_solver.R,
 #         clean/panel_combined.rds (01), and the ABS lending file F_LEND in raw/
 # Writes: output/purchase_sensitivity.csv, output/purchase_paths.csv,
 #         output/purchase_volumes.txt, output/table_purchase_volumes.tex
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({
   library(readr)
 })
@@ -57,7 +57,7 @@ stopifnot(length(m_data) == 38)
 # ---- Model definitions from 04 (definitions only; 04's estimation does not run) -
 defs <- c("solve_path", "credit_path", "model_irf", "lo", "hi", "pn", "LOGP", "SU",
           "to_u", "to_z", "fit_ls", "fit_best", "rand_start", "basins")
-for (ex in parse("04_model_matching.R")) {
+for (ex in parse("code/04_model_matching.R")) {
   if (is.call(ex) && identical(ex[[1]], as.name("<-")) &&
       as.character(ex[[2]])[1] %in% defs) eval(ex)
 }
@@ -67,7 +67,7 @@ original_theta <- read_csv(file.path(OUTDIR, "model_estimates.csv"), show_col_ty
 stopifnot(length(original_theta) == 7)
 
 # ---- Faster solver, checked against 04's ----------------------------------------
-source(file.path("R", "fast_solver.R"), local = TRUE)
+source(file.path("code", "fast_solver.R"), local = TRUE)
 original_solver <- solve_path
 gap <- vapply(1:10, function(i) {
   a <- list(phi = 0.96^(0:(TT - 1)), eps = 0.01, kappa = runif(1, 0.02, 1),

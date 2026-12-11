@@ -57,7 +57,7 @@
 # Version 2, 8 December 2026: adds tight_chi0, ONLY and the inflation comparison.
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({
   library(dplyr); library(zoo); library(plm)
 })
@@ -167,7 +167,7 @@ run_04 <- function(lp_file, tag, fix_chi = NA_real_) {
   env$LP_FILE <- lp_file; env$OUT_TAG <- tag; env$FIX_CHI <- fix_chi
   logf <- file.path(OUTDIR, paste0("model_log", if (nzchar(tag)) tag else "_base", ".txt"))
   sink(logf); on.exit(sink(), add = TRUE)
-  source("04_model_matching.R", local = env)
+  source("code/04_model_matching.R", local = env)
   invisible(env)
 }
 runs <- list(base       = list(targets = "base",  lp = "sa_C_lp.csv",              tag = "",                   chi = NA_real_),
@@ -280,5 +280,5 @@ write.csv(left_join(cmp, infl, by = "variant"), file.path(OUTDIR, "window_matchi
 if (RUN_INFLATION) for (v in c("mig", "tight_chi0")) {
   cat("\nInflation (04c_inflation.R):", v, "\n")
   env <- new.env(); env$OUT_TAG <- tags[[v]]
-  source("04c_inflation.R", local = env)
+  source("code/04c_inflation.R", local = env)
 }

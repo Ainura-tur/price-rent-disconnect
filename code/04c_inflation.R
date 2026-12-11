@@ -28,7 +28,7 @@
 # running the paper's version again.
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({ library(ggplot2) })
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)
@@ -52,7 +52,7 @@ outw <- function(name) file.path(OUTDIR, sub("(\\.[a-z]+)$", paste0(WTAG, "\\1")
 # They are evaluated in their own environment, with the paper's targets and no
 # fixed chi, so that an LP_FILE or FIX_CHI left in the R session cannot reach
 # them; only OUT_TAG, which says whose estimates to read, is passed on.
-ex <- parse("04_model_matching.R")
+ex <- parse("code/04_model_matching.R")
 stop_at <- which(sapply(ex, function(e) grepl("^Js <-", paste(deparse(e), collapse = ""))))[1]
 M <- new.env(parent = environment())
 M$LP_FILE <- file.path(OUTDIR, "sa_C_lp.csv"); M$OUT_TAG <- OUT_TAG; M$FIX_CHI <- NA_real_

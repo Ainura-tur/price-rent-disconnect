@@ -52,7 +52,7 @@ DSD-encoded names are the volatile part on a data refresh.
 
 `01b_new_lease_rents.R` reads the bond reports of four state agencies from
 `raw_rev/`, not from `raw/`. They are not committed (about 180 MB). The main
-README.md lists each source and where to download it; `fetch_rent_reports.R`
+README.md lists each source and where to download it; `code/extras/fetch_rent_reports.R`
 downloads the South Australian workbooks and the NSW report PDFs. The index
 that `01b` builds from them, `clean_rev/new_lease_rents.csv`, is committed;
 `clean_rev/README.md` gives its sources, licences and attribution.
@@ -114,9 +114,9 @@ already have clean names and are not renamed.
   so a fresh export can be dropped in and the pipeline rerun.
 
 On any refresh: edit `TARGET_END` and, if filenames changed, `F_LEND`/`F_OMAD`/
-`F_D2` in `00_setup.R`; update the hand-typed `cash_path` in `01_build_panel.R`;
-then `targets::tar_make()` (or `Rscript run_all.R`). See "Refreshing data next
-quarter" in `STRUCTURE.md`.
+`F_D2` in `code/00_setup.R`; update the hand-typed `cash_path` in
+`code/01_build_panel.R`; then `Rscript run_all.R`. See "Refreshing data next
+quarter" in `docs/STRUCTURE.md`.
 
 ## Provisional values
 

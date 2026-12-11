@@ -22,7 +22,7 @@
 # estimated the migration version under the paper's file names).
 # =============================================================================
 
-source("00_setup.R")
+source("code/00_setup.R")
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)
 select    <- dplyr::select;    filter    <- dplyr::filter
@@ -42,7 +42,7 @@ if (length(missing)) stop("Cannot find ", paste(missing, collapse = ", "), " in 
 # They read the targets in LP_FILE, so each version gets its own environment,
 # with LP_FILE, OUT_TAG and FIX_CHI set there and nowhere else. The tag only
 # satisfies 04's guard on untagged runs; nothing here is written under it.
-ex <- parse("04_model_matching.R")
+ex <- parse("code/04_model_matching.R")
 stop_at <- which(sapply(ex, function(e) grepl("^Js <-", paste(deparse(e), collapse = ""))))[1]
 load_model <- function(v) {
   env <- new.env(parent = globalenv())

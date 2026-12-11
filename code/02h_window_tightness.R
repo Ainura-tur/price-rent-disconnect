@@ -49,7 +49,7 @@
 # =============================================================================
 
 if (!exists("NL_FILE")) NL_FILE <- file.path("clean_rev", "new_lease_rents.csv")
-inputs  <- c("00_setup.R", file.path("clean", "panel_combined.rds"), NL_FILE)
+inputs  <- c("code/00_setup.R", file.path("clean", "panel_combined.rds"), NL_FILE)
 missing <- inputs[!file.exists(inputs)]
 if (length(missing)) {
   stop("Cannot find ", paste(missing, collapse = ", "), "\n  in the working directory ", getwd(),
@@ -57,7 +57,7 @@ if (length(missing)) {
        "\n  if clean/panel_combined.rds is missing, or set NL_FILE to the new-lease file.", call. = FALSE)
 }
 
-source("00_setup.R")
+source("code/00_setup.R")
 suppressPackageStartupMessages({
   library(dplyr); library(zoo); library(plm); library(sandwich); library(ggplot2)
 })
