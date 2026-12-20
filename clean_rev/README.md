@@ -46,3 +46,10 @@ accuracy and for any use made of them.
 
 The attribution column uses the wording that DCJ and the RTA ask for on their
 copyright pages. The repository's MIT licence covers the code, not this file.
+
+## Archived index for the v54 forecast evaluation
+
+`table1_rent_index_v54.csv` preserves the quarterly aggregate agreed-rent
+index vintage used in Table 1, with city and quarter identifiers. It uses the
+published bond-median sources and attribution described above. The forecast
+script uses this series with the quarterly panel from stage 01.

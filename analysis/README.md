@@ -1,16 +1,15 @@
-# Four-city analysis (Python)
+# Four-city analysis for v54
 
 These scripts produce the four-city results of the December 2026 version of
-the paper: Figure 1 and Section 5, the held-out test in Section 6.4 and
-Table 5, and parts of Online Appendices S2 and S3. They read the analysis
+the paper: Figure 1, the forecasts in Table 1, the held-out test in Table 5,
+and parts of Online Appendices S2 and S3. They read the analysis
 panel, the index of rents on new leases and outputs of the R stages, so run
 the R pipeline first, at least stages 01, 02c, 02f and 04.
 
 Requirements: Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib,
 and `pyreadr` for `terminal_date_check.py` (`pip install -r analysis/requirements.txt`).
 
-`sh analysis/run_all.sh` runs every script below in order, in about five
-minutes on four cores. It writes over the files in `results/`, so `git diff`
+`sh analysis/run_all.sh` runs the Python analyses listed in the script. It writes over the files in `results/`, so `git diff`
 shows any change.
 
 From the repository root:
@@ -24,6 +23,48 @@ python analysis/plot_matched_validation.py results/full_block8.csv output/fig_co
 `results/` holds the files these commands write, as used in the paper. The
 first command takes hours on a few cores, because it refits the model on 399
 bootstrap draws; the other two take about a minute.
+
+## Table 1 in v54
+
+From the repository root, build `clean/panel_combined.csv` with the R
+stages. If only Table 1 is needed, run `Rscript 01_build_panel.R`.
+Then run:
+
+```sh
+Rscript analysis/run_rent_forecasts.R . results
+```
+
+The script reads `clean_rev/table1_rent_index_v54.csv`, which preserves
+the agreed-rent index series used for the forecasts in v54. Training
+observations enter the expanding sample only after their four-quarter
+targets have been realised. `results/table1_panel_a.csv` gives the
+forecast RMSE ratios and one-sided Clark–West p-values. The four-city
+p-value uses the mean adjusted loss differential within each target
+quarter before applying the four-lag Newey–West covariance.
+`results/table1_panel_b.csv` gives the in-sample coefficients and
+t-statistics, with four-lag Newey–West or Driscoll–Kraay HC0 standard
+errors. `results/table1_pooled_forecasts.csv` gives the pooled model
+comparison in the table note.
+
+## Table 5 in v54
+
+After generating the R estimation targets, run the existing held-out
+fit over the rates reported in Table 5:
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+for omega in 0.07 0.10 0.16 0.25 0.29 0.35 est; do
+  python analysis/run_omega_variants.py . results --omega "$omega" --draws 399 --workers 4
+done
+```
+
+`est` re-estimates the repricing rate from the dynamic CPI-rent equation
+and gives the table's 0.63 row after rounding. For each rate,
+`results/matched_prediction_omega_*.csv` gives `new_predicted` at
+horizons 4, 8 and 12. The `error_lo` and `error_hi` columns give the
+pointwise band, and `simultaneous_lo` and `simultaneous_hi` give the
+simultaneous band across horizons. The detailed estimated-rate
+intervals appear in Online Appendix Table S2.4.
 
 ## What the scripts do
 
@@ -71,7 +112,7 @@ the projections with Sydney's hedonic index of new-lease rents.
 | `full_block8.csv` | Figure 1, Section 5, and the common-control paragraph of Online Appendix S3 |
 | `full_block12.csv` | Online Appendix S3, bands with twelve-quarter blocks |
 | `pre2020_block8.csv` | Online Appendix S3, windows ending by 2019 |
-| `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` | Section 6.4, Table 5, and the estimated-ω row of Table S2.1 |
+| `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` | Section 6.4, Table 5 (estimated rate) and the intervals in Table S2.4 |
 | `outcome_specific_pandemic.csv` | Table S3.1 |
 | `own_window.csv`, `own_window_changes.csv` | Table S3.2, upper panel, and the text of Online Appendix S3 |
 | `common_window.csv`, `common_window_changes.csv` | Online Appendix S3, common-control paragraph |
@@ -107,7 +148,7 @@ estimated (0.63) or fixed at 0.35 or 0.16. It imports
 `run_matched_validation.py` and reuses its bootstrap seed, so the resampled
 quarters match. It writes `fit_four_city_omega_*.csv`,
 `matched_prediction_omega_*.csv` and `benchmark_bootstrap_omega_*.csv`
-(Table S2.1, and the bootstrap interval for ω in Online Appendix S2).
+(Table S2.4 and the bootstrap interval for ω in Online Appendix S2).
 `plot_omega_variants.py` draws Figure S2.2 from them.
 
 `intro_growth_figures.py` prints the growth of dwelling prices, CPI rents,

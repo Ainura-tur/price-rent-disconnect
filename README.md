@@ -21,6 +21,7 @@ From the repository root:
 ```sh
 Rscript run_all.R               # every R stage except the bootstrap (about 20 minutes)
 Rscript run_all.R --bootstrap   # also the bootstrap and the Monte Carlo (about an hour)
+Rscript analysis/run_rent_forecasts.R . results  # v54 Table 1
 pip install -r analysis/requirements.txt
 sh analysis/run_all.sh          # every Python script (about five minutes on four cores)
 ```
@@ -87,9 +88,9 @@ November numbering; the tables here use the December numbering.
 | 4c | `04c_inflation.R` | Credit conditions and measured inflation (not in the December version) |
 | 6 | `06_paper_figures.R` | Redraws Figures 2, 3, S6.1 and S7.1 in one style, at the size each prints |
 | Python | `analysis/run_matched_validation.py` | Four-city projections in the common-control design (Figure 1, Section 5, Online Appendix S3) and the held-out test (Section 6.4, Table 5) |
-| Python | `analysis/run_sensitivity.py` | Subsets of innovations and controls over the projection window (Tables S3.1–S3.2), Sydney's hedonic index (Table S2.4) |
+| Python | `analysis/run_sensitivity.py` | Subsets of innovations and controls over the projection window (Tables S3.1–S3.2), Sydney's hedonic index (Table S2.5) |
 | Python | `analysis/plot_matched_validation.py` | Figure 1 |
-| Python | `analysis/run_omega_variants.py`, `analysis/plot_omega_variants.py` | The held-out test with ω estimated or fixed at 0.35 or 0.16: Table S2.1, Figure S2.2, the bootstrap interval for ω in Online Appendix S2 |
+| Python | `analysis/run_omega_variants.py`, `analysis/plot_omega_variants.py` | The held-out test with ω estimated or fixed at 0.35 or 0.16: Table S2.4, Figure S2.2, the bootstrap interval for ω in Online Appendix S2 |
 | Python | `analysis/intro_growth_figures.py` | Growth of prices, CPI rents, wages and new-lease rents in the Introduction (printed) |
 | Python | `analysis/apra/` | APRA-instrumented projections for the three reported instrument sets (three measures, national timing, exposure), with new-lease rents, the checks of the main set, the exposure event study and the pre-trend placebo: Tables S5.1–S5.2, Online Appendix S5, Section 4.3 |
 | Python | `analysis/terminal_date_check.py` | The terminal-date check in Sections 6.2 and 6.4: responses with the model solved to quarter 400 instead of 200, at the point estimates and in the 399 five-city bootstrap draws, and all 399 draws re-estimated with each date |
@@ -100,7 +101,7 @@ writes.
 
 | Stage | Script | What it produces |
 |---|---|---|
-| 1c | `01c_sydney_bond_index.R` | Mix-adjusted Sydney indices from individual NSW bond records: `clean_rev/new_lease_rents_syd_{strat,hedonic}.csv` and `output/sydney_bond/` (Table S2.4). Needs the records in `raw_rev/nsw/bonds/` |
+| 1c | `01c_sydney_bond_index.R` | Mix-adjusted Sydney indices from individual NSW bond records: `clean_rev/new_lease_rents_syd_{strat,hedonic}.csv` and `output/sydney_bond/` (Table S2.5). Needs the records in `raw_rev/nsw/bonds/` |
 | 1d | `01d_sydney_bond_plots.R` | Exploratory figures for the Sydney check (not in the paper) |
 | 2g | `02g_pandemic_window_tests.R` | Rent responses for subsets of lending innovations around the pandemic (Table S3.1) |
 | 2h | `02h_window_tightness.R` | Responses with controls for rental tightness over the projection window, four and five cities (Table S3.2) |
@@ -124,20 +125,21 @@ holds the files the paper uses.
 
 | Paper | File |
 |---|---|
-| Figure 1, Section 5 | `results/full_block8.csv`; figure drawn by `analysis/plot_matched_validation.py` |
+| Table 1, Forecasting CPI Rents | `results/table1_panel_a.csv`, `results/table1_panel_b.csv` and `results/table1_pooled_forecasts.csv` |
+| Figure 1, Four-City Results | `results/full_block8.csv`; figure drawn by `analysis/plot_matched_validation.py` |
 | Table 2 | `output/est_rent.txt`, `output/est_rent_mg.txt` (columns 1–2); `output/sa_B_rent.txt`, `output/sa_B_omega.csv` (column 3 and Panel B) |
 | Table 3 | `output/sa_A_price.txt` |
 | Figure 2 | `output/sa_C_lp.csv`, `output/fig_lp_irf_adjusted.png` |
 | Table 4, Figure 3 | `output/model_estimates.csv`, `output/model_fit.csv`, `output/boot_summary.csv`, `output/fig_model_fit.png` |
-| Section 6.4, Table 5 | `results/matched_estimates.csv`, `results/matched_prediction.csv`, `results/benchmark_bootstrap.csv` |
+| Table 5, Predicting four-city new-lease rents | Reported repricing grid commands in [the analysis guide](analysis/README.md#table-5-in-v54) |
 | Introduction, growth figures | printed by `analysis/intro_growth_figures.py` |
 | Section 4.3, instrumented responses | `results/instrument_search/ext_lpiv.csv`, `results/instrument_search/common3.csv`, `results/apra/common_results.csv` |
 | Figure A.1 | TikZ code in `manuscript/Rental_disconnect47.tex` (`03_figures.R` draws an earlier version, `output/fig_transmission.pdf`) |
 | Tables S1.1–S1.2 | `output/sa2_S8_summary.txt` (`table1`, `table2`) |
 | Tables S2.2–S2.3, Figure S2.1 | `output/new_lease_tests.txt`, `output/new_lease_lp.csv`, `output/new_lease_boot.csv`, `output/fig_new_lease_lp.png`; the index itself in `clean_rev/new_lease_rents.csv` |
-| Table S2.1, Figure S2.2 | `results/matched_prediction_omega_{est,0.35,0.16}.csv`, `results/fit_four_city_omega_*.csv`; figure drawn by `analysis/plot_omega_variants.py` |
+| Table S2.4, Figure S2.2 | `results/matched_prediction_omega_{est,0.35,0.16}.csv`, `results/fit_four_city_omega_*.csv`; figure drawn by `analysis/plot_omega_variants.py` |
 | ω and its bootstrap interval in Online Appendix S2 | `results/benchmark_bootstrap_omega_est.csv` |
-| Table S2.4 | Upper panel: `output/sydney_bond/sydney_bond_checks.txt`, `sydney_bond_index.csv` (01c). Lower panel: `results/own_hedonic.csv`, `results/common_hedonic.csv` |
+| Table S2.5 | Upper panel: `output/sydney_bond/sydney_bond_checks.txt`, `sydney_bond_index.csv` (01c). Lower panel: `results/own_hedonic.csv`, `results/common_hedonic.csv` |
 | Table S3.1 | `results/outcome_specific_pandemic.csv`; also `output/pandemic_tests.txt` (02g) |
 | Table S3.2 | Upper panel: `results/own_window.csv`, `results/own_window_changes.csv`. Lower panel: `output/window_tightness_5city.csv` and `window_tightness.txt` (02h) |
 | Online Appendix S3, common-control paragraph | `results/full_block8.csv`, `results/full_block12.csv`, `results/pre2020_block8.csv`, `results/common_window.csv` |
