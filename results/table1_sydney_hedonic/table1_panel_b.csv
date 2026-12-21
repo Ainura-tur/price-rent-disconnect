@@ -1,0 +1,21 @@
+"period","benchmark","city","observations","coefficient","t_statistic"
+"Before 2020","Own past","Sydney",46,0.338221188179706,5.33182501588244
+"Before 2020","Own past","Melbourne",46,0.210780479647137,4.86663829128142
+"Before 2020","Own past","Brisbane",24,-0.104222684375951,-0.824834110652612
+"Before 2020","Own past","Adelaide",39,0.116605944642505,3.26750182574409
+"Before 2020","Own past","Four cities",155,0.222545031869729,4.74823218959205
+"All targets","Own past","Sydney",70,0.435771910778396,6.92438350282333
+"All targets","Own past","Melbourne",70,0.321424416626008,7.19482068527037
+"All targets","Own past","Brisbane",48,0.608241744692085,5.23820794317006
+"All targets","Own past","Adelaide",63,0.268490432925539,4.35743874530697
+"All targets","Own past","Four cities",251,0.37726883240857,6.24802845238552
+"Before 2020","Fundamentals","Sydney",46,0.33932067087685,5.7875412336682
+"Before 2020","Fundamentals","Melbourne",46,0.287133633764314,4.58754223239416
+"Before 2020","Fundamentals","Brisbane",24,-0.0681168462150993,-1.1235604285528
+"Before 2020","Fundamentals","Adelaide",39,0.0166299812389934,0.367976802637787
+"Before 2020","Fundamentals","Four cities",155,0.210690065702767,4.94576859470984
+"All targets","Fundamentals","Sydney",70,0.462230752824095,5.03116900071232
+"All targets","Fundamentals","Melbourne",70,0.387235720241158,7.53549273499326
+"All targets","Fundamentals","Brisbane",48,0.585520443662369,3.92901223532872
+"All targets","Fundamentals","Adelaide",63,0.214759302277499,3.39869495233873
+"All targets","Fundamentals","Four cities",251,0.436252704634882,6.30527079399922

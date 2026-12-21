@@ -1,9 +1,21 @@
-# Reproduce Table 1 of v54 from the quarterly panel and the archived rent index.
-# From the repository root: Rscript analysis/run_rent_forecasts.R . results
+# Table 1: does annual growth in new-lease rents predict CPI rent growth a year
+# ahead? Reads clean/panel_combined.csv (01_build_panel.R) and an index of rents
+# on new leases in clean_rev/. Writes table1_panel_a.csv (out-of-sample RMSE
+# ratios and Clark-West p-values), table1_panel_b.csv (in-sample coefficients)
+# and table1_pooled_forecasts.csv (the pooled model in the table note).
+#
+# From the repository root:
+#   Rscript analysis/run_rent_forecasts.R . results
+# The optional third argument names another index file in clean_rev/. Section 6
+# repeats the evaluation with Sydney's hedonic index:
+#   Rscript analysis/run_rent_forecasts.R . results/table1_sydney_hedonic new_lease_rents_syd_hedonic.csv
+# The default, new_lease_rents_table1.csv, matches new_lease_rents.csv except
+# for Sydney's seasonal adjustment; clean_rev/README.md explains the difference.
 
 args <- commandArgs(trailingOnly = TRUE)
 repo <- if (length(args) >= 1L) args[[1L]] else "."
 output <- if (length(args) >= 2L) args[[2L]] else file.path(repo, "results")
+index_file <- if (length(args) >= 3L) args[[3L]] else "new_lease_rents_table1.csv"
 cities <- c("Sydney", "Melbourne", "Brisbane", "Adelaide")
 benchmarks <- list(
   "Own past" = c("cpi_annual", "cpi_quarterly"),
@@ -14,9 +26,9 @@ quarter_number <- function(x) {
   as.integer(round(4 * as.numeric(zoo::as.yearqtr(gsub(" ", "", x), "%YQ%q"))))
 }
 
-forecast_panel <- function(repo) {
+forecast_panel <- function(repo, index_file) {
   panel <- read.csv(file.path(repo, "clean", "panel_combined.csv"))
-  leases <- read.csv(file.path(repo, "clean_rev", "table1_rent_index_v54.csv"))
+  leases <- read.csv(file.path(repo, "clean_rev", index_file))
   panel$q <- quarter_number(panel$quarter)
   leases$q <- quarter_number(leases$quarter)
   combined <- merge(panel, leases[, c("city", "q", "index_sa")], by = c("city", "q"))
@@ -138,7 +150,7 @@ summarise_in_sample <- function(panel, benchmark, predictors) {
   }))
 }
 
-panel <- forecast_panel(repo)
+panel <- forecast_panel(repo, index_file)
 forecasts <- lapply(benchmarks, function(predictors) expanding_forecasts(panel, predictors))
 panel_a <- do.call(rbind, lapply(names(benchmarks), function(benchmark) {
   summarise_forecasts(forecasts[[benchmark]]$city, benchmark)

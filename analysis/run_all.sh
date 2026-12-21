@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run every Python script, after the R pipeline (Rscript run_all.R --bootstrap).
+# Run every script in analysis/, after the R pipeline (Rscript run_all.R --bootstrap).
 # Usage, from the repository root:  sh analysis/run_all.sh [WORKERS]
 # Writes to results/, over the copies the paper uses; git diff shows any change.
 # About eight minutes on four cores, most of it bootstrap refits.
@@ -11,6 +11,10 @@ PY=${PYTHON:-python3}
 
 echo "== Introduction: growth figures"
 $PY analysis/intro_growth_figures.py .
+
+echo "== Table 1 and Section 6: forecasts of CPI rent growth, also with Sydney's hedonic index"
+Rscript analysis/run_rent_forecasts.R . results
+Rscript analysis/run_rent_forecasts.R . results/table1_sydney_hedonic new_lease_rents_syd_hedonic.csv
 
 echo "== Figure 2, Section 5, Section 8.4, Table 5"
 $PY analysis/run_matched_validation.py . results --draws 399 --workers "$W"
