@@ -115,8 +115,8 @@ already have clean names and are not renamed.
 
 On any refresh: edit `TARGET_END` and, if filenames changed, `F_LEND`/`F_OMAD`/
 `F_D2` in `code/00_setup.R`; update the hand-typed `cash_path` in
-`code/01_build_panel.R`; then `Rscript run_all.R`. See "Refreshing data next
-quarter" in `docs/STRUCTURE.md`.
+`code/01_build_panel.R`; then `Rscript run_all.R`. See "Adding later data" in
+`docs/notes.md`.
 
 ## Provisional values
 

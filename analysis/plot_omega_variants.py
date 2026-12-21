@@ -1,7 +1,7 @@
 """Plot the four-city fit and the held-out prediction under three repricing rates.
 Usage: python analysis/plot_omega_variants.py RESULTS_DIR OUTPUT.png
 RESULTS_DIR holds the CSVs of run_omega_variants.py (results/).
-The paper prints the PNG (manuscript/fig_heldout_omega.png)."""
+The paper prints the PNG as Figure S2.2."""
 import sys
 from pathlib import Path
 import pandas as pd

@@ -2,7 +2,8 @@
 # Run every script in analysis/, after the R pipeline (Rscript run_all.R --bootstrap).
 # Usage, from the repository root:  sh analysis/run_all.sh [WORKERS]
 # Writes to results/, over the copies the paper uses; git diff shows any change.
-# About eight minutes on four cores, most of it bootstrap refits.
+# Most of the run time goes to bootstrap refits of the model: about a minute and a
+# half for each repricing rate on two cores.
 set -e
 cd "$(dirname "$0")/.."
 W=${1:-4}
@@ -20,8 +21,8 @@ echo "== Figure 2, Section 5, Section 8.4, Table 5"
 $PY analysis/run_matched_validation.py . results --draws 399 --workers "$W"
 $PY analysis/plot_matched_validation.py results/full_block8.csv output/fig_common_control.pdf
 
-echo "== Table S2.4, Figure S2.2 and the interval for omega in Table S2.2: three repricing rates"
-for o in est 0.35 0.16; do
+echo "== Table 5, Table S2.4, Figure S2.2 and the interval for omega in Table S2.2: the held-out test at each repricing rate"
+for o in est 0.35 0.29 0.25 0.16 0.10 0.07; do
   $PY analysis/run_omega_variants.py . results --omega "$o" --workers "$W"
 done
 $PY analysis/plot_omega_variants.py results output/fig_heldout_omega.png

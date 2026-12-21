@@ -1,4 +1,4 @@
-"""Plot the common-control paths and simultaneous gap bands used in the manuscript."""
+"""Plot the common-control paths and simultaneous gap bands of Figure 2."""
 import argparse
 from pathlib import Path
 import matplotlib
