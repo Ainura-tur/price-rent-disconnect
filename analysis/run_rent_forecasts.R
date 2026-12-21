@@ -2,8 +2,10 @@
 # ahead? Reads clean/panel_combined.csv (01_build_panel.R) and the index of
 # rents on new leases, clean_rev/new_lease_rents.csv (01b_new_lease_rents.R).
 # Writes table1_panel_a.csv (out-of-sample RMSE ratios, both RMSEs in percentage
-# points and Clark-West p-values), table1_panel_b.csv (in-sample coefficients)
-# and table1_pooled_forecasts.csv (the pooled model in the table note).
+# points and Clark-West p-values), table1_panel_b.csv (in-sample coefficients),
+# table1_pooled_forecasts.csv (the pooled model in the table note) and
+# table1_settings.csv (Panel A with at least 24 or 32 training observations
+# instead of 16, and with eight Newey-West lags instead of four).
 #
 # From the repository root:
 #   Rscript analysis/run_rent_forecasts.R . results
@@ -74,14 +76,14 @@ forecast_errors <- function(formula, training, evaluation) {
   )
 }
 
-expanding_forecasts <- function(panel, predictors) {
+expanding_forecasts <- function(panel, predictors, min_training = 16L) {
   formula <- stats::reformulate(predictors, "cpi_ahead")
   evaluation <- panel[panel$target >= quarter_number("2014Q1"), ]
   by_origin <- lapply(split(evaluation, evaluation$origin), function(rows) {
     origin <- rows$origin[1L]
     # A four-quarter target enters training only after its final quarter has arrived.
     training <- panel[panel$target <= origin, ]
-    eligible <- names(which(table(training$city) >= 16L))
+    eligible <- names(which(table(training$city) >= min_training))
     rows <- rows[rows$city %in% eligible, ]
     if (!nrow(rows)) return(NULL)
     by_city <- lapply(split(rows, rows$city), function(row) {
@@ -103,7 +105,7 @@ rmse_ratio <- function(errors) {
   sqrt(mean(errors$augmented_error^2) / mean(errors$benchmark_error^2))
 }
 
-clark_west_p <- function(errors, pooled) {
+clark_west_p <- function(errors, pooled, lags = 4L) {
   adjusted <- with(errors, benchmark_error^2 - augmented_error^2 +
                    (benchmark_error - augmented_error)^2)
   if (pooled) {
@@ -111,11 +113,11 @@ clark_west_p <- function(errors, pooled) {
     adjusted <- as.numeric(tapply(adjusted, errors$target, mean))
   }
   fit <- stats::lm(adjusted ~ 1)
-  se <- sqrt(sandwich::NeweyWest(fit, lag = 4L, prewhite = FALSE, adjust = FALSE)[1L, 1L])
+  se <- sqrt(sandwich::NeweyWest(fit, lag = lags, prewhite = FALSE, adjust = FALSE)[1L, 1L])
   stats::pnorm(stats::coef(fit)[[1L]] / se, lower.tail = FALSE)
 }
 
-summarise_forecasts <- function(errors, benchmark) {
+summarise_forecasts <- function(errors, benchmark, lags = 4L) {
   before <- errors$target < quarter_number("2020Q1")
   periods <- list(
     "2014-2025" = errors, "2014-2019" = errors[before, ], "2020-2025" = errors[!before, ]
@@ -125,13 +127,13 @@ summarise_forecasts <- function(errors, benchmark) {
     do.call(rbind, lapply(c(cities, "Four cities"), function(city) {
       pooled <- city == "Four cities"
       rows <- if (pooled) sample else sample[sample$city == city, ]
-      display <- !(city == "Brisbane" && period == "2014-2019")
+      display <- nrow(rows) >= 12L   # Brisbane has 5 targets in 2014-2019
       data.frame(
         period = period, benchmark = benchmark, city = city, observations = nrow(rows),
         rmse_ratio = if (display) rmse_ratio(rows) else NA_real_,
         rmse_benchmark = if (display) rmse(rows$benchmark_error) else NA_real_,
         rmse_new_lease = if (display) rmse(rows$augmented_error) else NA_real_,
-        clark_west_p = if (display) clark_west_p(rows, pooled) else NA_real_
+        clark_west_p = if (display) clark_west_p(rows, pooled, lags) else NA_real_
       )
     }))
   }))
@@ -177,10 +179,22 @@ pooled <- data.frame(
   rmse_ratio = unname(vapply(forecasts, function(result) rmse_ratio(result$pooled), numeric(1L)))
 )
 
+# Settings. The training window expands, so each forecast uses the same data at any
+# minimum. A higher minimum only drops the earliest forecasts of each city.
+settings <- do.call(rbind, lapply(c(16L, 24L, 32L), function(min_training) {
+  do.call(rbind, lapply(names(benchmarks), function(benchmark) {
+    errors <- expanding_forecasts(panel, benchmarks[[benchmark]], min_training)$city
+    do.call(rbind, lapply(c(4L, 8L), function(lags) {
+      cbind(min_training = min_training, lags = lags, summarise_forecasts(errors, benchmark, lags))
+    }))
+  }))
+}))
+
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
 utils::write.csv(panel_a, file.path(output, "table1_panel_a.csv"), row.names = FALSE, na = "")
 utils::write.csv(panel_b, file.path(output, "table1_panel_b.csv"), row.names = FALSE)
 utils::write.csv(pooled, file.path(output, "table1_pooled_forecasts.csv"), row.names = FALSE)
+utils::write.csv(settings, file.path(output, "table1_settings.csv"), row.names = FALSE, na = "")
 
 cat("Index of rents on new leases:", index_path, "\n")
 cat("\nTable 1, Panel A: RMSE with new-lease growth relative to the benchmark, both RMSEs in percentage points,\n")
@@ -191,4 +205,8 @@ cat("\nTable 1, Panel B: coefficient on annual new-lease growth and its t-statis
 print(transform(panel_b, coefficient = round(coefficient, 3), t_statistic = round(t_statistic, 2)), row.names = FALSE)
 cat("\nTable 1 note: pooled model with city fixed effects, 2014-2025\n")
 print(transform(pooled, rmse_ratio = round(rmse_ratio, 3)), row.names = FALSE)
-cat("\nWrote table1_panel_a.csv, table1_panel_b.csv and table1_pooled_forecasts.csv to", output, "\n")
+cat("\nPanel A for 2014-2025 with other minimum training samples and Newey-West lags\n")
+print(transform(settings[settings$period == "2014-2025",
+                         c("min_training", "lags", "benchmark", "city", "observations", "rmse_ratio", "clark_west_p")],
+                rmse_ratio = round(rmse_ratio, 3), clark_west_p = round(clark_west_p, 3)), row.names = FALSE)
+cat("\nWrote table1_panel_a.csv, table1_panel_b.csv, table1_pooled_forecasts.csv and table1_settings.csv to", output, "\n")
