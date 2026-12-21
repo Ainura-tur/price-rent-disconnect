@@ -194,7 +194,7 @@ summ <- function(name, keep, B = BOOT_B) {
   D  <- boot_variant(fr, B)
   gap_pe <- pe[, "nl"] - pe[, "cpi"]
   G  <- D[, , "nl"] - D[, , "cpi"]
-  ok <- stats::complete.cases(G)
+  ok <- check_draws(stats::complete.cases(G), name)
   G  <- G[ok, , drop = FALSE]
   sdG <- apply(G, 2, sd)
   pw <- t(apply(G, 2, quantile, c(0.05, 0.95), names = FALSE))

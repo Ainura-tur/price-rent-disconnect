@@ -34,9 +34,10 @@ load_block <- function(bl) {
          paste(basename(f), collapse = ", "),
          ". Move any test chunk out of the folder, or rerun a missing one.")
   B <- do.call(rbind, lapply(f, readRDS))
-  # 05_bootstrap.R drops a draw whose estimation fails, so a shortfall is not an error.
+  # 05_bootstrap.R drops a draw whose estimation fails, so a small shortfall is not an error.
   if (nrow(B) != rg[nrow(rg), 2])
     warning("boot_b", bl, ": ", nrow(B), " draws, not ", rg[nrow(rg), 2], " (some draws failed)")
+  check_draws(seq_len(rg[nrow(rg), 2]) <= nrow(B), paste0("boot_b", bl))
   B
 }
 q90 <- function(x) quantile(x, c(0.05, 0.95), na.rm = TRUE)

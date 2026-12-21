@@ -136,3 +136,15 @@ dk_se <- function(m, maxlag = 4) sqrt(diag(plm::vcovSCC(m, type = "HC0", maxlag 
 # Driscoll-Kraay coefficient table (coef, SE, t, p) for a plm fit.
 dk_coeftest <- function(m, maxlag = 4)
   lmtest::coeftest(m, vcov = function(x) plm::vcovSCC(x, type = "HC0", maxlag = maxlag))
+
+# ---- Bootstrap guard --------------------------------------------------------
+# One rule for every bootstrap: an interval or a band needs at least 95 percent
+# of its draws. `usable` is TRUE for each draw that gives an estimate. Returns
+# `usable`, so a stage can wrap the line that computes it.
+MIN_SHARE <- 0.95
+check_draws <- function(usable, what) {
+  if (mean(usable) < MIN_SHARE)
+    stop(sprintf("%s: only %d of %d bootstrap draws are usable", what, sum(usable), length(usable)),
+         call. = FALSE)
+  usable
+}

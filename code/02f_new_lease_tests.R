@@ -474,7 +474,7 @@ if (BOOT_B > 0) {
       }
     }
   }
-  ok <- stats::complete.cases(matrix(draws, BOOT_B))
+  ok <- check_draws(stats::complete.cases(matrix(draws, BOOT_B)), "N7")
   D  <- draws[ok, , , drop = FALSE]
   q90 <- function(v) quantile(v, c(0.05, 0.95), names = FALSE)
   best_w  <- apply(D, 1, function(z) grid_w[which.min(rms_grid(z[, "cpi"], z[, "nl"]))])
