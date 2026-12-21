@@ -12,7 +12,8 @@ Requirements: R with `dplyr`, `zoo`, `sandwich` and `plm` for
 `run_rent_forecasts.R` and `run_lead_correlations.R`;
 Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib, and `pyreadr`
 for `terminal_date_check.py` and `apra/pc_event.py`
-(`pip install -r analysis/requirements.txt`).
+(`pip install -r analysis/requirements.txt`). The two notebooks also need Jupyter,
+and `bootstrap_precision.ipynb` needs Numba.
 
 `sh analysis/run_all.sh` runs every script below in order. It writes over the
 files in `results/`, so `git diff` shows any change. To run the main scripts
@@ -47,6 +48,10 @@ differential within each target quarter before it applies the four-lag
 Newey–West covariance. `table1_panel_b.csv` gives the in-sample coefficients
 and t-statistics, with four-lag Newey–West or Driscoll–Kraay HC0 standard
 errors. `table1_pooled_forecasts.csv` gives the pooled model in the table note.
+`table1_settings.csv` repeats Panel A with at least 24 or 32 training observations
+instead of 16, and with eight Newey–West lags instead of four (Section 6 and Online
+Appendix S2). The training window expands, so a higher minimum only drops each
+city's earliest forecasts.
 
 ## Table S2.3: lead correlations
 
@@ -102,7 +107,30 @@ python analysis/run_matched_validation.py . output/draws1999 --draws 1999 --work
 
 The last command gives the common-control bands with 1,999 draws that Section 5
 and Online Appendix S3 report. A run with 1,999 draws takes about five times as
-long as one with 399. The repository does not hold these outputs.
+long as one with 399.
+
+Three notebooks go further. Run them from this folder, after the R stages.
+
+- `run_omega_variants.ipynb` does the same work as `run_omega_variants.py`, one step at
+  a time. It also counts the fits and the estimates that stop at a bound of the search
+  (`omega_fit_counts.csv`, Table S9.1).
+- `bootstrap_precision.ipynb` measures how far the verdicts near the edge depend on the
+  random draws. It compiles the model and the search with Numba, checks both against
+  `run_matched_validation.py`, and then repeats the test at every rate with 1,999 and
+  99,999 draws of eight- and twelve-quarter blocks (`bootstrap_precision_heldout.csv`,
+  Table S2.8). It repeats 1,999 draws with 12 other seeds at four rates
+  (`bootstrap_precision_seeds.csv`) and gives the bands for the two gaps of Section 5
+  (`bootstrap_precision_gaps.csv`). It takes about an hour on two cores.
+- `first_year_split.ipynb` checks the share of the first-year price–CPI rent gap that lies
+  between prices and new-lease rents (Section 5). It gives a percentile interval for the share,
+  checks its denominator and compares it with Fieller's interval. It then repeats the
+  common-control projections with the current-quarter changes in prices and both rents held fixed
+  (Table S3.4). With no added controls it reproduces `full_block8.csv`, `full_block12.csv` and
+  `pre2020_block8.csv`. It writes `first_year_split.csv` and `first_year_split_paths.csv` and takes
+  about five minutes.
+
+In every script and notebook, an interval or a band needs at least 95 percent of its
+draws (`MIN_SHARE`); the run stops if fewer give an estimate.
 
 ## What the main scripts do
 
@@ -151,6 +179,7 @@ wages and new-lease rents quoted in the Introduction, from
 | File in `results/` | Paper |
 |---|---|
 | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` | Table 1 and Section 6 |
+| `table1_settings.csv` | Section 6 and Online Appendix S2, other training samples and lags |
 | `table1_sydney_hedonic/` | Section 6, Sydney's hedonic index |
 | `lead_correlations.csv`, `lead_correlations_filtered.csv` | Table S2.3, Section 6 and Online Appendix S2 |
 | `full_block8.csv` | Figure 2, Section 5, and the common-control projections in Online Appendix S3 |
@@ -158,6 +187,10 @@ wages and new-lease rents quoted in the Introduction, from
 | `pre2020_block8.csv` | Section 5 and Online Appendix S3, windows ending by 2019 |
 | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` | Section 8.4 and the estimated-ω row of Table 5 |
 | `*_omega_*.csv` | Table 5; for `est`, 0.35 and 0.16 also Table S2.4, Figure S2.2 and Table S2.2 |
+| `omega_fit_counts.csv` | Table S9.1, four-city columns |
+| `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4 |
+| `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws |
+| `first_year_split.csv`, `first_year_split_paths.csv` | Section 5 and Online Appendix S3, the share of the first-year gap and Table S3.4 |
 | `terminal_date_check.csv`, `terminal_date_intervals.csv` | Section 8.2, terminal date |
 | `outcome_specific_pandemic.csv` | Table S3.1 |
 | `own_window.csv`, `own_window_changes.csv` | Table S3.2, upper panel, and the text of Online Appendix S3 |

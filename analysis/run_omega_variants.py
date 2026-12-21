@@ -47,6 +47,8 @@ def main(root, output, omega_arg, draws, workers, block=8):
     with ProcessPoolExecutor(max_workers=workers) as pool:
         fitted = list(pool.map(m.bootstrap_fit, jobs, chunksize=2))
     ok = np.array([f is not None for f in fitted])
+    if ok.sum() < m.MIN_SHARE*draws:
+        raise RuntimeError(f'omega {tag}: only {ok.sum()} of {draws} draws give a fit')
     paths = paths[ok]; fitted = [f for f in fitted if f is not None]
     pars, losses, forecasts = zip(*fitted)
     preds = np.stack(forecasts)

@@ -5,7 +5,7 @@ import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from run_matched_validation import read_panel, design, regress, boot_counts, bands, HORIZONS
+from run_matched_validation import read_panel, design, regress, boot_counts, bands, HORIZONS, MIN_SHARE
 
 P = pd.Period
 BASE = ['di', *[f'credit{k}' for k in range(1,5)], 'tight', 'cash']
@@ -44,6 +44,8 @@ def path_estimates(panel, shock, predicate, controls, common, rng, draws=399):
         except ValueError:
             continue
     ok = np.isfinite(bs).all(axis=(1,2))
+    if ok.sum() < MIN_SHARE*draws:
+        raise RuntimeError(f'only {ok.sum()} of {draws} resamples are usable')
     gap = pe[:,:2]-pe[:,1:3]
     g = bs[:,:,:2]-bs[:,:,1:3]
     # Main common-control tests use both gaps. Older outcome-specific
@@ -92,6 +94,8 @@ def run(root,out):
         changes = []
         for tab,bs in zip(tables[1:],bootstrap[1:]):
             valid = np.isfinite(bs-bootstrap[0]).all(axis=(1,2))
+            if valid.sum() < MIN_SHARE*len(valid):
+                raise RuntimeError(f'{tab.variant.iloc[0]}: only {valid.sum()} of {len(valid)} resamples are usable')
             lo,hi = np.quantile((bs-bootstrap[0])[valid],[.05,.95],axis=0)
             for j,y in enumerate(NAMES):
                 changes.append(pd.DataFrame(dict(variant=tab.variant, outcome=y,

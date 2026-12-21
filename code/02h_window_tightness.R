@@ -228,7 +228,7 @@ for (b in seq_len(BOOT_B)) {
   })
   draws[b, , , ] <- est_all(fb)
 }
-ok <- apply(draws, 1, function(z) all(is.finite(z)))
+ok <- check_draws(apply(draws, 1, function(z) all(is.finite(z))), "Four cities")
 D  <- draws[ok, , , , drop = FALSE]
 q90 <- function(v) quantile(v, c(0.05, 0.95), names = FALSE)
 sim_band <- function(G, pe_g) {   # sup-t band over all horizons with positive spread
@@ -378,7 +378,7 @@ for (b in seq_len(BOOT_B)) {
   }))
   draws5[b, , , ] <- est5(fb)
 }
-ok5 <- apply(draws5, 1, function(z) all(is.finite(z)))
+ok5 <- check_draws(apply(draws5, 1, function(z) all(is.finite(z))), "Five cities")
 D5  <- draws5[ok5, , , , drop = FALSE]
 
 cat("\n== Five cities: prices and CPI rents (Figure 4; the targets of the model matching) ==\n")

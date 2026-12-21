@@ -15,7 +15,7 @@ optional packages, and the record of reproduction checks.
   writes.
 - `output/` is not in the repository; a full run rebuilds it.
 - Run times. Without the bootstrap, the R stages take about 40 minutes on two
-  cores. The bootstrap and the Monte Carlo add about 40 minutes on a six-core
+  cores, and stage 3g, which runs only with `ivcrtest`, about 20 minutes more. The bootstrap and the Monte Carlo add about 40 minutes on a six-core
   laptop. Most of the time in `sh analysis/run_all.sh` goes to bootstrap
   refits of the model; each repricing rate in Table 5 takes about a minute
   and a half on two cores. Stage 4d re-estimates the model under 13
@@ -26,9 +26,9 @@ optional packages, and the record of reproduction checks.
   side by side, each in its own R process. On macOS and Linux, each chunk
   forks across all cores. `Rscript code/05_bootstrap.R 8 1 30` runs one chunk
   by hand.
-- Stages 5, 5c and 5b run only with `--bootstrap`. Stage 5c runs before 5b
-  because it sources `04_model_matching.R`, which redraws Figure 4 without
-  bands. Stage 4c reads the block-8 bootstrap draws, so it runs after them, or
+- Stages 5, 5c, 5d and 5b run only with `--bootstrap`. Stages 5c and 5d run
+  before 5b because they source `04_model_matching.R`, which redraws Figure 4
+  without bands. Stage 4c reads the block-8 bootstrap draws, so it runs after them, or
   in a later run that finds a full set in `output/`. Stage 6 runs after the
   others, because earlier stages write their own versions of its figures;
   stage 6b, which draws Figure 1, follows it.
@@ -167,3 +167,32 @@ optional packages, and the record of reproduction checks.
   the model solver rewritten in C, to save time. That version matched the
   committed files for ω = 0.07 and 0.25 (399 draws) and a run of
   `run_omega_variants.py` with twelve-quarter blocks (60 draws) to 1e-7.
+- 21 December 2026, later. On Linux with R 4.3.3 and Python 3.13, stages 01, 02c,
+  02f, 02g, 02h, 02j, 04, 05 (399 draws), 05b and 05c ran without errors. They
+  reproduced Table 4 with its intervals, and the results of Online Appendices S2,
+  S3, S6 and S9.3 that they feed. Two numbers for κ, which the data identify only
+  weakly, differ: its lower limit in Table 4 is 0.026 against 0.025, and its Monte
+  Carlo range starts at 0.02 against 0.03.
+- 21 December 2026, later. `05d_bootstrap_diagnostics.R` and the two notebooks in
+  `analysis/` are new. `run_omega_variants.ipynb` matched the committed held-out
+  files to 5e-8. `bootstrap_precision.ipynb` compiles the model and the search. Its
+  model matched `run_matched_validation.py` to 2e-15, and it reproduced the columns
+  of Table S2.8 with 1,999 draws. It saves each result in
+  `output/bootstrap_precision/`, so an interrupted run resumes.
+  `run_rent_forecasts.R` also writes `table1_settings.csv`; its other files did not
+  change.
+- 21 December 2026, later. Every bootstrap now stops if fewer than 95 percent of its
+  draws give an estimate: `check_draws()` in `00_setup.R` for the R stages, and
+  `MIN_SHARE` in `run_matched_validation.py` for the Python scripts. No result
+  changed. The lowest share was 395 of 399, in windows that end by 2019.
+- 21 December 2026, later. `03g_cr_endpoints.R` now also writes the MCUB rows of
+  Table S5.3 (`output/cr_mcub_intervals.csv`), which no script had written. With
+  `ivcrtest` 0.2.3, every interval bound and level is within about 0.02 of the
+  table, and every conclusion is the same. The stage now takes about 20 minutes on
+  two cores.
+- 22 December 2026. `analysis/first_year_split.ipynb` is new (Section 5, S3 and
+  Table S3.4). Without the added controls it reproduced `full_block8.csv`,
+  `full_block12.csv` and `pre2020_block8.csv` to 2e-15, and its intervals for the
+  share equal those from `bootstrap_precision.ipynb`. With the current-quarter
+  changes held fixed, 394 of 399 draws are usable in windows that end by 2019, the
+  lowest share in the paper (98.7 percent).

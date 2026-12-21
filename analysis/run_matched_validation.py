@@ -24,6 +24,7 @@ N = 200
 VARPI = .99
 J = 8
 T = np.arange(N)
+MIN_SHARE = .95   # an interval or a band needs at least this share of its bootstrap draws
 
 
 def read_panel(root, lease_file='new_lease_rents.csv'):
@@ -273,6 +274,8 @@ def run(root, output, workers, draws):
                 boot_paths.append(path)
                 boot_omega.append(om)
             b = np.stack(boot_paths)
+            if len(b) < MIN_SHARE*draws:
+                raise RuntimeError(f'{name}, block {block}: only {len(b)} of {draws} resamples are usable')
             gap = point[:, :2] - point[:, 1:3]
             gap_draws = b[:, :, :2] - b[:, :, 1:3]
             lo, hi = bands(gap, gap_draws)
@@ -306,7 +309,7 @@ def run(root, output, workers, draws):
             if i % 50 == 0:
                 print(f'Completed {i} bootstrap fits.', flush=True)
     valid = np.array([fit is not None for fit in fitted])
-    if sum(valid) < .95*len(paths):
+    if sum(valid) < MIN_SHARE*draws:
         raise RuntimeError('Too many benchmark fits failed optimisation')
     paths, omegas = paths[valid], omegas[valid]
     fitted = [fit for fit in fitted if fit is not None]

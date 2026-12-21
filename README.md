@@ -34,7 +34,8 @@ run_all.R      runs every R stage, in order
 code/          the R stages, 00_setup.R to 06b_new_lease_index_figure.R
 code/extras/   download of the bond reports, two diagnostic plots
 analysis/      Table 1, the four-city results, the held-out test and the
-               APRA instruments (analysis/README.md)
+               APRA instruments (analysis/README.md), with three notebooks
+               that check the bootstrap results
 raw/           input data from the ABS, the RBA and the BIS
 clean_rev/     indices of rents on new leases
 results/       outputs of the scripts in analysis/, as used in the paper
@@ -58,8 +59,11 @@ of an earlier draft; this map uses the paper's numbering.
 | Introduction, growth of prices, rents and wages | `analysis/intro_growth_figures.py` | printed |
 | Section 3, Figure 1 | `01b_new_lease_rents.R` (the indices), `06b_new_lease_index_figure.R` | `clean_rev/new_lease_rents.csv`, `fig_new_lease_indices.png`, `new_lease_index_growth.csv` |
 | Section 5, Figure 2 | `analysis/run_matched_validation.py`, `analysis/plot_matched_validation.py` | `full_block8.csv`, `pre2020_block8.csv`, `fig_common_control.pdf` |
+| Section 5, bands with 99,999 draws | `analysis/bootstrap_precision.ipynb` | `bootstrap_precision_gaps.csv` |
+| Section 5 and S3, the share of the first-year gap and Table S3.4 (current-quarter changes held fixed) | `analysis/first_year_split.ipynb` | `first_year_split.csv`, `first_year_split_paths.csv` |
 | Section 6, Table 1 | `analysis/run_rent_forecasts.R` | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` |
 | Section 6, Sydney's hedonic index | `analysis/run_rent_forecasts.R` with `new_lease_rents_syd_hedonic.csv` | `results/table1_sydney_hedonic/` |
+| Section 6 and S2, other training samples and lags | `analysis/run_rent_forecasts.R` | `table1_settings.csv` |
 | Section 6, lead correlations | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
 | Table 3 | `02_estimate.R` (columns 1 and 2), `02c_sa_additions.R` (column 3 and Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv` |
 | Figure 3 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
@@ -88,12 +92,12 @@ summarises the APRA instruments of Online Appendix S5.
 | Table S2.5, lower panel | `analysis/run_sensitivity.py` | `own_hedonic.csv`, `common_hedonic.csv` |
 | Table S2.6 | `02f_new_lease_tests.R` (N6 and N7) | `new_lease_tests.txt`, `new_lease_boot.csv` |
 | Table S2.7 | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
-| Table S2.8 | `analysis/run_omega_variants.py` with `--draws 1999` and `--block 12` | not in the repository; [`analysis/README.md`](analysis/README.md) gives the commands |
+| Table S2.8, and the other seeds in S2 | `analysis/bootstrap_precision.ipynb`; also `analysis/run_omega_variants.py` for the columns with 399 and 1,999 draws ([`analysis/README.md`](analysis/README.md) gives the commands) | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` |
 | S2, postcode comparison | `01d_sydney_bond_plots.R` (needs the records) | `sydney_bond/postcode_changes.csv` |
 | Table S3.1 | `analysis/run_sensitivity.py`; also `02g_pandemic_window_tests.R` | `outcome_specific_pandemic.csv`; `pandemic_tests.txt` |
 | Table S3.2 | `analysis/run_sensitivity.py` (upper panel), `02h_window_tightness.R` (lower panel) | `own_window.csv`, `own_window_changes.csv`; `window_tightness_5city.csv` |
 | Table S3.3 | `analysis/run_sensitivity.py` | `common_window.csv`, `common_window_changes.csv` |
-| S3, common-control projections | `analysis/run_matched_validation.py` | `full_block8.csv`, `full_block12.csv`, `pre2020_block8.csv` |
+| S3, common-control projections | `analysis/run_matched_validation.py`; other seeds and 99,999 draws `analysis/bootstrap_precision.ipynb` | `full_block8.csv`, `full_block12.csv`, `pre2020_block8.csv`; `bootstrap_precision_gaps.csv` |
 | S3, the model on targets with controls over the window | `04e_window_matching.R`, `04e_chi_check.R` | `window_matching_summary.txt`, `window_matching_comparison.csv`, `window_chi_check.csv` |
 | Table S4.1 and the tests in S4 | `02_estimate.R`, `02d_sa_tables.R`, `02c_sa_additions.R` | `est_price_divergence*.txt`, `est_rent_divergence*.txt`, `sa2_S1_stacked.txt`, `sa_D_channel.txt` |
 | Table S5.1 | `analysis/apra/ext.py`; Anderson–Rubin sets `analysis/apra/ar_sets.py` | `apra_variants/ext_lpiv.csv`, `apra_variants/ar_sets.csv` |
@@ -101,7 +105,7 @@ summarises the APRA instruments of Online Appendix S5.
 | Table S5.2 | `analysis/apra/ar_sets.py` | `apra_variants/ar_sets.csv` |
 | S5.1, further checks | `analysis/apra/ext2.py`, `analysis/apra/placebo.py` | `apra_variants/ext_variants.csv`; printed |
 | S5.1, event studies | `analysis/apra/event.py`, `analysis/apra/event2.py`, `analysis/apra/pc_event.py` (needs the records) | `apra/event_results.csv`, `apra_variants/event_signed.csv`, `apra_variants/postcode_event.csv` |
-| Table S5.3 | `03f_apra_instruments.R`, `03g_cr_endpoints.R`; new-lease rows `analysis/apra/lpiv.py` | `lpiv_apra.csv`, `cr_valid_ranges.csv`, `cr_mcub_endpoints.csv`; `apra/lpiv_results.csv` |
+| Table S5.3 | `03f_apra_instruments.R`, `03g_cr_endpoints.R`; new-lease rows `analysis/apra/lpiv.py` | `lpiv_apra.csv`, `cr_mcub_intervals.csv`, `cr_valid_ranges.csv`, `cr_mcub_endpoints.csv`; `apra/lpiv_results.csv` |
 | S6 | `02_estimate.R`, `02a_migration_granularity.R`, `02c_sa_additions.R`, `02d_sa_tables.R` | `sa2_S4`–`sa2_S7`, `sa_F_oo.txt`, `sa_H_presplice.txt`, `robust_*.txt`, `alt_price_spline.txt`, `mech_*.txt`, `nlin_*.txt` |
 | S6, fixed-effects bias in the rent equation | `02j_rent_equation_bias.R` | `rent_equation_bias.txt` |
 | Table S6.1, and the unit-root tests in Section 4.2 | `02d_sa_tables.R` | `sa2_S9_unitroot.txt` |
@@ -110,6 +114,7 @@ summarises the APRA instruments of Online Appendix S5.
 | S9.1 | `04_model_matching.R` | `model_profile_J.csv` |
 | S9.2 | `04d_purchase_volumes.R` | `purchase_sensitivity.csv`, `purchase_paths.csv`, `purchase_volumes.txt` |
 | S9.3, Figure S9.1 | `04b_identification.R`; Monte Carlo `05c_small_sample.R`; then 06 | `model_ident.txt`, `model_profile*.csv`, `fig_model_profile.png`, `model_small_sample.txt` |
+| S9.3, Table S9.1 and the starting values | `05d_bootstrap_diagnostics.R` (five cities); `analysis/run_omega_variants.ipynb` (four cities) | `boot_diagnostics.txt`, `boot_diagnostics.csv`, `boot_starts.csv`; `omega_fit_counts.csv` |
 | S9.4 | `04_model_matching.R` | `model_state_dependence.csv` |
 
 Online Appendix S8 holds derivations and needs no code. Tables S5.1 to S5.3
@@ -158,7 +163,73 @@ other optional packages.
 
 Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib, and `pyreadr`
 for `analysis/terminal_date_check.py` and `analysis/apra/pc_event.py`
-(`analysis/requirements.txt`).
+(`analysis/requirements.txt`). The three notebooks in `analysis/` also need
+Jupyter, and `bootstrap_precision.ipynb` needs Numba.
+
+## Reproducibility record
+
+This section records what produced the numbers in the submitted paper.
+
+**Commit.** The tag `submission-1` marks the submitted version. A commit
+cannot contain its own hash, so read it from the tag:
+
+```sh
+git rev-parse "submission-1^{commit}"                 # the commit
+git ls-tree -r submission-1 results clean_rev         # each archived output, with its hash
+```
+
+`output/` and `logs/` are not in the repository. The release for the tag holds
+both as an archive, with `sessionInfo()` from the run.
+
+**Software.** The R results in the paper were first computed with R 4.5.2 on
+Windows 11, and the files in `results/` with the Python packages in the second
+column. The third column lists the versions that reproduced them on Linux on
+21 December 2026; [`docs/notes.md`](docs/notes.md) says what each check covered.
+The results of the two notebooks and `table1_settings.csv` come from the
+versions in the third column.
+
+| | Results in the paper | Reproduced with |
+|---|---|---|
+| R | 4.5.2 | 4.3.3 |
+| R packages | `sessionInfo()` in the log of the run | dplyr 1.1.4, tidyr 1.3.1, readr 2.1.5, readxl 1.4.3, zoo 1.8.12, purrr 1.0.2, plm 2.6.3, lmtest 0.9.40, sandwich 3.1.0, car 3.1.2, ggplot2 3.4.4 |
+| Python packages | NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, Matplotlib 3.11.2, pyreadr 0.5.9 | Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, pandas 3.0.5, Matplotlib 3.11.2, pyreadr 0.5.9, Numba 0.68.1 |
+
+**Seeds and draws.** Each script sets its own seed.
+
+| Script | Results | Draws | Seed |
+|---|---|---|---|
+| `05_bootstrap.R` | Table 4, Figure 4 | 399 with blocks of eight quarters; 120 with blocks of 4 and 12 | 100000 + 1000 × block length + number of the draw |
+| `05d_bootstrap_diagnostics.R` | starting values in S9.3 | 200 random starting points | 20261221 |
+| `04_model_matching.R` | Table 4, starting points of the search | – | 20261030 |
+| `04d_purchase_volumes.R` | S9.2, check of its solver | – | 20261109 |
+| `02f_new_lease_tests.R` | Tables S2.2 and S2.6 | 399 | 20261105 |
+| `02g_pandemic_window_tests.R`, `02h_window_tightness.R` | S3 | 399 | 20261208 |
+| `02j_rent_equation_bias.R` | S6, fixed-effects bias | 5,000 simulated samples | 20261221 |
+| `03g_cr_endpoints.R` | Table S5.3, MCUB rows | 1,999 | 1000 + horizon |
+| `03f_apra_instruments.R` | S5.2, check of those rows (`CR_CHECK=1`) | 1,999 | 20261031 |
+| `analysis/run_matched_validation.py`, `analysis/run_omega_variants.py` (and `.ipynb`) | Figure 2, Tables 5, S2.4, S2.8 and S9.1, S3 | 399 and 1,999 | 20261209 |
+| `analysis/bootstrap_precision.ipynb` | Table S2.8, S2 and S3 | 1,999 and 99,999 | 20261209; other seeds 1 to 12 |
+| `analysis/first_year_split.ipynb` | Section 5, S3 and Table S3.4 | 399, 1,999 and 99,999 | 20261209 |
+| `analysis/run_sensitivity.py` | Tables S2.5 and S3.1 to S3.3 | 399 | 54187 (subsets), 62158 (controls, hedonic index) |
+| `analysis/run_lead_correlations.R` | Table S2.3 | 999 | 20261221 |
+
+**Optimiser and bootstrap checks.** An interval or a band needs at least 95
+percent of its draws, and the scripts stop if fewer give an estimate.
+
+| Results | Draws that give an estimate | File |
+|---|---|---|
+| Table 4 | 399 of 399. A second search from each solution lowers the distance by at most 2e-8. All ten fixed starting points and 144 of 200 random ones reach the minimum of 11.39; the others stop at 13.30 | `output/boot_diagnostics.txt`, `output/boot_starts.csv` |
+| Table 5, 399 draws | 399 of 399 at every rate | `results/omega_fit_counts.csv` |
+| Tables 5 and S2.8, 1,999 draws | 1,998 or 1,999 at every rate and block length | `results/bootstrap_precision_heldout.csv` |
+| Table S2.8, 99,999 draws | at least 99,991 at every rate and block length | `results/bootstrap_precision_heldout.csv` |
+| Section 5 and S3, windows ending by 2019 | 395 of 399; 99,203 of 99,999 | `results/pre2020_block8.csv`, `results/bootstrap_precision_gaps.csv` |
+| Table S3.4, windows ending by 2019 | 394 of 399; 99,184 of 99,999 | `results/first_year_split.csv` |
+| Every other bootstrap | at least 398 of 399 | column `draws` or `successful_draws`, or the printed output |
+
+**Final outputs.** The tables above under "Where each result comes from" name
+the file behind each table and figure. The files in `results/` and `clean_rev/`
+at the tag are the final versions. A rerun on another computer can differ in
+the last digits, so compare reruns with `git diff`, not by hash.
 
 ## Checks
 

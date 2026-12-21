@@ -25,7 +25,8 @@
 #                      (03g only if the ivcrtest package is installed)
 #   04, 04b, 04d       the model: estimates, identification, purchase volumes
 #   04e (two scripts)  the model on targets with controls over the window
-#   05, 05c, 05b       bootstrap, Monte Carlo, intervals; only with --bootstrap
+#   05, 05c, 05d, 05b  bootstrap, Monte Carlo, diagnostics, intervals; only
+#                      with --bootstrap
 #   04c                credit and measured inflation; reads the bootstrap draws
 #   06                 redraws the paper's figures; runs last, because earlier
 #                      stages write older versions of the same files
@@ -172,11 +173,12 @@ main <- function() {
       for (batch in split(todo, ceiling(seq_along(todo) / max(1L, length(cl))))) run_batch(batch, cl)
     if (!is.null(cl)) parallel::stopCluster(cl)
     results <- c(results, "code/05_bootstrap.R" = boot_ok)
-    # 05c sources 04_model_matching.R, which redraws the model figures without
-    # bands, so 05b, which draws them with bands, must run after it. Both need
-    # every chunk.
+    # 05c and 05d source 04_model_matching.R, which redraws the model figures
+    # without bands, so 05b, which draws them with bands, must run after them.
+    # All three need every chunk.
     if (boot_ok) {
       results <- c(results, "code/05c_small_sample.R" = run_step("code/05c_small_sample.R"))
+      results <- c(results, "code/05d_bootstrap_diagnostics.R" = run_step("code/05d_bootstrap_diagnostics.R"))
       results <- c(results, "code/05b_bootstrap_summary.R" = run_step("code/05b_bootstrap_summary.R"))
     }
     steps <- names(results)
