@@ -1,9 +1,9 @@
 # Table 1: does annual growth in new-lease rents predict CPI rent growth a year
 # ahead? Reads clean/panel_combined.csv (01_build_panel.R) and the index of
 # rents on new leases, clean_rev/new_lease_rents.csv (01b_new_lease_rents.R).
-# Writes table1_panel_a.csv (out-of-sample RMSE ratios and Clark-West
-# p-values), table1_panel_b.csv (in-sample coefficients) and
-# table1_pooled_forecasts.csv (the pooled model in the table note).
+# Writes table1_panel_a.csv (out-of-sample RMSE ratios, both RMSEs in percentage
+# points and Clark-West p-values), table1_panel_b.csv (in-sample coefficients)
+# and table1_pooled_forecasts.csv (the pooled model in the table note).
 #
 # From the repository root:
 #   Rscript analysis/run_rent_forecasts.R . results
@@ -97,6 +97,8 @@ expanding_forecasts <- function(panel, predictors) {
   )
 }
 
+rmse <- function(error) 100 * sqrt(mean(error^2))   # percentage points
+
 rmse_ratio <- function(errors) {
   sqrt(mean(errors$augmented_error^2) / mean(errors$benchmark_error^2))
 }
@@ -127,6 +129,8 @@ summarise_forecasts <- function(errors, benchmark) {
       data.frame(
         period = period, benchmark = benchmark, city = city, observations = nrow(rows),
         rmse_ratio = if (display) rmse_ratio(rows) else NA_real_,
+        rmse_benchmark = if (display) rmse(rows$benchmark_error) else NA_real_,
+        rmse_new_lease = if (display) rmse(rows$augmented_error) else NA_real_,
         clark_west_p = if (display) clark_west_p(rows, pooled) else NA_real_
       )
     }))
@@ -179,8 +183,10 @@ utils::write.csv(panel_b, file.path(output, "table1_panel_b.csv"), row.names = F
 utils::write.csv(pooled, file.path(output, "table1_pooled_forecasts.csv"), row.names = FALSE)
 
 cat("Index of rents on new leases:", index_path, "\n")
-cat("\nTable 1, Panel A: RMSE with new-lease growth relative to the benchmark, and one-sided Clark-West p-values\n")
-print(transform(panel_a, rmse_ratio = round(rmse_ratio, 3), clark_west_p = round(clark_west_p, 3)), row.names = FALSE)
+cat("\nTable 1, Panel A: RMSE with new-lease growth relative to the benchmark, both RMSEs in percentage points,\n")
+cat("and one-sided Clark-West p-values\n")
+print(transform(panel_a, rmse_ratio = round(rmse_ratio, 3), rmse_benchmark = round(rmse_benchmark, 2),
+                rmse_new_lease = round(rmse_new_lease, 2), clark_west_p = round(clark_west_p, 3)), row.names = FALSE)
 cat("\nTable 1, Panel B: coefficient on annual new-lease growth and its t-statistic\n")
 print(transform(panel_b, coefficient = round(coefficient, 3), t_statistic = round(t_statistic, 2)), row.names = FALSE)
 cat("\nTable 1 note: pooled model with city fixed effects, 2014-2025\n")
