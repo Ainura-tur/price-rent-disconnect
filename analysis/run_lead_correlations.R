@@ -18,7 +18,8 @@
 #
 # From the repository root, after 01_build_panel.R:
 #   Rscript analysis/run_lead_correlations.R . results
-# The optional third argument names another index file in clean_rev/.
+# The optional third argument names another index file, either a file in
+# clean_rev/ or a path.
 # Reads:  clean/panel_combined.csv (01_build_panel.R)
 #         clean_rev/new_lease_rents.csv (01b_new_lease_rents.R)
 # Writes: lead_correlations.csv (correlations, best lag and ranges) and
@@ -39,6 +40,7 @@ args <- commandArgs(trailingOnly = TRUE)
 repo <- if (length(args) >= 1L) args[[1L]] else "."
 output <- if (length(args) >= 2L) args[[2L]] else file.path(repo, "results")
 index_file <- if (length(args) >= 3L) args[[3L]] else "new_lease_rents.csv"
+index_path <- if (file.exists(index_file)) index_file else file.path(repo, "clean_rev", index_file)
 
 CITIES <- c("Sydney", "Melbourne", "Brisbane", "Adelaide")
 LAGS   <- 0:8
@@ -57,7 +59,7 @@ SPLIT <- qnum("2020Q1")
 
 panel  <- read.csv(file.path(repo, "clean", "panel_combined.csv")) |>
   filter(city %in% CITIES, !is.na(rents)) |> mutate(q = qnum(quarter))
-leases <- read.csv(file.path(repo, "clean_rev", index_file)) |>
+leases <- read.csv(index_path) |>
   filter(city %in% CITIES, !is.na(index_sa)) |> mutate(q = qnum(quarter))
 
 # Annual log change of a named log-level vector at quarters `at`
