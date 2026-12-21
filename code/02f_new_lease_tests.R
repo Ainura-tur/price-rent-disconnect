@@ -40,10 +40,6 @@
 #         output/new_lease_boot.csv, output/fig_new_lease_lp.png
 # SEs:    Driscoll-Kraay (Bartlett, 4 lags) as in 02_estimate.R; 6 lags for the
 #         overlapping four-quarter changes; Newey-West for single cities.
-# Version 2, 5 November 2026: adds prices to N6, the bootstrap (N7), the test
-# that the unrestricted IV coefficients sum to one, and the horizon from which
-# each response stays significant; the figure has two panels. N1 to N5 and the
-# rent responses in N6 are unchanged.
 # =============================================================================
 
 source("code/00_setup.R")
@@ -347,8 +343,8 @@ base_ctrl <- c(paste0("d_linv_l", seq_len(LP_LAGS)), "tight_l1", "d_cash_l1")
 own_lags  <- list(lhs_c = paste0("pi_l",  seq_len(LP_LAGS), "x"),    # each outcome's own growth lags
                   lhs_n = paste0("pis_l", seq_len(LP_LAGS), "x"),
                   lhs_p = paste0("pp_l",  seq_len(LP_LAGS), "x"))
-# One regression frame per horizon. Rows need all three outcomes, so the rent
-# responses use the rows of version 1 unless some lack price data (reported).
+# One regression frame per horizon. Rows need all three outcomes; the script
+# reports any city-quarters dropped for lack of price data.
 lp_frames <- lapply(0:LP_H, function(h) {
   x <- dl |> group_by(city) |>
     mutate(lhs_c = leadq(l_cpi, quarter, h) - lagq(l_cpi, quarter),

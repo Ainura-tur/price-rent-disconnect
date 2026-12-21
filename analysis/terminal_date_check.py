@@ -1,4 +1,4 @@
-"""Terminal-date check for the model solution (Sections 6.2 and 6.4).
+"""Terminal-date check for the model solution (Sections 8.2 and 8.4).
 
 The model is solved with the terminal condition v_200 = eps * phi_200. This
 script moves the terminal date to quarter 400 and reports:
@@ -7,7 +7,7 @@ script moves the terminal date to quarter 400 and reports:
      responses (and, for the four-city fits, the market rent) over horizons
      0-12, as a share of each response's peak. Five-city estimates from
      output/model_estimates.csv; four-city held-out fits with omega estimated
-     and fixed at 0.35 and 0.16 (Section 6.4, Table S2.1), and the held-out
+     and fixed at 0.35 and 0.16 (Section 8.4, Table S2.4), and the held-out
      prediction at eight quarters under both terminal dates;
   2. the 399 five-city bootstrap draws: the share in which that change
      exceeds 1 and 5 percent, and the share of those with rho_d >= 0.98;

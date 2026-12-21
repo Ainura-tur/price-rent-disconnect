@@ -38,9 +38,6 @@
 #                                              records cover both quarters
 #   output/sydney_bond/sydney_bond_changes.csv, sydney_bond_mix.csv and
 #   bonds_clean.rds, for 01d_sydney_bond_plots.R
-# Version 4, 8 December 2026: prints every row; adds cumulative changes by
-# period; saves the cleaned records and tables for 01d_sydney_bond_plots.R;
-# separate seasonal factors before and from the swapped quarters, as in 01b v7.
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -254,7 +251,7 @@ saveRDS(b |> select(qn, postcode, type, nbeds, bed4, bed5, rent, lr, keep),
         file.path(OUT, "bonds_clean.rds"))
 
 # ---- Sydney series with the record-based changes swapped in ---------------------------
-# Seasonal adjustment as in 01b's finish_index() (version 7): subtract the mean
+# Seasonal adjustment as in 01b's finish_index(): subtract the mean
 # change of each quarter of the year and add back the mean change, separately
 # before and from the first quarter taken from the bond records, because the
 # source changes there. The level starts from the paper's first Sydney index value.

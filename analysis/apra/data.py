@@ -36,7 +36,7 @@ def load():
     d['io']=((qi>=pd.Period('2017Q2'))&(qi<=pd.Period('2018Q4'))).astype(int)
     d['bm']=((qi>=pd.Period('2015Q1'))&(qi<=pd.Period('2018Q2'))).astype(int)
     d['zexp']=d.s14*d.io
-    # APRA episodes used by the instrument search (ext.py and the scripts that follow it)
+    # APRA measures used as separate instruments (ext.py and the scripts that follow it)
     P=pd.Period
     d['lim']=((qi>=P('2015Q1'))&(qi<=P('2018Q2'))).astype(int)   # investor 10% growth limit
     d['ioc']=((qi>=P('2017Q2'))&(qi<=P('2018Q4'))).astype(int)   # interest-only 30% cap
@@ -48,5 +48,5 @@ def load():
     return d.sort_values(['city','q']).reset_index(drop=True)
 
 C5=['Sydney','Melbourne','Brisbane','Adelaide','Perth']; C4=C5[:4]
-# outcome, log level, own growth, cities (instrument search)
+# outcome, log level, own growth, cities (ext.py and ext2.py)
 CFG=[('Investor commitments','li','di',C5),('Prices','lp','dp',C5),('New-lease rents','ln','dn',C4),('CPI rents','lr','dr',C5)]

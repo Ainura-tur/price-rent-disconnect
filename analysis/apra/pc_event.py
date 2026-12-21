@@ -3,7 +3,7 @@ Reads output/sydney_bond/bonds_clean.rds, which 01c_sydney_bond_index.R writes (
 records in raw_rev/nsw/bonds/). Needs pyreadr."""
 import pandas as pd, numpy as np, pyreadr
 from scipy import stats
-from paths import ROOT, OUT_SEARCH as OUT
+from paths import ROOT, OUT_VARIANTS as OUT
 b=list(pyreadr.read_r(str(ROOT/'output'/'sydney_bond'/'bonds_clean.rds')).values())[0]; b=b[b.keep & b.type.isin(['F','H','T'])].copy()
 b['cell']=b.postcode.astype(str)+b.type+b.nbeds.clip(upper=5).astype(str)
 b['res']=b.lr-b.groupby('cell').lr.transform('mean')

@@ -1,5 +1,5 @@
 import numpy as np, pandas as pd
-from paths import OUT_SEARCH as OUT
+from paths import OUT_VARIANTS as OUT
 from data import load; from est import dk
 d=load()
 bins=[('pre -8..-5',-8,-5),('pre -4..-2',-4,-2),('post 0..3',0,3),('post 4..7',4,7),('post 8..11',8,11)]

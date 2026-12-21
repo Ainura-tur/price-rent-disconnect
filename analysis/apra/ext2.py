@@ -1,8 +1,8 @@
 """Checks of the three-measure instrument set (Online Appendix S5): without the 2021 buffer,
-without Sydney, the buffer alone. Writes results/instrument_search/ext_variants.csv and prints
+without Sydney, the buffer alone. Writes results/apra_variants/ext_variants.csv and prints
 a placebo of the policy indicators on pre-period changes."""
 import numpy as np, pandas as pd
-from paths import OUT_SEARCH as OUT
+from paths import OUT_VARIANTS as OUT
 from data import load, CFG as cfg, C4, C5
 d=load()
 from scipy import stats

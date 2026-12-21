@@ -57,7 +57,7 @@
 #     read by position, because sheet 3BR_A labels its September 2015
 #     column "Mar-15". With
 #     SYD_BEFORE_2017 = "pdf", March 2008 to March 2017 come from the PDFs
-#     instead, chained by DCJ's reported changes as in version 5, and June
+#     instead, chained by DCJ's reported changes, and June
 #     2017 from issue 120's rent tables.
 #   From September 2017: DCJ's rent tables, sheet LGA, rows Greater Sydney,
 #     ring Total, LGA Total, dwelling type Total. The chain uses DCJ's
@@ -107,7 +107,7 @@ MIN_COVER <- 0.5   # a quarter's change needs cells holding half the weight
 MONTHS    <- c("Mar", "Jun", "Sep", "Dec")
 
 # Sydney before June 2017: "series" (DCJ's 1990-2017 time series) or "pdf"
-# (the report PDFs, March 2008 to March 2017, as in version 5).
+# (the report PDFs, March 2008 to March 2017).
 SYD_BEFORE_2017 <- "series"
 
 checks <- character()
@@ -517,10 +517,9 @@ read_dcj_pdf <- function(dir) {
   bind_rows(rows) |> mutate(city = "Sydney", source = paste0("DCJ issue ", issue))
 }
 
-# Quarterly log changes from DCJ's reported changes, given as fractions
-# (version 5's dcj_changes took percentages). A quarter with no reported
-# change, or no readable table, is bridged: the next quarter's median and
-# reported change give its median.
+# Quarterly log changes from DCJ's reported changes, given as fractions. A
+# quarter with no reported change, or no readable table, is bridged: the next
+# quarter's median and reported change give its median.
 chain_reported <- function(d) {
   r <- d |> filter(!is.na(median)) |> arrange(cell, qn)
   all_q <- seq(min(r$qn), max(r$qn))

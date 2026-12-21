@@ -54,7 +54,6 @@
 #         output/model_inflation_window_{mig,tight_chi0}.* and
 #         output/fig_model_inflation_window_{mig,tight_chi0}.png (04c)
 # Run from the repository folder after 01_build_panel.R and 02c_sa_additions.R.
-# Version 2, 8 December 2026: adds tight_chi0, ONLY and the inflation comparison.
 # =============================================================================
 
 source("code/00_setup.R")

@@ -1,14 +1,14 @@
 """APRA-instrumented projections for the three instrument sets in Online Appendix S5,
 plus the exploratory exposure pairings cited in S5's instrument description.
-Writes results/instrument_search/ext_lpiv.csv; also prints the first stage for investor commitments."""
+Writes results/apra_variants/ext_lpiv.csv; also prints the first stage for investor commitments."""
 import numpy as np, pandas as pd
-from paths import OUT_SEARCH as OUT
+from paths import OUT_VARIANTS as OUT
 from data import load, CFG as cfg; from est2 import fit2
 d=load()
 # The three instrument sets the paper reports (Online Appendix S5):
 #   three APRA measures as separate national indicators (Table S5.1),
-#   national timing: either 2015-18 measure in force (Table S5.2, Panel A),
-#   exposure: 2014 investor share x interest-only cap (Table S5.2, Panel B).
+#   national timing: either 2015-18 measure in force (Table S5.3, Panel A),
+#   exposure: 2014 investor share x interest-only cap (Table S5.3, Panel B).
 specs=[('Three APRA measures',['lim','ioc','buf'],False),
        ('National timing',['nat'],False),
        ('Exposure x interest-only cap',['zexp'],True),

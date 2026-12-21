@@ -23,7 +23,6 @@
 #
 # Run from the repository folder after 01c_sydney_bond_index.R.
 # Writes: output/sydney_bond/fig_syd_*.png, postcode_changes.csv
-# Version 1, 8 December 2026.
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -40,7 +39,7 @@ lag       <- dplyr::lag
 
 OUT <- file.path("output", "sydney_bond")
 need <- file.path(OUT, c("sydney_bond_changes.csv", "sydney_bond_mix.csv", "bonds_clean.rds"))
-if (!all(file.exists(need))) stop("Run 01c_sydney_bond_index.R (version 3 or later) first; missing ",
+if (!all(file.exists(need))) stop("Run 01c_sydney_bond_index.R first; missing ",
                                   paste(need[!file.exists(need)], collapse = ", "), call. = FALSE)
 
 Y0 <- 2019; Y1 <- 2021; Y2 <- 2023     # postcode comparison years

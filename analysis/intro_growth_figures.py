@@ -1,4 +1,4 @@
-"""Headline growth figures for the introduction (v47).
+"""Growth figures quoted in the Introduction.
 Usage: python analysis/intro_growth_figures.py [REPO]   (REPO defaults to the repository root)
 Inputs: output/panel_combined.csv (prop_price, rents, wpi)
 and clean_rev/new_lease_rents.csv (index_sa). Five- or four-city figures are the

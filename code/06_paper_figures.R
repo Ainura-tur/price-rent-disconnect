@@ -9,21 +9,18 @@
 # every figure shrinks by the same 3 percent and its text prints at about
 # 8.5 pt.
 #
-#   Figure 1    fig_transmission.pdf (and a .png)     \linewidth in the paper
-#   Figure 2    fig_rental_trajectories.png           1.0 \textwidth
-#   Figure 3    fig_price_rent_gap.png                1.0
-#   Figure 4    fig_real_rent.png                     1.0
-#   Figure 5    fig_lp_irf_adjusted.png               0.8
-#   Figure 6    fig_new_lease_lp.png                  1.0
-#   Figure 7    fig_model_fit.png                     0.8
-#   Figure 8    fig_model_profile.png                 1.0
-#   Figure 9    fig_model_counterfactual.png          0.8
-#   Figure 10   fig_model_inflation.png               1.0
-#   Figure E.1  fig_lpiv_main.png                     0.9
-#   Figure E.2  fig_cr_valid_range.png                1.0
-#   Figure F.1  fig_lp_postimpact.png                 0.85
-#   Figure F.2  fig_divergence.png                    0.8
-#   Figure H.1  fig_model_counterfactual_window.png   0.85
+#   Figure 3     fig_lp_irf_adjusted.png               0.8 \textwidth
+#   Figure 4     fig_model_fit.png                     0.8
+#   Figure S2.1  fig_new_lease_lp.png                  1.0
+#   Figure S6.1  fig_lp_postimpact.png                 0.85
+#   Figure S9.1  fig_model_profile.png                 1.0
+#
+# Figure 1 comes from 06b_new_lease_index_figure.R, and Figures 2 and S2.2 from
+# the Python scripts in analysis/. Figure A1 is TikZ code in the paper's LaTeX
+# source. This script also draws figures that the paper does not include:
+# fig_transmission, fig_rental_trajectories, fig_price_rent_gap, fig_real_rent,
+# fig_model_counterfactual, fig_model_inflation, fig_lpiv_main,
+# fig_cr_valid_range, fig_divergence and fig_model_counterfactual_window.
 #
 # It estimates nothing. Run it last: 02c, 02f, 03_figures, 03f, 04, 04b, 04c,
 # 05b and 05c still write their own versions of some of these files, so rerun
@@ -33,18 +30,18 @@
 #         output/sa_C_lp.csv (02c_sa_additions.R)
 #         output/new_lease_lp.csv (02f_new_lease_tests.R)
 #         output/rolling_financial_r2.csv (02_estimate.R)
-#         output/lpiv_apra.csv, output/cr_valid_ranges.csv (03f_missing_figures.R)
+#         output/lpiv_apra.csv, output/cr_valid_ranges.csv (03f_apra_instruments.R)
 #         output/model_estimates.csv, output/model_fit.csv,
 #         output/model_counterfactual.csv (04_model_matching.R)
 #         output/model_profile.csv (04b_identification.R)
 #         output/model_counterfactual_window_mig.csv and
 #         output/model_counterfactual_window_tight_chi0.csv (04e_window_matching.R)
-#         output/boot_b8_*.rds (05_bootstrap.R), for the bands in Figures 7, 9 and 10
+#         output/boot_b8_*.rds (05_bootstrap.R), for the bands of the model figures
 # Writes: the files above, in output/
 #
 # A figure whose inputs are missing is skipped, with a note of the script that
 # writes them, and the other figures are still drawn; the list at the end says
-# what was skipped. Figures 7, 9 and 10 carry bootstrap bands, so they are drawn
+# what was skipped. The model figures carry bootstrap bands, so they are drawn
 # only when the boot_b8 files hold draws 1 to 399. Rscript run_all.R --bootstrap
 # runs every stage and then this script.
 # =============================================================================
@@ -111,13 +108,13 @@ load_boot <- function(bl) {
 }
 B8 <- load_boot(8)
 # The paper's bands use draws 1 to 399. Percentiles of a few draws, such as a
-# test chunk of two, are not 90 percent intervals, so Figures 7, 9 and 10 are
+# test chunk of two, are not 90 percent intervals, so the model figures are
 # redrawn only once all 399 draws exist.
 N_PAPER_DRAWS <- 399
 band <- function(prefix, n)
   t(apply(B8[, paste0(prefix, 0:(n - 1)), drop = FALSE], 2, quantile, c(0.05, 0.95), na.rm = TRUE))
 
-# ---- Figure 1: transmission channels in the model (no data) --------------------------
+# ---- Transmission channels in the model (no data; not in the paper) -----------------
 # A diagram drawn with ggplot2, so that every figure comes from the pipeline. The
 # paper includes the .pdf; the .png is a preview. Labels are plain ASCII, so any
 # PDF device renders them. Edge styles: main, secondary, dotted for links that
@@ -349,7 +346,7 @@ local({
               fig_w, fig_h, DPI))
 })
 
-# ---- Figures 2 to 4: rents and prices by city (01) -----------------------------------
+# ---- Rents and prices by city (01; not in the paper) ---------------------------------
 if (file.exists(file.path(CLEAN, "panel_combined.rds"))) {
   panel <- readRDS(file.path(CLEAN, "panel_combined.rds")) |>
     mutate(qn = as.numeric(quarter), city = factor(city, levels = CITIES))
@@ -365,9 +362,9 @@ if (file.exists(file.path(CLEAN, "panel_combined.rds"))) {
   save_fig(city_fig("rents", "Rent index (2011\u201312 = 100)"), "fig_rental_trajectories.png", 1, 3.6)
   save_fig(city_fig("price_rent", "Price / rent", ref = 1), "fig_price_rent_gap.png", 1, 3.6)
   save_fig(city_fig("real_rent", "Rent / WPI"), "fig_real_rent.png", 1, 3.6)
-} else skip("Figures 2 to 4", "panel_combined.rds", "01_build_panel.R", dir = CLEAN)
+} else skip("City rent and price figures", "panel_combined.rds", "01_build_panel.R", dir = CLEAN)
 
-# ---- Figures 5 and F.1: local projections (02c) -------------------------------------
+# ---- Figures 3 and S6.1: local projections (02c) ------------------------------------
 if (have("sa_C_lp.csv")) {
   C <- rd("sa_C_lp.csv")
 
@@ -400,12 +397,12 @@ if (have("sa_C_lp.csv")) {
     labs(x = "Quarters after the innovation", y = "Log points", colour = NULL, fill = NULL) +
     theme_paper
   save_fig(gF1, "fig_lp_postimpact.png", 0.85, 5.15)
-} else skip("Figures 5 and F.1", "sa_C_lp.csv", "02c_sa_additions.R")
+} else skip("Figures 3 and S6.1", "sa_C_lp.csv", "02c_sa_additions.R")
 
-# ---- Figure 6: rents on new leases (02f) ----------------------------------------------
+# ---- Figure S2.1: rents on new leases (02f) -----------------------------------------
 # Panel (a): the three responses with 90 percent Driscoll-Kraay bands, as in
-# Figure 5. Panel (b): the CPI response beside the CPI responses that Equation 5
-# predicts from the new-lease response. 02f saves the two predictions but not
+# Figure 3. Panel (b): the CPI response beside the CPI responses that the
+# repricing rule (equation 5) predicts from the new-lease response. 02f saves the two predictions but not
 # their values of omega. Each prediction starts at omega times the new-lease
 # response, so omega is the ratio of the two at h = 0.
 if (have("new_lease_lp.csv")) {
@@ -441,22 +438,22 @@ if (have("new_lease_lp.csv")) {
     theme_paper +
     theme(panel.spacing.x = grid::unit(1.4, "lines"), legend.key.width = grid::unit(2.2, "lines"))
   save_fig(g6, "fig_new_lease_lp.png", 1, 3.8)
-} else skip("Figure 6", "new_lease_lp.csv", "02f_new_lease_tests.R")
+} else skip("Figure S2.1", "new_lease_lp.csv", "02f_new_lease_tests.R")
 
-# ---- Figures 7, 9 and 10: the model, with bootstrap intervals (04, 05) ---------------
+# ---- Figure 4 and two model figures not in the paper, with bootstrap bands (04, 05) --
 if (is.null(B8)) {
-  cat("No boot_b8 files in output/, so Figures 7, 9 and 10 are not redrawn: they need the\n",
+  cat("No boot_b8 files in output/, so the model figures are not redrawn: they need the\n",
       "bootstrap bands. 04 and 04c draw versions without bands.\n", sep = "")
-  skipped <- c(skipped, "Figures 7, 9 and 10: run 05_bootstrap.R (run_all.R --bootstrap runs it)")
+  skipped <- c(skipped, "Model figures: run 05_bootstrap.R (run_all.R --bootstrap runs it)")
 } else if (attr(B8, "last_draw") < N_PAPER_DRAWS) {
-  cat(sprintf("The boot_b8 files in output/ hold draws 1 to %d, not 1 to %d, so Figures 7, 9 and 10\n",
+  cat(sprintf("The boot_b8 files in output/ hold draws 1 to %d, not 1 to %d, so the model figures\n",
               attr(B8, "last_draw"), N_PAPER_DRAWS),
       "are not redrawn: bands from so few draws are not 90 percent intervals. To make the rest,\n",
       "source(\"05_bootstrap.R\") with no arguments; it runs the missing chunks of 30 draws.\n", sep = "")
-  skipped <- c(skipped, sprintf("Figures 7, 9 and 10: draws 1 to %d of %d (source 05_bootstrap.R)",
+  skipped <- c(skipped, sprintf("Model figures: draws 1 to %d of %d (source 05_bootstrap.R)",
                                 attr(B8, "last_draw"), N_PAPER_DRAWS))
 } else if (!have("model_fit.csv", "model_counterfactual.csv")) {
-  skip("Figures 7, 9 and 10", c("model_fit.csv", "model_counterfactual.csv"), "04_model_matching.R")
+  skip("Model figures", c("model_fit.csv", "model_counterfactual.csv"), "04_model_matching.R")
 } else {
   bp <- band("mp", 13); br <- band("mr", 13)
   fit <- rd("model_fit.csv") |> filter(outcome %in% c("Price", "Rent")) |> arrange(outcome, h) |>
@@ -493,7 +490,7 @@ if (is.null(B8)) {
     theme_paper
   save_fig(g9, "fig_model_counterfactual.png", 0.8, 2.75)
 
-  # Figure 10: four-quarter changes of the model's paths, as in 04c. The lines are
+  # Inflation figure: four-quarter changes of the model's paths, as in 04c. The lines are
   # the annual changes of the fitted responses (model_fit.csv) and of the
   # counterfactual paths; they equal 04c's N1 and N2. The bands are the 5th and
   # 95th percentiles of the same changes across the bootstrap draws.
@@ -531,7 +528,7 @@ if (is.null(B8)) {
   save_fig(g10, "fig_model_inflation.png", 1, 3.2)
 }
 
-# ---- Figure 8: profiles of the matching distance (04, 04b) ---------------------------
+# ---- Figure S9.1: profiles of the matching distance (04, 04b) -----------------------
 if (have("model_estimates.csv", "model_profile.csv")) {
   est <- rd("model_estimates.csv"); th <- setNames(est$estimate, est$param)
   lab7 <- c(theta = "Speed of price adjustment, \u03b8", kappa = "Speed of tenure switching, \u03ba",
@@ -548,9 +545,9 @@ if (have("model_estimates.csv", "model_profile.csv")) {
          y = "Increase in distance\nover the minimum") +
     theme_paper + theme(panel.spacing.x = grid::unit(1.2, "lines"))
   save_fig(g8, "fig_model_profile.png", 1, 2.5)
-} else skip("Figure 8", c("model_estimates.csv", "model_profile.csv"), "04b_identification.R")
+} else skip("Figure S9.1", c("model_estimates.csv", "model_profile.csv"), "04b_identification.R")
 
-# ---- Figure E.1: instrumented and OLS responses (03f) -------------------------------
+# ---- Instrumented and OLS responses (03f; not in the paper) -------------------------
 if (have("lpiv_apra.csv")) {
   lvE1 <- c("National timing: prices", "Exposure: prices", "National timing: rents", "Exposure: rents")
   lp <- rd("lpiv_apra.csv") |>
@@ -568,9 +565,9 @@ if (have("lpiv_apra.csv")) {
     labs(x = "Quarters after t", y = "Change in log level per unit\nof cumulative credit growth") +
     theme_paper + theme(legend.key.width = grid::unit(2, "lines"))
   save_fig(gE1, "fig_lpiv_main.png", 0.9, 4.5)
-} else skip("Figure E.1", "lpiv_apra.csv", "03f_missing_figures.R")
+} else skip("Instrumented responses", "lpiv_apra.csv", "03f_apra_instruments.R")
 
-# ---- Figure E.2: valid ranges of rho_xu (03f) ----------------------------------------
+# ---- Valid ranges of rho_xu (03f; not in the paper) ---------------------------------
 if (have("cr_valid_ranges.csv")) {
   rowsE2 <- c("4 quarters, national", "4 quarters, exposure", "8 quarters, national",
               "8 quarters, exposure", "12 quarters, national", "12 quarters, exposure")
@@ -592,9 +589,9 @@ if (have("cr_valid_ranges.csv")) {
     theme_paper +
     theme(panel.grid.major.y = element_blank(), panel.spacing.x = grid::unit(1.2, "lines"))
   save_fig(gE2, "fig_cr_valid_range.png", 1, 3.05)
-} else skip("Figure E.2", "cr_valid_ranges.csv", "03f_missing_figures.R")
+} else skip("Valid ranges of rho_xu", "cr_valid_ranges.csv", "03f_apra_instruments.R")
 
-# ---- Figure F.2: rolling partial R-squared of investor credit (02) -----------------
+# ---- Rolling partial R-squared of investor credit (02; not in the paper) -----------
 if (have("rolling_financial_r2.csv")) {
   roll <- rd("rolling_financial_r2.csv") |>
     tidyr::pivot_longer(c(price_invR2, rent_invR2), names_to = "equation", values_to = "invR2") |>
@@ -607,9 +604,9 @@ if (have("rolling_financial_r2.csv")) {
     labs(x = NULL, y = expression("Partial " * R^2 * " of investor credit")) +
     theme_paper
   save_fig(gF2, "fig_divergence.png", 0.8, 3.0)
-} else skip("Figure F.2", "rolling_financial_r2.csv", "02_estimate.R")
+} else skip("Rolling partial R-squared", "rolling_financial_r2.csv", "02_estimate.R")
 
-# ---- Figure H.1: counterfactual with targets controlled over the window (04e) -------
+# ---- Counterfactual with targets controlled over the window (04e; not in the paper) -
 # 04e reruns 04 on the projections with controls over the window, and 04 writes
 # each counterfactual with the run's tag. The panels share one scale, so the
 # larger fall in prices with the tightness targets shows. No bootstrap bands.
@@ -633,7 +630,7 @@ if (have("model_counterfactual_window_mig.csv", "model_counterfactual_window_tig
     labs(x = "Quarters after the tightening begins", y = "Log points", colour = NULL) +
     theme_paper
   save_fig(gH1, "fig_model_counterfactual_window.png", 0.85, 5.15)
-} else skip("Figure H.1", c("model_counterfactual_window_mig.csv", "model_counterfactual_window_tight_chi0.csv"),
+} else skip("Window counterfactual", c("model_counterfactual_window_mig.csv", "model_counterfactual_window_tight_chi0.csv"),
             "04e_window_matching.R")
 
 if (length(skipped)) {
