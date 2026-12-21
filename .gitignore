@@ -12,6 +12,7 @@ logs/
 # which are not committed) is read by analysis/run_sensitivity.py.
 !clean_rev/new_lease_rents.csv
 !clean_rev/new_lease_rents_syd_hedonic.csv
+!clean_rev/table1_rent_index_v54.csv
 !clean_rev/README.md
 
 # --- Python cache --------------------------------------------------------------
