@@ -20,6 +20,7 @@
 #   02, 02a, 02c, 02d  five-city estimates and supporting checks
 #   02f, 02g, 02h      new-lease rents, subsets of innovations, window controls
 #   02i                the lease-repricing rate implied by tenancy data
+#   02j                fixed-effects bias in the dynamic rent equation
 #   03, 03f, 03g       descriptive figures, APRA instruments, MCUB endpoints
 #                      (03g only if the ivcrtest package is installed)
 #   04, 04b, 04d       the model: estimates, identification, purchase volumes
@@ -91,7 +92,8 @@ main <- function() {
   if (dir.exists("raw_rev") || file.exists(file.path("clean_rev", "new_lease_rents.csv")))
     steps <- c(steps, "02f_new_lease_tests.R", "02g_pandemic_window_tests.R", "02h_window_tightness.R")
   else cat("\n(clean_rev/new_lease_rents.csv not found; skipping 02f, 02g and 02h.)\n")
-  steps <- c(steps, "02i_tenancy_repricing.R", "03_figures.R", "03f_apra_instruments.R")
+  steps <- c(steps, "02i_tenancy_repricing.R", "02j_rent_equation_bias.R",
+             "03_figures.R", "03f_apra_instruments.R")
   if (requireNamespace("ivcrtest", quietly = TRUE)) steps <- c(steps, "03g_cr_endpoints.R")
   else cat("\n(ivcrtest not installed; skipping 03g_cr_endpoints.R. Install with\n",
            " remotes::install_github('Ainura-tur/ivcrtest').)\n")
