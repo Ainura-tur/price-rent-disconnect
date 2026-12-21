@@ -66,6 +66,7 @@ of an earlier draft; this map uses the paper's numbering.
 | Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
 | Section 8.2, terminal date | `analysis/terminal_date_check.py` | `terminal_date_check.csv`, `terminal_date_intervals.csv` |
 | Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv` |
+| Section 8.4, lease-repricing rate from tenancy data | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
 | Figure A1 | TikZ code in the paper's LaTeX source | |
 
 Tables 2 and B1 describe the model and the data and need no code. Section 4.2
