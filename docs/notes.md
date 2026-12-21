@@ -151,3 +151,8 @@ optional packages, and the record of reproduction checks.
   index and started in 2006:Q3. `analysis/run_lead_correlations.R` is new;
   given that earlier file, it reproduces the correlations of the earlier
   Table S2.3 exactly. Two runs of each script gave identical files.
+- 21 December 2026, later. `02i_tenancy_repricing.R` is new. It needs only the
+  published figures typed at its top and runs in under a second. `02f` now also
+  prints the long-run pass-through, its fitted value at given rates, and its
+  bootstrap interval. On Linux with R 4.3.3, everything `02f` printed before is
+  unchanged, and so are the earlier columns of `new_lease_boot.csv`.

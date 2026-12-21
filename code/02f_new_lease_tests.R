@@ -15,7 +15,8 @@
 #       with the two coefficients summing to one; city by city; and within
 #       2SLS with the drivers of r* (lagged tightness, wage and employment
 #       growth) as instruments. Hansen's J then tests that the drivers reach
-#       CPI rents only through r*, the exclusion restriction of Equation 5.
+#       CPI rents only through r*, the exclusion restriction of Equation 5. The
+#       unrestricted 2SLS coefficients also give the long-run pass-through.
 #   N2  The same on four-quarter changes, which damps quarterly noise.
 #   N3  Log levels: CPI rents on the Equation 5 path of the new-lease index,
 #       with a city constant and trend, over a grid of omega.
@@ -30,9 +31,10 @@
 #       estimate, and at the omega that fits best, with the long-run pass-through
 #       fixed at one (as in Equation 5) and free.
 #   N7  Moving block bootstrap of N6 (blocks of 8 quarters, cities kept
-#       together, as for Table 5): intervals for the best-fitting omega, how
-#       often 0.35 fits worse than the direct estimate, and intervals for the
-#       gaps between the new-lease response and the CPI and price responses.
+#       together, as for Table 5): intervals for the best-fitting omega and for
+#       the free pass-through fitted with it, how often 0.35 fits worse than the
+#       direct estimate, and intervals for the gaps between the new-lease
+#       response and the CPI and price responses.
 #
 # Reads:  clean/panel_combined.rds (01_build_panel.R)
 #         clean_rev/new_lease_rents.csv (01b_new_lease_rents.R)
@@ -234,6 +236,12 @@ s_iv  <- sum(iv_u$coef[c("pi_l1", "pis")])
 se_iv <- sqrt(sum(iv_u$V[c("pi_l1", "pis"), c("pi_l1", "pis")]))
 cat(sprintf("  Sum of the two IV coefficients %.3f (s.e. %.3f); test sum = 1: p = %.3f\n",
             s_iv, se_iv, 2 * pnorm(-abs((s_iv - 1) / se_iv))))
+# Long-run pass-through from new-lease to CPI rents, b / (1 - a), delta method
+ab    <- iv_u$coef[c("pi_l1", "pis")]
+lr_iv <- unname(ab[2] / (1 - ab[1]))
+g_lr  <- c(lr_iv, 1) / (1 - ab[1])
+se_lr <- sqrt(drop(t(g_lr) %*% iv_u$V[names(ab), names(ab)] %*% g_lr))
+cat(sprintf("  Long-run pass-through %.3f (s.e. %.3f)\n", lr_iv, se_lr))
 
 # ---- N2. Four-quarter changes ------------------------------------------------------
 
@@ -423,6 +431,12 @@ cat(sprintf("With a free scale: best omega %.2f, lambda %.2f (RMS gap %.4f); at 
             best_full_s, fs_full[i_bs, "lam"], fs_full[i_bs, "rms"], OMEGA_T5, fs_full[i_t5, "lam"], fs_full[i_t5, "rms"]))
 cat("  RMS gap with a free scale at omega = 0.10, 0.15, 0.20, 0.25, 0.35, 0.50:",
     sprintf("%.4f", fs_full[match(c(10, 15, 20, 25, 35, 50), round(100 * grid_w)), "rms"]), "\n")
+# Speed against pass-through: the fit at given rates, with pass-through fixed at one and free.
+i_tab <- match(c(7, 10, 12, 16, 18, 25, 35, 63), round(100 * grid_w))
+cat("  RMS gap in percent at given omega, pass-through fixed at one, and fitted lambda with its RMS gap:\n")
+print(data.frame(omega = grid_w[i_tab], rms_one = round(100 * rms_full[i_tab], 3),
+                 lambda = round(fs_full[i_tab, "lam"], 2),
+                 rms_free = round(100 * fs_full[i_tab, "rms"], 3)), row.names = FALSE)
 write.csv(lp, file.path(OUTDIR, "new_lease_lp.csv"), row.names = FALSE)
 
 # ---- N7. Block bootstrap of N6 ---------------------------------------------------------
@@ -464,7 +478,12 @@ if (BOOT_B > 0) {
   D  <- draws[ok, , , drop = FALSE]
   q90 <- function(v) quantile(v, c(0.05, 0.95), names = FALSE)
   best_w  <- apply(D, 1, function(z) grid_w[which.min(rms_grid(z[, "cpi"], z[, "nl"]))])
-  best_ws <- apply(D, 1, function(z) grid_w[which.min(fit_scale(z[, "cpi"], z[, "nl"])[, "rms"])])
+  # Free scale: omega and lambda are both fitted again in every draw.
+  best_s  <- apply(D, 1, function(z) {
+    f <- fit_scale(z[, "cpi"], z[, "nl"]); i <- which.min(f[, "rms"])
+    c(omega = grid_w[i], lam = f[[i, "lam"]])
+  })
+  best_ws <- best_s["omega", ]; best_lam <- best_s["lam", ]
   rms_t5  <- apply(D, 1, function(z) sqrt(mean((z[, "cpi"] - imp(z[, "nl"], OMEGA_T5))^2)))
   rms_hat <- apply(D, 1, function(z) sqrt(mean((z[, "cpi"] - imp(z[, "nl"], omega_hat))^2)))
   cat(sprintf("Usable draws: %d of %d\n", sum(ok), BOOT_B))
@@ -478,6 +497,11 @@ if (BOOT_B > 0) {
               best_full_s, median(best_ws), q90(best_ws)[1], q90(best_ws)[2]))
   cat(sprintf("  Share of draws with that omega below %.3f %.2f, below %.2f %.2f\n",
               OMEGA_CI[1], mean(best_ws < OMEGA_CI[1]), OMEGA_T5, mean(best_ws < OMEGA_T5)))
+  cat(sprintf("  Lambda fitted with it: full sample %.2f; bootstrap median %.2f, 90 percent interval [%.2f, %.2f]\n",
+              fs_full[i_bs, "lam"], median(best_lam), q90(best_lam)[1], q90(best_lam)[2]))
+  full_pass <- best_lam >= 0.95
+  cat(sprintf("  Draws with lambda of at least 0.95: %d; omega at most 0.16 in %.0f percent of them, at least 0.25 in %.0f percent\n",
+              sum(full_pass), 100 * mean(best_ws[full_pass] < 0.165), 100 * mean(best_ws[full_pass] > 0.245)))
   cat("Gaps between responses, full sample [90 percent bootstrap interval] (share of draws above zero):\n")
   for (h in c(4, 8, 12)) {
     dnc <- D[, h + 1, "nl"] - D[, h + 1, "cpi"]; dnp <- D[, h + 1, "nl"] - D[, h + 1, "price"]
@@ -486,6 +510,7 @@ if (BOOT_B > 0) {
                 lp$nl[h + 1] - lp$price[h + 1], q90(dnp)[1], q90(dnp)[2], mean(dnp > 0)))
   }
   boot <- data.frame(draw = which(ok), best_omega = best_w, best_omega_scale = best_ws,
+                     best_lambda = best_lam,
                      rms_t5 = rms_t5, rms_hat = rms_hat,
                      setNames(as.data.frame(D[, , "cpi"]),   paste0("cpi_h", 0:LP_H)),
                      setNames(as.data.frame(D[, , "nl"]),    paste0("nl_h", 0:LP_H)),
