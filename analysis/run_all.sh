@@ -34,7 +34,7 @@ $PY analysis/run_sensitivity.py . results
 
 echo "== Section 4.2, Online Appendix S5: APRA instruments and event studies"
 cd analysis/apra
-for s in lpiv common event ext ext2 common3 event2 placebo; do
+for s in lpiv common event ext ext2 common3 ar_sets event2 placebo; do
   echo "-- $s"; $PY "$s.py"
 done
 if [ -f ../../output/sydney_bond/bonds_clean.rds ]; then
