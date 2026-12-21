@@ -3,8 +3,9 @@
 # Usage, from the repository root:  sh analysis/run_all.sh [WORKERS]
 # Writes to results/, over the copies the paper uses; git diff shows any change.
 # Most of the run time goes to bootstrap refits of the model: about a minute and a
-# half for each repricing rate on two cores. The runs with 1,999 draws (Table 5, last
-# column, and Table S2.8) are not included; analysis/README.md gives the commands.
+# half for each repricing rate on two cores. The two notebooks and the runs with more
+# than 399 draws (Table 5, last column, and Table S2.8) are not included;
+# analysis/README.md describes both.
 set -e
 cd "$(dirname "$0")/.."
 W=${1:-4}
