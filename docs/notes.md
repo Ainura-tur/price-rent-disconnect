@@ -145,3 +145,9 @@ optional packages, and the record of reproduction checks.
   the Introduction: since 2012, new-lease rents rose 73 percent and CPI rents
   38 percent in the four cities. The bootstrap, the terminal-date check and
   stage 03g (which needs `ivcrtest`) did not run.
+- 21 December 2026, later. Table 1 and Table S2.3 now use
+  `clean_rev/new_lease_rents.csv`, the index described in Section 3. Both had
+  used an earlier file that removed one set of seasonal means from Sydney's
+  index and started in 2006:Q3. `analysis/run_lead_correlations.R` is new;
+  given that earlier file, it reproduces the correlations of the earlier
+  Table S2.3 exactly. Two runs of each script gave identical files.

@@ -60,7 +60,7 @@ of an earlier draft; this map uses the paper's numbering.
 | Section 5, Figure 2 | `analysis/run_matched_validation.py`, `analysis/plot_matched_validation.py` | `full_block8.csv`, `pre2020_block8.csv`, `fig_common_control.pdf` |
 | Section 6, Table 1 | `analysis/run_rent_forecasts.R` | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` |
 | Section 6, Sydney's hedonic index | `analysis/run_rent_forecasts.R` with `new_lease_rents_syd_hedonic.csv` | `results/table1_sydney_hedonic/` |
-| Section 6, lead correlations | see Table S2.3 | |
+| Section 6, lead correlations | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
 | Table 3 | `02_estimate.R` (columns 1 and 2), `02c_sa_additions.R` (column 3 and Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv` |
 | Figure 3 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
 | Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
@@ -78,7 +78,7 @@ summarises the APRA instruments of Online Appendix S5.
 | Tables S1.1 and S1.2 | `02d_sa_tables.R` | `sa2_S8_summary.txt` |
 | Table S2.1 | `02f_new_lease_tests.R` | `new_lease_tests.txt` |
 | Table S2.2 | `02f_new_lease_tests.R` (growth forms, responses); `05b_bootstrap_summary.R` (five cities); `analysis/run_omega_variants.py --omega est` (projection sample) | `new_lease_tests.txt`, `new_lease_boot.csv`, `boot_summary.csv`, `benchmark_bootstrap_omega_est.csv` |
-| Table S2.3 | not in the repository: see [Open items](#open-items) | |
+| Table S2.3 | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
 | Figure S2.1 | `02f_new_lease_tests.R`, then 06 | `new_lease_lp.csv`, `fig_new_lease_lp.png` |
 | Figure S2.2, Table S2.4 | `analysis/run_omega_variants.py`, `analysis/plot_omega_variants.py` | `*_omega_est.csv`, `*_omega_0.35.csv`, `*_omega_0.16.csv`, `fig_heldout_omega.png` |
 | Table S2.5, upper panel | `01c_sydney_bond_index.R` (needs the NSW bond records) | `sydney_bond/sydney_bond_checks.txt` |
@@ -154,20 +154,14 @@ for `analysis/terminal_date_check.py` and `analysis/apra/pc_event.py`
 
 ## Checks
 
-Fresh runs on Linux (R 4.3.3, Python 3.13) reproduced the tables and figures
-that the repository's data cover, and every file in `results/` to rounding
-error. Bootstrap refits of the model can stop at different points on the
-κ–η ridge on different machines; the reported percentiles do not change.
-Stages 1b to 1d need data that the repository does not hold.
-[`docs/notes.md`](docs/notes.md) records each check.
-
-## Open items
-
-- Table S2.3 has no script in the repository yet.
-- Table 1 and Table S2.3 use `clean_rev/new_lease_rents_table1.csv`, not
-  `clean_rev/new_lease_rents.csv`. For Sydney, that file removes one set of
-  quarter-of-year means over the whole sample; it also starts in 2006:Q3.
-  [`clean_rev/README.md`](clean_rev/README.md) gives the details.
+In fresh clones on Linux (R 4.3.3, Python 3.13), every R stage and every
+script in `analysis/` ran without errors and reproduced the files in
+`results/` to rounding error. Bootstrap refits of the model can stop at
+different points on the κ–η ridge on different machines; the reported
+percentiles do not change. Stages 1c and 1d need the NSW bond records, which
+the repository does not hold, and 1b rebuilds the index from the committed
+file when the bond reports are absent. [`docs/notes.md`](docs/notes.md)
+records each check and the tables it compared with the paper.
 
 ## Citation
 

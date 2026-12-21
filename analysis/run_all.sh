@@ -17,6 +17,9 @@ echo "== Table 1 and Section 6: forecasts of CPI rent growth, also with Sydney's
 Rscript analysis/run_rent_forecasts.R . results
 Rscript analysis/run_rent_forecasts.R . results/table1_sydney_hedonic new_lease_rents_syd_hedonic.csv
 
+echo "== Table S2.3 and Section 6: lead correlations of CPI and new-lease rent growth"
+Rscript analysis/run_lead_correlations.R . results
+
 echo "== Figure 2, Section 5, Section 8.4, Table 5"
 $PY analysis/run_matched_validation.py . results --draws 399 --workers "$W"
 $PY analysis/plot_matched_validation.py results/full_block8.csv output/fig_common_control.pdf

@@ -9,10 +9,8 @@ and 8.4 and Online Appendices S2, S3 and S5 use:
   `analysis/` read it.
 - `new_lease_rents_syd_hedonic.csv`, the same layout with Sydney's hedonic
   index (see below).
-- `new_lease_rents_table1.csv`, the index that Table 1 uses (see below).
 
-All three files are in the repository, so the results run without the
-reports. The reports themselves (about 180 MB) are not. The main README.md
+Both files are in the repository, so the results run without the reports. The reports themselves (about 180 MB) are not. The main README.md
 says where to download them; running `01b` on them rebuilds
 `new_lease_rents.csv`, together with `new_lease_cells.csv` and
 `new_lease_checks.txt`.
@@ -44,14 +42,6 @@ other three cities are as in `new_lease_rents.csv`. `analysis/run_sensitivity.py
 reads it for the lower panel of Table S2.5, and `analysis/run_rent_forecasts.R`
 for the check with Sydney's hedonic index in Section 6. The records are not
 in the repository; the main README.md says where to get them.
-
-`new_lease_rents_table1.csv` holds `city`, `quarter` and `index_sa` from
-2006Q3 (Brisbane 2012Q1, Adelaide 2008Q2) to 2025Q4. For Melbourne, Brisbane
-and Adelaide it equals `new_lease_rents.csv` over those quarters. For Sydney
-it removes one set of quarter-of-year means over the whole sample, instead of
-separate means before and from 2017Q3. Table 1 uses this file. With
-`new_lease_rents.csv` instead, the four-city RMSE ratios in Panel A for
-2014–2025 are 0.85 and 0.91, against 0.84 and 0.90 in the table.
 
 ## Sources, licences and attribution
 

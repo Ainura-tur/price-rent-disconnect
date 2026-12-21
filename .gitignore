@@ -8,11 +8,10 @@ logs/
 # --- committed exceptions: the indices of rents on new leases ------------------
 # 01b builds new_lease_rents.csv from the bond reports in raw_rev/ (not
 # committed), and 01c builds the Sydney hedonic index from NSW Fair Trading's
-# bond records (not committed). Table 1 uses new_lease_rents_table1.csv.
+# bond records (not committed).
 # clean_rev/README.md gives their sources, licences and attribution.
 !clean_rev/new_lease_rents.csv
 !clean_rev/new_lease_rents_syd_hedonic.csv
-!clean_rev/new_lease_rents_table1.csv
 !clean_rev/README.md
 
 # --- Python cache --------------------------------------------------------------

@@ -1,21 +1,21 @@
 "period","benchmark","city","observations","coefficient","t_statistic"
-"Before 2020","Own past","Sydney",46,0.34611989766052,5.37088672395982
+"Before 2020","Own past","Sydney",46,0.344888430720773,5.26697699983074
 "Before 2020","Own past","Melbourne",46,0.210780479647137,4.86663829128142
 "Before 2020","Own past","Brisbane",24,-0.104222684375951,-0.824834110652612
 "Before 2020","Own past","Adelaide",39,0.116605944642505,3.26750182574409
-"Before 2020","Own past","Four cities",155,0.222923738112454,4.724774792034
-"All targets","Own past","Sydney",70,0.449815289294525,5.18074388237239
+"Before 2020","Own past","Four cities",155,0.222028865065304,4.68353783136139
+"All targets","Own past","Sydney",70,0.434415289140172,4.94164589249298
 "All targets","Own past","Melbourne",70,0.321424416626008,7.19482068527037
 "All targets","Own past","Brisbane",48,0.608241744692085,5.23820794317006
 "All targets","Own past","Adelaide",63,0.268490432925539,4.35743874530697
-"All targets","Own past","Four cities",251,0.378613902726287,5.96211605785259
-"Before 2020","Fundamentals","Sydney",46,0.346701832090328,5.76854427683417
+"All targets","Own past","Four cities",251,0.374135481272635,5.90080470511486
+"Before 2020","Fundamentals","Sydney",46,0.343505944434573,5.70997545575776
 "Before 2020","Fundamentals","Melbourne",46,0.287133633764314,4.58754223239416
 "Before 2020","Fundamentals","Brisbane",24,-0.0681168462150993,-1.1235604285528
 "Before 2020","Fundamentals","Adelaide",39,0.0166299812389934,0.367976802637787
-"Before 2020","Fundamentals","Four cities",155,0.210532578012782,4.87997889167786
-"All targets","Fundamentals","Sydney",70,0.476619100766847,3.98669012698721
+"Before 2020","Fundamentals","Four cities",155,0.209011087437713,4.82813170064645
+"All targets","Fundamentals","Sydney",70,0.456892124040278,3.71814302361828
 "All targets","Fundamentals","Melbourne",70,0.387235720241158,7.53549273499326
 "All targets","Fundamentals","Brisbane",48,0.585520443662369,3.92901223532872
 "All targets","Fundamentals","Adelaide",63,0.214759302277499,3.39869495233873
-"All targets","Fundamentals","Four cities",251,0.436123781180207,5.8930389615062
+"All targets","Fundamentals","Four cities",251,0.429762053931311,5.79759010031821

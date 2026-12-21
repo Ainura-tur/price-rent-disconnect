@@ -1,14 +1,15 @@
 # Scripts in `analysis/`
 
-These scripts produce Table 1 and Section 6, Figure 2 and the four-city
-results of Section 5, the terminal-date check of Section 8.2, the held-out
-test of Section 8.4 and Table 5, parts of Online Appendices S2 and S3, the
-APRA instruments of Online Appendix S5, and the growth figures in the
+These scripts produce Table 1, Table S2.3 and Section 6, Figure 2 and the
+four-city results of Section 5, the terminal-date check of Section 8.2, the
+held-out test of Section 8.4 and Table 5, parts of Online Appendices S2 and
+S3, the APRA instruments of Online Appendix S5, and the growth figures in the
 Introduction. They read the analysis panel, the indices of rents on new leases
 and outputs of the R stages, so run the R pipeline first: at least stages 01,
 02c, 02f and 04, and the bootstrap for the terminal-date check.
 
-Requirements: R with `zoo`, `sandwich` and `plm` for `run_rent_forecasts.R`;
+Requirements: R with `dplyr`, `zoo`, `sandwich` and `plm` for
+`run_rent_forecasts.R` and `run_lead_correlations.R`;
 Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib, and `pyreadr`
 for `terminal_date_check.py` and `apra/pc_event.py`
 (`pip install -r analysis/requirements.txt`).
@@ -35,17 +36,32 @@ Rscript analysis/run_rent_forecasts.R . results
 Rscript analysis/run_rent_forecasts.R . results/table1_sydney_hedonic new_lease_rents_syd_hedonic.csv
 ```
 
-The first command reads `clean_rev/new_lease_rents_table1.csv`, the index that
-Table 1 uses (`clean_rev/README.md` explains how it differs from
-`new_lease_rents.csv`). The second repeats the evaluation with Sydney's hedonic
-index, the check in Section 6. Training observations enter the expanding
-sample only after their four-quarter targets have been realised.
+The first command reads `clean_rev/new_lease_rents.csv`. The second repeats
+the evaluation with Sydney's hedonic index, the check in Section 6. Training
+observations enter the expanding sample only after their four-quarter targets
+have been realised.
 `table1_panel_a.csv` gives the out-of-sample RMSE ratios and one-sided
 Clark–West p-values. The four-city p-value averages the adjusted loss
 differential within each target quarter before it applies the four-lag
 Newey–West covariance. `table1_panel_b.csv` gives the in-sample coefficients
 and t-statistics, with four-lag Newey–West or Driscoll–Kraay HC0 standard
 errors. `table1_pooled_forecasts.csv` gives the pooled model in the table note.
+
+## Table S2.3: lead correlations
+
+```sh
+Rscript analysis/run_lead_correlations.R . results
+```
+
+For each city, the script correlates annual CPI rent growth with annual
+new-lease growth 0 to 8 quarters earlier, over the CPI rent quarters to 2025:Q4
+with all nine lags available and over those before 2020:Q1. It reports the best
+lag and the 5th and 95th percentiles of the best lag across 999 moving-block
+bootstrap draws, with blocks of eight quarters and, as a check, four and
+twelve (`lead_correlations.csv`). It then filters each city's new-lease index
+through the repricing rule at ω = 0.07, 0.10, 0.16, 0.25 and 0.35 and gives the
+best lag of the filtered series (`lead_correlations_filtered.csv`), which maps
+lags to repricing rates in Online Appendix S2 and Section 6.
 
 ## Table 5: the held-out test at each repricing rate
 
@@ -117,6 +133,7 @@ wages and new-lease rents quoted in the Introduction, from
 |---|---|
 | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` | Table 1 and Section 6 |
 | `table1_sydney_hedonic/` | Section 6, Sydney's hedonic index |
+| `lead_correlations.csv`, `lead_correlations_filtered.csv` | Table S2.3, Section 6 and Online Appendix S2 |
 | `full_block8.csv` | Figure 2, Section 5, and the common-control projections in Online Appendix S3 |
 | `full_block12.csv` | Online Appendix S3, bands with twelve-quarter blocks |
 | `pre2020_block8.csv` | Section 5 and Online Appendix S3, windows ending by 2019 |
