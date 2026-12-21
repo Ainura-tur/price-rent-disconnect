@@ -64,8 +64,9 @@ of an earlier draft; this map uses the paper's numbering.
 | Table 3 | `02_estimate.R` (columns 1 and 2), `02c_sa_additions.R` (column 3 and Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv` |
 | Figure 3 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
 | Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
+| Section 8.1, fixed-effects bias in the rent equation | `02j_rent_equation_bias.R` | `rent_equation_bias.txt` |
 | Section 8.2, terminal date | `analysis/terminal_date_check.py` | `terminal_date_check.csv`, `terminal_date_intervals.csv` |
-| Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv` |
+| Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv`; last column: see Table S2.8 |
 | Section 8.4, lease-repricing rate from tenancy data | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
 | Sections 8.1, 8.4 and 9, long-run pass-through | `02f_new_lease_tests.R` | `new_lease_tests.txt` (N1: instrumented; N6 and N7: fitted to the responses) |
 | Figure A1 | TikZ code in the paper's LaTeX source | |
@@ -86,10 +87,13 @@ summarises the APRA instruments of Online Appendix S5.
 | Table S2.5, upper panel | `01c_sydney_bond_index.R` (needs the NSW bond records) | `sydney_bond/sydney_bond_checks.txt` |
 | Table S2.5, lower panel | `analysis/run_sensitivity.py` | `own_hedonic.csv`, `common_hedonic.csv` |
 | Table S2.6 | `02f_new_lease_tests.R` (N6 and N7) | `new_lease_tests.txt`, `new_lease_boot.csv` |
+| Table S2.7 | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
+| Table S2.8 | `analysis/run_omega_variants.py` with `--draws 1999` and `--block 12` | not in the repository; [`analysis/README.md`](analysis/README.md) gives the commands |
 | S2, postcode comparison | `01d_sydney_bond_plots.R` (needs the records) | `sydney_bond/postcode_changes.csv` |
 | Table S3.1 | `analysis/run_sensitivity.py`; also `02g_pandemic_window_tests.R` | `outcome_specific_pandemic.csv`; `pandemic_tests.txt` |
 | Table S3.2 | `analysis/run_sensitivity.py` (upper panel), `02h_window_tightness.R` (lower panel) | `own_window.csv`, `own_window_changes.csv`; `window_tightness_5city.csv` |
-| S3, common-control projections | `analysis/run_matched_validation.py`, `analysis/run_sensitivity.py` | `full_block8.csv`, `full_block12.csv`, `pre2020_block8.csv`, `common_window.csv`, `common_window_changes.csv` |
+| Table S3.3 | `analysis/run_sensitivity.py` | `common_window.csv`, `common_window_changes.csv` |
+| S3, common-control projections | `analysis/run_matched_validation.py` | `full_block8.csv`, `full_block12.csv`, `pre2020_block8.csv` |
 | S3, the model on targets with controls over the window | `04e_window_matching.R`, `04e_chi_check.R` | `window_matching_summary.txt`, `window_matching_comparison.csv`, `window_chi_check.csv` |
 | Table S4.1 and the tests in S4 | `02_estimate.R`, `02d_sa_tables.R`, `02c_sa_additions.R` | `est_price_divergence*.txt`, `est_rent_divergence*.txt`, `sa2_S1_stacked.txt`, `sa_D_channel.txt` |
 | Table S5.1 | `analysis/apra/ext.py`; Anderson–Rubin sets `analysis/apra/ar_sets.py` | `apra_variants/ext_lpiv.csv`, `apra_variants/ar_sets.csv` |
@@ -99,6 +103,7 @@ summarises the APRA instruments of Online Appendix S5.
 | S5.1, event studies | `analysis/apra/event.py`, `analysis/apra/event2.py`, `analysis/apra/pc_event.py` (needs the records) | `apra/event_results.csv`, `apra_variants/event_signed.csv`, `apra_variants/postcode_event.csv` |
 | Table S5.3 | `03f_apra_instruments.R`, `03g_cr_endpoints.R`; new-lease rows `analysis/apra/lpiv.py` | `lpiv_apra.csv`, `cr_valid_ranges.csv`, `cr_mcub_endpoints.csv`; `apra/lpiv_results.csv` |
 | S6 | `02_estimate.R`, `02a_migration_granularity.R`, `02c_sa_additions.R`, `02d_sa_tables.R` | `sa2_S4`–`sa2_S7`, `sa_F_oo.txt`, `sa_H_presplice.txt`, `robust_*.txt`, `alt_price_spline.txt`, `mech_*.txt`, `nlin_*.txt` |
+| S6, fixed-effects bias in the rent equation | `02j_rent_equation_bias.R` | `rent_equation_bias.txt` |
 | Table S6.1, and the unit-root tests in Section 4.2 | `02d_sa_tables.R` | `sa2_S9_unitroot.txt` |
 | Figure S6.1 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_postimpact.png` |
 | Table S7.1 | `02c_sa_additions.R` | `sa_A_price.txt` |

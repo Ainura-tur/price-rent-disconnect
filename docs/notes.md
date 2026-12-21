@@ -156,3 +156,14 @@ optional packages, and the record of reproduction checks.
   prints the long-run pass-through, its fitted value at given rates, and its
   bootstrap interval. On Linux with R 4.3.3, everything `02f` printed before is
   unchanged, and so are the earlier columns of `new_lease_boot.csv`.
+- 21 December 2026, later. `02j_rent_equation_bias.R` is new and runs in a few
+  seconds; its starting estimate of ω matches `output/sa_B_omega.csv`.
+  `run_rent_forecasts.R` now also writes both RMSEs, so the two
+  `table1_panel_a.csv` files in `results/` gain two columns. Their earlier
+  columns are unchanged. `run_omega_variants.py` takes `--block`; with the
+  default settings it reproduced its file for ω = 0.16 to 2e-8. The bands with
+  1,999 draws in Section 5 come from `run_matched_validation.py`. The held-out
+  runs behind the last column of Table 5 and Table S2.8 used the same steps with
+  the model solver rewritten in C, to save time. That version matched the
+  committed files for ω = 0.07 and 0.25 (399 draws) and a run of
+  `run_omega_variants.py` with twelve-quarter blocks (60 draws) to 1e-7.

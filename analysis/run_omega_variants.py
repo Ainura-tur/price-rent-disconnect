@@ -1,7 +1,8 @@
 """Held-out new-lease test with omega fixed or estimated; saves the four-city fit.
-Usage: OPENBLAS_NUM_THREADS=1 python analysis/run_omega_variants.py [REPO] [OUTPUT] --omega est|RATE --draws 399
+Usage: OPENBLAS_NUM_THREADS=1 python analysis/run_omega_variants.py [REPO] [OUTPUT] --omega est|RATE --draws 399 --block 8
 RATE is a fixed repricing rate, such as 0.35; Table 5 uses 0.07, 0.10, 0.16, 0.25, 0.29 and 0.35.
-REPO defaults to the repository root and OUTPUT to results/.
+REPO defaults to the repository root and OUTPUT to results/. Give another OUTPUT
+for other draws or blocks, because results/ holds 399 draws of eight-quarter blocks.
 Reuses the functions of run_matched_validation.py and its bootstrap seed, so the
 resampled quarters are identical to the archived run."""
 import argparse
@@ -10,7 +11,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 import run_matched_validation as m
 
-def main(root, output, omega_arg, draws, workers):
+def main(root, output, omega_arg, draws, workers, block=8):
     panel, shock = m.read_panel(root)
     official = pd.read_csv(root/'output/model_estimates.csv').estimate.to_numpy()
     rng = np.random.default_rng(20261209)
@@ -23,7 +24,7 @@ def main(root, output, omega_arg, draws, workers):
     fixed = omega_arg != 'est'
     omega = float(omega_arg) if fixed else omega_hat
     paths, omegas = [], []
-    for w in m.boot_counts(len(qmap), 8, draws, rng):
+    for w in m.boot_counts(len(qmap), block, draws, rng):
         try:
             path = np.stack([m.regress(d, w, shock) for d in des])
             om = 1-m.regress(dynamic, w, 1)[0]
@@ -66,6 +67,6 @@ def main(root, output, omega_arg, draws, workers):
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('repo', type=Path, nargs='?', default=Path(__file__).resolve().parents[1]); a.add_argument('output', type=Path, nargs='?', default=Path(__file__).resolve().parents[1]/'results')
     a.add_argument('--omega', default='est'); a.add_argument('--draws', type=int, default=399)
-    a.add_argument('--workers', type=int, default=4); x = a.parse_args()
+    a.add_argument('--workers', type=int, default=4); a.add_argument('--block', type=int, default=8); x = a.parse_args()
     x.output.mkdir(parents=True, exist_ok=True)
-    main(x.repo, x.output, x.omega, x.draws, x.workers)
+    main(x.repo, x.output, x.omega, x.draws, x.workers, x.block)

@@ -40,7 +40,8 @@ The first command reads `clean_rev/new_lease_rents.csv`. The second repeats
 the evaluation with Sydney's hedonic index, the check in Section 6. Training
 observations enter the expanding sample only after their four-quarter targets
 have been realised.
-`table1_panel_a.csv` gives the out-of-sample RMSE ratios and one-sided
+`table1_panel_a.csv` gives the out-of-sample RMSE ratios, both RMSEs in
+percentage points (`rmse_benchmark`, `rmse_new_lease`) and one-sided
 Clark–West p-values. The four-city p-value averages the adjusted loss
 differential within each target quarter before it applies the four-lag
 Newey–West covariance. `table1_panel_b.csv` gives the in-sample coefficients
@@ -84,6 +85,24 @@ band across horizons. The script also writes `fit_four_city_omega_*.csv` and
 Table S2.4, Figure S2.2 (`plot_omega_variants.py`) and the bootstrap interval
 for ω in Table S2.2. It imports `run_matched_validation.py` and reuses its
 bootstrap seed, so the resampled quarters match.
+
+The last column of Table 5 and Table S2.8 repeat the test with 1,999 draws, and
+Table S2.8 also with twelve-quarter blocks and at a rate of 0.19. Write these runs
+to folders of their own, because `results/` holds 399 draws of eight-quarter
+blocks:
+
+```sh
+for omega in 0.07 0.10 0.16 0.19 0.25 0.29 0.35 est; do
+  python analysis/run_omega_variants.py . output/draws1999 --omega "$omega" --draws 1999 --workers 4
+  python analysis/run_omega_variants.py . output/draws1999_block12 --omega "$omega" --draws 1999 --block 12 --workers 4
+done
+python analysis/run_omega_variants.py . output/draws399 --omega 0.19 --workers 4
+python analysis/run_matched_validation.py . output/draws1999 --draws 1999 --workers 4
+```
+
+The last command gives the common-control bands with 1,999 draws that Section 5
+and Online Appendix S3 report. A run with 1,999 draws takes about five times as
+long as one with 399. The repository does not hold these outputs.
 
 ## What the main scripts do
 
@@ -142,7 +161,7 @@ wages and new-lease rents quoted in the Introduction, from
 | `terminal_date_check.csv`, `terminal_date_intervals.csv` | Section 8.2, terminal date |
 | `outcome_specific_pandemic.csv` | Table S3.1 |
 | `own_window.csv`, `own_window_changes.csv` | Table S3.2, upper panel, and the text of Online Appendix S3 |
-| `common_window.csv`, `common_window_changes.csv` | Online Appendix S3, common-control projections |
+| `common_window.csv`, `common_window_changes.csv` | Table S3.3 and Section 5, controls over the window with common controls |
 | `own_hedonic.csv`, `common_hedonic.csv` | Table S2.5, lower panel |
 | `apra/`, `apra_variants/` | Online Appendix S5 (next section) |
 
