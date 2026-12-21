@@ -1,6 +1,6 @@
 # =============================================================================
-# 02c_sa_additions.R  --  revision analyses on the seasonally adjusted credit
-#                         measure used in the main text
+# 02c_sa_additions.R  --  analyses with the seasonally adjusted credit measure
+#                         used throughout the paper
 #
 #   A  Price equation, with price momentum in columns 2 and 4 (Table 4)
 #   B  Dynamic (Calvo) rent equation: omega and long-run coefficients

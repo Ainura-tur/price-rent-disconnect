@@ -1,15 +1,14 @@
-# Who Pays First? Tenure Choice, Lease Repricing, and the Price–Rent Disconnect in Australia
+# New-Lease Rent Indices and the Price–Rent Gap in Australia
 
-Replication package for the paper by Ainura Tursunalieva and Ratbek
-Dzhumashev (December 2026 version).
+Code and data for the paper by Ainura Tursunalieva and Ratbek Dzhumashev.
 
-The paper asks where the gap between dwelling prices and CPI rents opens after
-investor loan commitments grow faster than controls predict. It builds indices
-of rents on new leases from rental-bond records for Sydney, Melbourne, Brisbane
-and Adelaide, and traces prices, new-lease rents and CPI rents with panel local
-projections. It estimates a model of a city housing market by matching its
-impulse responses, then tests the model's prediction for new-lease rents,
-which the fit does not use.
+The paper builds indices of rents on new leases from rental bond data for
+Sydney, Melbourne, Brisbane and Adelaide. With panel local projections, it
+traces dwelling prices, new-lease rents and CPI rents after an innovation in
+investor loan commitments. It estimates a model with slow lease repricing by
+matching impulse responses, tests the model's prediction for new-lease rents,
+which the fit does not use, and asks whether new-lease rents help forecast CPI
+rents.
 
 ## Quick start
 
@@ -19,26 +18,27 @@ From the repository root:
 Rscript run_all.R               # every R stage except the bootstrap
 Rscript run_all.R --bootstrap   # also the bootstrap and the Monte Carlo
 pip install -r analysis/requirements.txt
-sh analysis/run_all.sh          # every Python script, after the R stages
+sh analysis/run_all.sh          # every script in analysis/, after the R stages
 ```
 
-The R stages write to `output/`. The Python scripts write over the files in
-`results/` that the paper uses, so `git diff` shows any change. Run times and
-the run order are in [`docs/notes.md`](docs/notes.md).
+The R stages write to `output/`. The scripts in `analysis/` write over the
+files in `results/` that the paper uses, so `git diff` shows any change.
+Without the bootstrap, the R stages take about 40 minutes on two cores.
+[`docs/notes.md`](docs/notes.md) gives run times, the order of the stages and
+how to add later data.
 
 ## Layout
 
 ```
 run_all.R      runs every R stage, in order
-code/          the R stages, 00_setup.R to 06_paper_figures.R
+code/          the R stages, 00_setup.R to 06b_new_lease_index_figure.R
 code/extras/   download of the bond reports, two diagnostic plots
-analysis/      Python scripts: four-city results and APRA instruments
+analysis/      Table 1, the four-city results, the held-out test and the
+               APRA instruments (analysis/README.md)
 raw/           input data from the ABS, the RBA and the BIS
 clean_rev/     indices of rents on new leases
-results/       outputs of the Python scripts, as used in the paper
-manuscript/    PDFs of the paper and online appendix (December 2026);
-               the LaTeX source there is the June 2026 version
-docs/          notes, and guides to earlier versions of the pipeline
+results/       outputs of the scripts in analysis/, as used in the paper
+docs/          notes on running the stages, data and checks
 ```
 
 The pipeline rebuilds `clean/`, `output/` and `logs/`, which are not in the
@@ -46,52 +46,66 @@ repository.
 
 ## Where each result comes from
 
-R scripts are in `code/` and write to `output/`. Python scripts are in
-`analysis/` and write to `results/`. "Then 06" means that
-`06_paper_figures.R` redraws the figure last.
+R stages are in `code/` and write to `output/`. The scripts in `analysis/`
+write to `results/`. "Then 06" means that `06_paper_figures.R` redraws the
+figure last. Comments inside the R stages cite the section and table numbers
+of an earlier draft; this map uses the paper's numbering.
 
 ### Main paper
 
-| Result | Script | File |
+| Result | Script | Output |
 |---|---|---|
-| Introduction, growth figures | `intro_growth_figures.py` | printed |
-| Figure 1, Section 5 | `run_matched_validation.py`, `plot_matched_validation.py` | `full_block8.csv` |
-| Table 2 | `02_estimate.R` (columns 1–2), `02c_sa_additions.R` (column 3, Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv` |
-| Table 3 | `02c_sa_additions.R` | `sa_A_price.txt` |
-| Figure 2 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
-| Section 4.3, instruments | `apra/` | `instrument_search/ext_lpiv.csv`, `instrument_search/common3.csv`, `apra/common_results.csv` |
-| Section 4.3, autocorrelations | `02d_sa_tables.R` | `sa2_S9_unitroot.txt` |
-| Table 4, Figure 3 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
-| Section 6.4, Table 5 | `run_matched_validation.py` | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` |
-| Figure A.1 | TikZ code in the paper's LaTeX source | not in the repository |
+| Introduction, growth of prices, rents and wages | `analysis/intro_growth_figures.py` | printed |
+| Section 3, Figure 1 | `01b_new_lease_rents.R` (the indices), `06b_new_lease_index_figure.R` | `clean_rev/new_lease_rents.csv`, `fig_new_lease_indices.png`, `new_lease_index_growth.csv` |
+| Section 5, Figure 2 | `analysis/run_matched_validation.py`, `analysis/plot_matched_validation.py` | `full_block8.csv`, `pre2020_block8.csv`, `fig_common_control.pdf` |
+| Section 6, Table 1 | `analysis/run_rent_forecasts.R` | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` |
+| Section 6, Sydney's hedonic index | `analysis/run_rent_forecasts.R` with `new_lease_rents_syd_hedonic.csv` | `results/table1_sydney_hedonic/` |
+| Section 6, lead correlations | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
+| Table 3 | `02_estimate.R` (columns 1 and 2), `02c_sa_additions.R` (column 3 and Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv` |
+| Figure 3 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
+| Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
+| Section 8.2, terminal date | `analysis/terminal_date_check.py` | `terminal_date_check.csv`, `terminal_date_intervals.csv` |
+| Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv` |
+| Figure A1 | TikZ code in the paper's LaTeX source | |
+
+Tables 2 and B1 describe the model and the data and need no code. Section 4.2
+summarises the APRA instruments of Online Appendix S5.
 
 ### Online appendix
 
-| Result | Script | File |
+| Result | Script | Output |
 |---|---|---|
-| Tables S1.1–S1.2 | `02d_sa_tables.R` | `sa2_S8_summary.txt` |
-| Table S2.1, Figure S2.2, interval for ω | `run_omega_variants.py`, `plot_omega_variants.py` | `*_omega_*.csv` |
-| Tables S2.2–S2.3, Figure S2.1 | `02f_new_lease_tests.R`, then 06 | `new_lease_tests.txt`, `new_lease_lp.csv`, `new_lease_boot.csv`, `fig_new_lease_lp.png` |
-| Table S2.4, upper panel | `01c_sydney_bond_index.R` (needs the NSW bond records) | `sydney_bond/sydney_bond_checks.txt` |
-| Table S2.4, lower panel | `run_sensitivity.py` | `own_hedonic.csv`, `common_hedonic.csv` |
+| Tables S1.1 and S1.2 | `02d_sa_tables.R` | `sa2_S8_summary.txt` |
+| Table S2.1 | `02f_new_lease_tests.R` | `new_lease_tests.txt` |
+| Table S2.2 | `02f_new_lease_tests.R` (growth forms, responses); `05b_bootstrap_summary.R` (five cities); `analysis/run_omega_variants.py --omega est` (projection sample) | `new_lease_tests.txt`, `new_lease_boot.csv`, `boot_summary.csv`, `benchmark_bootstrap_omega_est.csv` |
+| Table S2.3 | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
+| Figure S2.1 | `02f_new_lease_tests.R`, then 06 | `new_lease_lp.csv`, `fig_new_lease_lp.png` |
+| Figure S2.2, Table S2.4 | `analysis/run_omega_variants.py`, `analysis/plot_omega_variants.py` | `*_omega_est.csv`, `*_omega_0.35.csv`, `*_omega_0.16.csv`, `fig_heldout_omega.png` |
+| Table S2.5, upper panel | `01c_sydney_bond_index.R` (needs the NSW bond records) | `sydney_bond/sydney_bond_checks.txt` |
+| Table S2.5, lower panel | `analysis/run_sensitivity.py` | `own_hedonic.csv`, `common_hedonic.csv` |
 | S2, postcode comparison | `01d_sydney_bond_plots.R` (needs the records) | `sydney_bond/postcode_changes.csv` |
-| Table S3.1 | `run_sensitivity.py`; also `02g_pandemic_window_tests.R` | `outcome_specific_pandemic.csv`; `pandemic_tests.txt` |
-| Table S3.2 | `run_sensitivity.py` (upper panel), `02h_window_tightness.R` (lower panel) | `own_window.csv`, `own_window_changes.csv`; `window_tightness_5city.csv` |
-| S3, common-control paragraph | `run_matched_validation.py`, `run_sensitivity.py` | `full_block8.csv`, `full_block12.csv`, `pre2020_block8.csv`, `common_window.csv` |
-| Table S3.3 | `04e_window_matching.R`, `04e_chi_check.R` | `window_matching_summary.txt`, `window_matching_comparison.csv`, `window_chi_check.csv` |
+| Table S3.1 | `analysis/run_sensitivity.py`; also `02g_pandemic_window_tests.R` | `outcome_specific_pandemic.csv`; `pandemic_tests.txt` |
+| Table S3.2 | `analysis/run_sensitivity.py` (upper panel), `02h_window_tightness.R` (lower panel) | `own_window.csv`, `own_window_changes.csv`; `window_tightness_5city.csv` |
+| S3, common-control projections | `analysis/run_matched_validation.py`, `analysis/run_sensitivity.py` | `full_block8.csv`, `full_block12.csv`, `pre2020_block8.csv`, `common_window.csv`, `common_window_changes.csv` |
+| S3, the model on targets with controls over the window | `04e_window_matching.R`, `04e_chi_check.R` | `window_matching_summary.txt`, `window_matching_comparison.csv`, `window_chi_check.csv` |
 | Table S4.1 and the tests in S4 | `02_estimate.R`, `02d_sa_tables.R`, `02c_sa_additions.R` | `est_price_divergence*.txt`, `est_rent_divergence*.txt`, `sa2_S1_stacked.txt`, `sa_D_channel.txt` |
-| Table S5.1 | `apra/ext.py` | `instrument_search/ext_lpiv.csv` (specification C) |
-| Table S5.2 | `03f_missing_figures.R`, `03g_cr_endpoints.R`; new-lease rows `apra/lpiv.py` | `lpiv_apra.csv`, `cr_valid_ranges.csv`, `cr_mcub_endpoints.csv`; `apra/lpiv_results.csv` |
-| S5, other results | `apra/` | `apra/common_results.csv`, `apra/event_results.csv`, `instrument_search/` |
+| Table S5.1 | `analysis/apra/ext.py`; Anderson–Rubin sets `analysis/apra/ar_sets.py` | `apra_variants/ext_lpiv.csv`, `apra_variants/ar_sets.csv` |
+| S5.1, the two gaps with three measures | `analysis/apra/common3.py` | `apra_variants/common3.csv` |
+| Table S5.2 | `analysis/apra/ar_sets.py` | `apra_variants/ar_sets.csv` |
+| S5.1, further checks | `analysis/apra/ext2.py`, `analysis/apra/placebo.py` | `apra_variants/ext_variants.csv`; printed |
+| S5.1, event studies | `analysis/apra/event.py`, `analysis/apra/event2.py`, `analysis/apra/pc_event.py` (needs the records) | `apra/event_results.csv`, `apra_variants/event_signed.csv`, `apra_variants/postcode_event.csv` |
+| Table S5.3 | `03f_apra_instruments.R`, `03g_cr_endpoints.R`; new-lease rows `analysis/apra/lpiv.py` | `lpiv_apra.csv`, `cr_valid_ranges.csv`, `cr_mcub_endpoints.csv`; `apra/lpiv_results.csv` |
 | S6 | `02_estimate.R`, `02a_migration_granularity.R`, `02c_sa_additions.R`, `02d_sa_tables.R` | `sa2_S4`–`sa2_S7`, `sa_F_oo.txt`, `sa_H_presplice.txt`, `robust_*.txt`, `alt_price_spline.txt`, `mech_*.txt`, `nlin_*.txt` |
-| Table S6.1 | `02d_sa_tables.R` | `sa2_S9_unitroot.txt` |
+| Table S6.1, and the unit-root tests in Section 4.2 | `02d_sa_tables.R` | `sa2_S9_unitroot.txt` |
 | Figure S6.1 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_postimpact.png` |
-| S7.1 | `04_model_matching.R` | `model_profile_J.csv` |
-| Table S7.1 | `04d_purchase_volumes.R` | `table_purchase_volumes.tex`, `purchase_*` |
-| S7.3, Figure S7.1 | `04b_identification.R`; Monte Carlo `05c_small_sample.R`; then 06 | `model_ident.txt`, `model_profile*.csv`, `fig_model_profile.png`, `model_small_sample.txt` |
-| S7.4 | `04_model_matching.R` | `model_state_dependence.csv` |
+| Table S7.1 | `02c_sa_additions.R` | `sa_A_price.txt` |
+| S9.1 | `04_model_matching.R` | `model_profile_J.csv` |
+| S9.2 | `04d_purchase_volumes.R` | `purchase_sensitivity.csv`, `purchase_paths.csv`, `purchase_volumes.txt` |
+| S9.3, Figure S9.1 | `04b_identification.R`; Monte Carlo `05c_small_sample.R`; then 06 | `model_ident.txt`, `model_profile*.csv`, `fig_model_profile.png`, `model_small_sample.txt` |
+| S9.4 | `04_model_matching.R` | `model_state_dependence.csv` |
 
-Tables S5.1 and S5.2 combine R and Python results and are typeset by hand.
+Online Appendix S8 holds derivations and needs no code. Tables S5.1 to S5.3
+combine results from several scripts and are typeset by hand.
 
 ## Data
 
@@ -125,8 +139,6 @@ page; those for 2016 to 2020 were released to the authors under the
 Government Information (Public Access) Act 2009 (application 26/52455) and
 are available from NSW Fair Trading. To rebuild the hedonic index, save the
 records in `raw_rev/nsw/bonds/` as `RentalBond_Lodgements_Year_YYYY.xlsx`.
-To update the data with later releases, see "Refreshing data next quarter" in
-[`docs/STRUCTURE.md`](docs/STRUCTURE.md).
 
 ## Requirements
 
@@ -137,16 +149,19 @@ it, `run_all.R` skips that stage. [`docs/notes.md`](docs/notes.md) lists the
 other optional packages.
 
 Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib, and `pyreadr`
-for `analysis/apra/pc_event.py` (`analysis/requirements.txt`).
+for `analysis/terminal_date_check.py` and `analysis/apra/pc_event.py`
+(`analysis/requirements.txt`).
 
 ## Checks
 
-On 11 December 2026, a fresh clone ran the R stages and the Python scripts
-without errors (R 4.3.3 and Python 3.13 on Linux) and reproduced every table
-it covers, the Introduction's growth figures and every file in `results/`.
-It did not run stages 1b to 1d, which need data the repository does not hold,
-or the bootstrap, which a full run on 6 November 2026 reproduced.
-[`docs/notes.md`](docs/notes.md) gives the details.
+In fresh clones on Linux (R 4.3.3, Python 3.13), every R stage and every
+script in `analysis/` ran without errors and reproduced the files in
+`results/` to rounding error. Bootstrap refits of the model can stop at
+different points on the κ–η ridge on different machines; the reported
+percentiles do not change. Stages 1c and 1d need the NSW bond records, which
+the repository does not hold, and 1b rebuilds the index from the committed
+file when the bond reports are absent. [`docs/notes.md`](docs/notes.md)
+records each check and the tables it compared with the paper.
 
 ## Citation
 

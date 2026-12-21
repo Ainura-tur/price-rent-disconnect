@@ -5,11 +5,11 @@ output/
 output_old/
 logs/
 
-# --- committed exception: the index of rents on new leases --------------------
-# 01b builds it from the bond reports in raw_rev/ (not committed), and 02f and
-# analysis/ read it. clean_rev/README.md gives its sources, licences and
-# attribution. The Sydney hedonic index (from NSW Fair Trading's bond records,
-# which are not committed) is read by analysis/run_sensitivity.py.
+# --- committed exceptions: the indices of rents on new leases ------------------
+# 01b builds new_lease_rents.csv from the bond reports in raw_rev/ (not
+# committed), and 01c builds the Sydney hedonic index from NSW Fair Trading's
+# bond records (not committed).
+# clean_rev/README.md gives their sources, licences and attribution.
 !clean_rev/new_lease_rents.csv
 !clean_rev/new_lease_rents_syd_hedonic.csv
 !clean_rev/README.md
@@ -31,17 +31,6 @@ Thumbs.db
 *~
 .vscode/
 
-# --- LaTeX build products (keep .tex and the final .pdf; ignore the rest) -----
-manuscript/*.aux
-manuscript/*.log
-manuscript/*.out
-manuscript/*.toc
-manuscript/*.bbl
-manuscript/*.blg
-manuscript/*.synctex.gz
-manuscript/*.fls
-manuscript/*.fdb_latexmk
-
 # --- raw data ----------------------------------------------------------------
 # All three sources permit reproduction WITH attribution (see raw/README.md),
 # so the FOURTEEN pipeline inputs are committed. The files below may sit in a
@@ -54,7 +43,7 @@ raw/560114.xlsx
 
 # The state bond reports behind the new-lease rents (01b_new_lease_rents.R) are
 # not committed: about 180 MB, downloaded from the four state agencies listed in
-# README.md (fetch_rent_reports.R gets the SA workbooks and the NSW PDFs).
+# README.md (code/extras/fetch_rent_reports.R gets the SA workbooks and the NSW PDFs).
 raw_rev/
 
 # If you add a source whose terms forbid redistribution, ignore that file here too.

@@ -3,12 +3,12 @@
 #
 # Uses the ivcrtest package (github.com/Ainura-tur/ivcrtest) with the
 # moving-block bootstrap covariance of the three correlations (blocks of eight
-# quarters, cities kept together), as in Table D.1. Computes, for the
+# quarters, cities kept together), as in Table S5.3. Computes, for the
 # national-timing instrument and prices, the upper end of the valid range at
 # h = 4, 8, 12 and the lower end at h = 4, 8, 12.
 # =============================================================================
 
-src <- readLines("code/03f_missing_figures.R")
+src <- readLines("code/03f_apra_instruments.R")
 eval(parse(text = src[1:grep("^grid <- seq", src)]))   # data, prep(), cfgs, boot_cov()
 suppressPackageStartupMessages({ library(ivcrtest); library(parallel) })
 

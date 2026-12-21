@@ -1,18 +1,18 @@
 # =============================================================================
-# 03f_missing_figures.R -- figures for Section 5.6 (APRA instruments)
+# 03f_apra_instruments.R -- APRA instruments, one at a time (Online Appendix S5)
 #
 #   fig_lpiv_main.png      Instrumented and OLS cumulative responses (Eq. lpiv),
 #                          national-timing and exposure instruments, h = 0..12.
 #   fig_cr_valid_range.png Valid ranges of rho_xu under which each instrument
 #                          passes the correlation-restriction test.
 #
-# The LP-IV estimates reproduce Table D.1 exactly (IV, OLS and first-stage F).
+# The LP-IV estimates reproduce Table S5.3 exactly (IV, OLS and first-stage F).
 # The valid ranges are drawn from the MCUB results reported in the text
 # (cr_valid_ranges below). Where the text does not state an endpoint, the value
 # comes from the MCUB test of the ivcrtest package run in 03g_cr_endpoints.R,
 # which gives 0.15 at twelve quarters (now used in the text) and about 0
 # where the text reports 0.01. cr_check below is an Imbens-Manski/Stoye cross-check, which reproduces
-# every pass/fail verdict in Table D.1.
+# every pass/fail verdict in Table S5.3.
 # =============================================================================
 
 source("code/00_setup.R")
@@ -82,7 +82,7 @@ cfgs <- list(
 lp_res <- bind_rows(lapply(cfgs, function(cf) bind_rows(lapply(0:12, function(h)
   lpiv(cf$y, cf$own, cf$z, h, cf$tw))) |> mutate(outcome = cf$out, instrument = cf$ins)))
 rownames(lp_res) <- NULL
-cat("== LP-IV at h = 4, 8, 12 (compare Table D.1) ==\n")
+cat("== LP-IV at h = 4, 8, 12 (compare Table S5.3) ==\n")
 print(lp_res |> filter(h %in% c(4, 8, 12)) |> select(outcome, instrument, h, iv, ols, F), digits = 3)
 write_csv(lp_res, file.path(OUTDIR, "lpiv_apra.csv"))
 
@@ -151,7 +151,7 @@ write_csv(cr_check, file.path(OUTDIR, "cr_check_im.csv"))
 }
 
 # ---- Valid ranges as reported in the text (MCUB) ------------------------------
-# source = "text": stated in Section 5.6.2; "mcub": from 03g_cr_endpoints.R.
+# source = "text": stated in Online Appendix S5.2; "mcub": from 03g_cr_endpoints.R.
 cr_valid_ranges <- tibble::tribble(
   ~outcome, ~instrument,        ~h, ~left, ~right, ~source,
   "Prices", "National timing",   4,  0.01,  0.80,  "text (left); mcub (right)",

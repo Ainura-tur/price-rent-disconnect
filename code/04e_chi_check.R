@@ -16,10 +16,8 @@
 #         the model (04_model_matching.R definitions, as in 04c_inflation.R)
 # Writes: output/window_chi_check.csv
 # Takes about 40 seconds after 04e.
-# Version 2, 8 December 2026: the model definitions are loaded into a separate
-# environment for each version, so the script leaves no LP_FILE or OUT_TAG in
-# the R session (version 1 did, and a later run of 04 in the same session then
-# estimated the migration version under the paper's file names).
+# The model definitions are loaded into a separate environment for each set
+# of targets, so the script leaves no LP_FILE or OUT_TAG in the R session.
 # =============================================================================
 
 source("code/00_setup.R")

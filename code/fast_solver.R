@@ -1,6 +1,6 @@
 # Fast solver for the model of 04_model_matching.R, used by 04d_purchase_volumes.R.
-# From Ratbek Dzhumashev's Section 6.3 code (November 2026). 04d checks it against
-# 04's solve_path() before using it.
+# Written by Ratbek Dzhumashev. 04d checks it against 04's solve_path() before
+# using it.
 #
 # Exact convolution implementation of the original lower-triangular filters.
 # Avoids a dense matrix product; the valuation linear system is unchanged.

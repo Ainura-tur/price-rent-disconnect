@@ -34,7 +34,6 @@
 #         clean_rev/new_lease_rents.csv (01b_new_lease_rents.R)
 # Writes: output/pandemic_tests.txt, output/pandemic_lp.csv,
 #         output/pandemic_sweep.csv
-# Version 1, 8 December 2026.
 # =============================================================================
 
 # Run from the repository root (the folder that holds run_all.R), as for 02f.

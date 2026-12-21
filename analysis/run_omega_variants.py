@@ -1,5 +1,6 @@
 """Held-out new-lease test with omega fixed or estimated; saves the four-city fit.
-Usage: OPENBLAS_NUM_THREADS=1 python analysis/run_omega_variants.py [REPO] [OUTPUT] --omega est|0.35|0.16 --draws 399
+Usage: OPENBLAS_NUM_THREADS=1 python analysis/run_omega_variants.py [REPO] [OUTPUT] --omega est|RATE --draws 399
+RATE is a fixed repricing rate, such as 0.35; Table 5 uses 0.07, 0.10, 0.16, 0.25, 0.29 and 0.35.
 REPO defaults to the repository root and OUTPUT to results/.
 Reuses the functions of run_matched_validation.py and its bootstrap seed, so the
 resampled quarters are identical to the archived run."""

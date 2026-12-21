@@ -45,7 +45,6 @@
 # Writes: output/window_tightness.txt, output/window_tightness_lp.csv,
 #         output/window_tightness_5city.csv, output/fig_window_tightness.png,
 #         output/fig_window_tightness_5city.png
-# Version 1, 8 December 2026.
 # =============================================================================
 
 if (!exists("NL_FILE")) NL_FILE <- file.path("clean_rev", "new_lease_rents.csv")

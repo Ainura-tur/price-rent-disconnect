@@ -27,8 +27,9 @@
 #   04c                credit and measured inflation; reads the bootstrap draws
 #   06                 redraws the paper's figures; runs last, because earlier
 #                      stages write older versions of the same files
-# Comments inside the stage scripts use the numbering of the November 2026
-# version of the paper.
+#   06b                Figure 1: the new-lease rent indices beside CPI rents
+# Comments inside the stage scripts cite the section and table numbers of an
+# earlier draft. README.md maps each exhibit of the paper to its script.
 # =============================================================================
 source("code/00_setup.R")   # constants, paths, namespace protection, helpers
 
@@ -89,7 +90,7 @@ main <- function() {
   if (dir.exists("raw_rev") || file.exists(file.path("clean_rev", "new_lease_rents.csv")))
     steps <- c(steps, "02f_new_lease_tests.R", "02g_pandemic_window_tests.R", "02h_window_tightness.R")
   else cat("\n(clean_rev/new_lease_rents.csv not found; skipping 02f, 02g and 02h.)\n")
-  steps <- c(steps, "03_figures.R", "03f_missing_figures.R")
+  steps <- c(steps, "03_figures.R", "03f_apra_instruments.R")
   if (requireNamespace("ivcrtest", quietly = TRUE)) steps <- c(steps, "03g_cr_endpoints.R")
   else cat("\n(ivcrtest not installed; skipping 03g_cr_endpoints.R. Install with\n",
            " remotes::install_github('Ainura-tur/ivcrtest').)\n")
@@ -186,6 +187,7 @@ main <- function() {
     results <- c(results, "code/04c_inflation.R" = run_step("code/04c_inflation.R"))
   else cat("\n(no full set of bootstrap draws in output/; skipping 04c_inflation.R. Run with --bootstrap.)\n")
   results <- c(results, "code/06_paper_figures.R" = run_step("code/06_paper_figures.R"))
+  results <- c(results, "code/06b_new_lease_index_figure.R" = run_step("code/06b_new_lease_index_figure.R"))
   steps <- names(results)
 
   cat("\n=============================================================\n  SUMMARY\n")
