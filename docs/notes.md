@@ -131,10 +131,17 @@ optional packages, and the record of reproduction checks.
   on two cores. Of the 152 output files that both runs wrote, 147 matched
   byte for byte, and the other five differ only in the date they record.
 - 21 December 2026, after the two authors' repositories were merged. On Linux
-  with R 4.3.3 and Python 3.13 (NumPy 2.5.3, SciPy 1.18.1, pandas 3.0.5), stages
-  01, 02c, 04 and 06b, the Table 1 script and every APRA script ran without
-  errors. The APRA scripts reproduced their files in `results/` to 1e-12, and
-  `analysis/run_rent_forecasts.R` reproduced its files exactly. Stage 06b and
-  `analysis/intro_growth_figures.py` gave the growth figures in the
-  Introduction: since 2012, new-lease rents rose 73 percent and CPI rents
-  38 percent in the four cities.
+  with R 4.3.3 and Python 3.13 (NumPy 2.5.3, SciPy 1.18.1, pandas 3.0.5),
+  stages 01, 01b (without the bond reports), 02c, 02f, 03f, 04, 06 and 06b,
+  `analysis/run_rent_forecasts.R`, `analysis/run_omega_variants.py` at every
+  rate in Table 5, and every script in `analysis/apra/` ran without errors.
+  01b rebuilt `clean_rev/new_lease_rents.csv` to 1e-12. 02f reproduced
+  Table S2.2's growth-form and response estimates, and 03f Table S5.3. The
+  APRA scripts reproduced their files in `results/` to 1e-12, and the Table 1
+  script reproduced its files exactly. The held-out test reproduced every row
+  of Table 5, including the horizons at which the bands exclude zero; at
+  ω = 0.16, 66 of the 399 refits stopped at different points on the κ–η ridge.
+  Stage 06b and `analysis/intro_growth_figures.py` gave the growth figures in
+  the Introduction: since 2012, new-lease rents rose 73 percent and CPI rents
+  38 percent in the four cities. The bootstrap, the terminal-date check and
+  stage 03g (which needs `ivcrtest`) did not run.
