@@ -27,6 +27,7 @@
 #   04c                credit and measured inflation; reads the bootstrap draws
 #   06                 redraws the paper's figures; runs last, because earlier
 #                      stages write older versions of the same files
+#   06b                Figure 1: the new-lease rent indices beside CPI rents
 # Comments inside the stage scripts cite the section and table numbers of an
 # earlier draft. README.md maps each exhibit of the paper to its script.
 # =============================================================================
@@ -186,6 +187,7 @@ main <- function() {
     results <- c(results, "code/04c_inflation.R" = run_step("code/04c_inflation.R"))
   else cat("\n(no full set of bootstrap draws in output/; skipping 04c_inflation.R. Run with --bootstrap.)\n")
   results <- c(results, "code/06_paper_figures.R" = run_step("code/06_paper_figures.R"))
+  results <- c(results, "code/06b_new_lease_index_figure.R" = run_step("code/06b_new_lease_index_figure.R"))
   steps <- names(results)
 
   cat("\n=============================================================\n  SUMMARY\n")
