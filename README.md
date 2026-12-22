@@ -50,7 +50,7 @@ repository.
 R stages are in `code/` and write to `output/`. The scripts in `analysis/`
 write to `results/`. "Then 06" means that `06_paper_figures.R` redraws the
 figure last. Comments inside the R stages cite the section and table numbers
-of an earlier draft; this map uses the numbering of version 71 of the paper and
+of an earlier draft; this map uses the numbering of version 74 of the paper and
 of its online appendix. [`verification/register.csv`](verification/register.csv)
 gives the same map by output: for each table, figure and quoted result, the script,
 the file and column it comes from, the rounding, and the run that last checked it.
@@ -65,7 +65,7 @@ Files that begin with `table1_` hold Table 2, which was Table 1 until version 70
 | Section 3 and S2, the two checks of the indices | `01b_new_lease_rents.R` (needs the bond reports), `01c_sydney_bond_index.R` (needs the NSW bond records) | `clean_rev/new_lease_checks.txt`, `sydney_bond/sydney_bond_checks.txt` |
 | Section 4.2, standard deviation of the innovation | `analysis/first_year_split.ipynb` | `innovation_scale.csv` |
 | Section 5, Table 1 | `analysis/first_year_split.ipynb` | `first_year_components.csv` |
-| Section 5, Figure 2 | `analysis/run_matched_validation.py`, `analysis/figures_2_and_S2_2.ipynb` | `full_block8.csv`, `pre2020_block8.csv`, `fig_common_control.pdf` |
+| Section 5, Figure 2 | `analysis/run_matched_validation.py`, `analysis/figures_2_and_S2_2.ipynb` | `full_block8.csv`, `pre2020_block8.csv`, `fig_common_control.pdf`; the open marker also uses `bootstrap_precision_gaps.csv` |
 | Section 5, bands with 99,999 draws | `analysis/bootstrap_precision.ipynb` | `bootstrap_precision_gaps.csv` |
 | Section 5, bands with the current-quarter changes held fixed | `analysis/first_year_split.ipynb` | `first_year_split.csv` |
 | Section 6, Table 2 | `analysis/run_rent_forecasts.R` | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` |
@@ -76,7 +76,7 @@ Files that begin with `table1_` hold Table 2, which was Table 1 until version 70
 | Figure 3 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
 | Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
 | Section 8.1, fixed-effects bias in the rent equation | `02j_rent_equation_bias.R` | `rent_equation_bias.txt` |
-| Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv`; last column: see Table S2.8 |
+| Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv`; the column with 1,999 draws and the conditional test result: see Table S2.8 |
 | Section 8.4, lease-repricing rate from tenancy data | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
 | Sections 8.1, 8.4 and 9, long-run pass-through | `02f_new_lease_tests.R` | `new_lease_tests.txt` (N1: instrumented; N6 and N7: fitted to the responses) |
 | Figure A1 | TikZ code in the paper's LaTeX source | |
@@ -98,7 +98,7 @@ summarises the APRA instruments of Online Appendix S5.
 | Table S2.5, lower panel | `analysis/run_sensitivity.py` | `own_hedonic.csv`, `common_hedonic.csv` |
 | Table S2.6 | `02f_new_lease_tests.R` (N6 and N7) | `new_lease_tests.txt`, `new_lease_boot.csv` |
 | Table S2.7 | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
-| Table S2.8, and the other seeds in S2 | `analysis/bootstrap_precision.ipynb`; also `analysis/run_omega_variants.py` for the columns with 399 and 1,999 draws ([`analysis/README.md`](analysis/README.md) gives the commands) | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` |
+| Table S2.8, the other seeds included | `analysis/bootstrap_precision.ipynb`; also `analysis/run_omega_variants.py` for the columns with 399 and 1,999 draws ([`analysis/README.md`](analysis/README.md) gives the commands) | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` |
 | S2, postcode comparison | `01d_sydney_bond_plots.R` (needs the records) | `sydney_bond/postcode_summary.txt`, `sydney_bond/postcode_changes.csv` |
 | Table S3.1 | `analysis/run_sensitivity.py`; also `02g_pandemic_window_tests.R` | `outcome_specific_pandemic.csv`; `pandemic_tests.txt` |
 | Table S3.2 | `analysis/run_sensitivity.py` (upper panel), `02h_window_tightness.R` (lower panel) | `own_window.csv`, `own_window_changes.csv`; `window_tightness_5city.csv` |
@@ -180,8 +180,19 @@ Jupyter, and `bootstrap_precision.ipynb` needs Numba.
 
 This section records what produced the numbers in the submitted paper.
 
-**Version.** This record describes version 71 of the paper and of the online
-appendix.
+**Version.** This record describes version 74 of the paper and of the online
+appendix. The manuscript is not in the repository. The hashes below identify its
+source files (`sha256sum FILE`, or `certutil -hashfile FILE SHA256` on Windows), so
+the tag fixes the code and the manuscript together. If a file changes before
+submission, update its hash before tagging.
+
+| Manuscript file | SHA-256 |
+|---|---|
+| `Rental_disconnect74.tex` | `ca726776e13fcba44ee1e36e480031d94568b3126fcf36e417cbc792d2ac43bb` |
+| `Rental_disconnect74_online.tex` | `f67190f9e587cf2013d1442d83daa708144887eb6c9c98351160dc0d9744209f` |
+| `rent_disconnect_references.bib` | `cd515df6ae84eab80992906a3069d735f1279a3c3e84943cc6482f4a0c671458` |
+| `main_crossrefs.tex` | `be6cd1d4847f9121a35437fe50cd8da14d4d7761610e3374e36e46d47bc63fe4` |
+| `online_crossrefs.tex` | `33a96e79f09e2289a35d5e2b67c22e54da65e31e27bb0daa18433268552932a1` |
 
 **Commit.** The tag `submission-1` marks the submitted version. A commit
 cannot contain its own hash, so read it from the tag:
@@ -254,12 +265,16 @@ the last digits, so compare reruns with `git diff`, not by hash.
 In fresh clones on Linux (R 4.3.3, Python 3.13), every R stage and every
 script in `analysis/` ran without errors and reproduced the files in
 `results/` to rounding error. Bootstrap refits of the model can stop at
-different points on the κ–η ridge on different machines; the reported
-percentiles do not change. The check of 22 December 2026, for version 71 of the
-paper, covered every stage except the bootstrap of the model, which last ran on
-21 December, and the stages that need the bond data. Stages 1c and 1d need the
-NSW bond records, which the repository does not hold, and 1b rebuilds the index from the committed
-file when the bond reports are absent. [`docs/notes.md`](docs/notes.md)
+different points on the κ–η ridge on different machines. The percentiles that the
+paper reports do not change, but the lower bound for κ rests partly on draws in
+which κ has no effect, so it can move in the third decimal (Online Appendix S9.1).
+The checks of 22 December 2026, for versions 71 and 74 of the paper, covered every
+stage and script except those that need the bond data. The runs with 99,999 draws in
+`bootstrap_precision.ipynb`, and `run_omega_variants.ipynb`, last ran on 21 December.
+Stages 5 and 5c ran with a faster equivalent of the model's solver, which the notes
+describe. Stages 1c and 1d need the NSW bond records, which the repository does not
+hold, and 1b rebuilds the index from the committed file when the bond reports are
+absent. [`docs/notes.md`](docs/notes.md)
 records each check and the tables it compared with the paper.
 
 ## Citation
