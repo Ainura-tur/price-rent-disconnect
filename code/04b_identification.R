@@ -6,13 +6,14 @@
 #   I2  Sensitivity of the model's rent and price responses to kappa and eta
 #       at the estimates (which horizons move each parameter).
 #   I3  Profile of the distance over omega, re-estimating the other seven.
+#   I4  All seven parameters with a slower decay of the rental stock.
 #
 # The joint behaviour of kappa and eta across the bootstrap draws is in
 # 05b_bootstrap_summary.R, so this script does not depend on the bootstrap.
 #
 # Reads:  everything 04_model_matching.R reads (it is sourced first).
 # Writes: output/model_profile.csv, output/model_profile_omega.csv,
-#         output/model_sensitivity.csv, output/model_ident.txt,
+#         output/model_sensitivity.csv, output/model_decay.csv, output/model_ident.txt,
 #         output/fig_model_profile.png
 # =============================================================================
 
@@ -102,6 +103,21 @@ PW <- data.frame(omega = gw, distance = sapply(resw, `[[`, "value"),
                  kappa = sapply(resw, function(r) r$par["kappa"]), eta = sapply(resw, function(r) r$par["eta"]))
 cat("\n== I3 profile over omega ==\n"); print(PW, digits = 3, row.names = FALSE)
 write_csv(PW, file.path(OUTDIR, "model_profile_omega.csv"))
+
+# ---- I4. Slower decay of the rental stock ----------------------------------------
+# DELTA_K, the quarterly decay of a deviation in the rental stock, is set at 1 percent.
+# Re-estimate all seven parameters with 0.2 percent. solve_path() looks DELTA_K up where
+# 04_model_matching.R defined it, so change it there and then restore it.
+model_env <- environment(solve_path); decay0 <- DELTA_K
+fit_decay <- function(delta_k) {
+  assign("DELTA_K", delta_k, envir = model_env)
+  on.exit(assign("DELTA_K", decay0, envir = model_env))
+  f <- fit_best(basins(th), J0)
+  data.frame(delta_k = delta_k, distance = f$value, as.list(f$par))
+}
+PD <- bind_rows(lapply(c(decay0, 0.002), fit_decay))
+cat("\n== I4 decay of the rental stock ==\n"); print(PD, digits = 3, row.names = FALSE)
+write_csv(PD, file.path(OUTDIR, "model_decay.csv"))
 sink()
 
 # ---- Figure: profiles -------------------------------------------------------------

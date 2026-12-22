@@ -14,7 +14,8 @@
 #                               Y0-Y1 against Y1-Y2 (default 2019-21, 2021-23)
 #   7 fig_syd_postcode_flats.png postcodes: Y1-Y2 change against the share of
 #                               flats among their bonds in Y0
-# and writes the postcode table to postcode_changes.csv.
+# and writes the postcode table to postcode_changes.csv and the numbers that
+# Online Appendix S2 quotes from figures 5 and 6 to postcode_summary.txt.
 #
 # Periods (colour and shape): 2016-19, 2020-21, 2022-23, 2024-25.
 # Colours: the reference categorical palette (blue, orange, aqua, yellow),
@@ -22,7 +23,8 @@
 # identity, because three of the four are light against white.
 #
 # Run from the repository folder after 01c_sydney_bond_index.R.
-# Writes: output/sydney_bond/fig_syd_*.png, postcode_changes.csv
+# Writes: output/sydney_bond/fig_syd_*.png, postcode_changes.csv,
+#         postcode_summary.txt
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -195,6 +197,16 @@ if (all(yrs %in% have)) {
   write.csv(pc, file.path(OUT, "postcode_changes.csv"), row.names = FALSE)
   apal <- setNames(unname(PAL[1:2]), levels(pc$area)); ashp <- setNames(c(16, 17), levels(pc$area))
   wr <- function(x, y, w) cov.wt(cbind(x, y), wt = w, cor = TRUE)$cor[1, 2]
+  fit6 <- lm(d2 ~ d1, data = pc, weights = bonds)
+  summ <- c(
+    sprintf("Our index minus the hedonic index against the change in the inner-city share: correlation %.2f",
+            r5$r[r5$share == "Change in inner-city share"]),
+    sprintf("Postcodes with enough bonds: %d of %d in the records", nrow(pc), n_distinct(b$postcode)),
+    sprintf("Rent change %d-%d against %d-%d: correlation %.2f, weighted by bonds", Y1, Y2, Y0, Y1,
+            wr(pc$d1, pc$d2, pc$bonds)),
+    sprintf("Fitted change %d-%d where rents had not changed over %d-%d: %.3f", Y1, Y2, Y0, Y1, coef(fit6)[[1]]),
+    sprintf("Mean change %d-%d: %.3f, or %.3f weighted by bonds", Y1, Y2, mean(pc$d2), weighted.mean(pc$d2, pc$bonds)))
+  writeLines(summ, file.path(OUT, "postcode_summary.txt")); cat(summ, sep = "\n")
   lab6 <- pc |> slice_max(abs(d1) + abs(d2), n = 8) |> mutate(lab = postcode)
 
   g6 <- ggplot(pc, aes(d1, d2)) +
