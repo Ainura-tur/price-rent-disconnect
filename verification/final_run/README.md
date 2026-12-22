@@ -39,7 +39,8 @@ gave the committed file back to 1e-12.
 - **Every stage and script finished without an error.** `run_all.R` reports 25 stages as OK, and every other step ended
   with exit status 0.
 - **The printed tables match.** `check_tables.ipynb` compared 391 cells: Tables 1 to 5, S2.8 and S3.5 of version 75, and
-  the sample sizes in Table S2.2. All equal the outputs of this run at the printed precision.
+  the sample sizes in Table S2.2. All equal the outputs of this run at the printed precision, and so do
+  those of version 77.
 - **Table 1.** The run with 99,999 draws moved no saved number by more than 3e-8. The second program gives the same
   estimates to rounding error. Its interval limits differ by at most 0.2 percentage points and its p-values by at most
   0.002, which is simulation error (`verification/independent_table1.csv`).

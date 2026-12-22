@@ -13,7 +13,7 @@
 #
 # Reads:  output/panel_combined.csv   (01_build_panel.R; column `rents`)
 #         clean_rev/new_lease_rents.csv (01b_new_lease_rents.R; column `index_sa`)
-# Writes: output/fig_new_lease_indices.png
+# Writes: output/fig_new_lease_indices.png and a vector copy, .pdf
 #         output/new_lease_index_growth.csv (growth since 2012, by city and series)
 # =============================================================================
 
@@ -88,4 +88,7 @@ g <- ggplot(d, aes(t, index, colour = series)) +
 
 ggplot2::ggsave(file.path(OUTDIR, "fig_new_lease_indices.png"), g,
                 width = LINE, height = 4.6, dpi = DPI, bg = "white")
-cat("Wrote", file.path(OUTDIR, "fig_new_lease_indices.png"), "\n")
+ggplot2::ggsave(file.path(OUTDIR, "fig_new_lease_indices.pdf"), g,
+                width = LINE, height = 4.6, bg = "white",
+                device = if (isTRUE(capabilities("cairo"))) grDevices::cairo_pdf else "pdf")
+cat("Wrote", file.path(OUTDIR, "fig_new_lease_indices.png"), "and a .pdf\n")
