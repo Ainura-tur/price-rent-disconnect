@@ -46,7 +46,8 @@
 # runs every stage and then this script.
 # =============================================================================
 
-source("code/00_setup.R")
+# Runs from the repository root, or from a flat folder that holds every script.
+source(if (file.exists("code/00_setup.R")) "code/00_setup.R" else "00_setup.R")
 suppressPackageStartupMessages({ library(ggplot2) })
 
 # Namespace protection (avoid MASS/stats masking dplyr verbs)
@@ -62,6 +63,14 @@ LINE <- 6.5                    # inches: a full line in the paper
 DPI  <- 600
 LW   <- 0.9                    # main lines
 PAL  <- c(Price = "#c0392b", Rent = "#1b6f7a")
+AMBER <- "#c87f0a"             # new-lease rents; passes colour-vision checks against both PAL colours
+# Legend names, and a shape for each outcome, because the two PAL colours print
+# as almost the same grey. Figures 1, 2 and S2.2 use the same colours.
+LABEL <- c(Price = "Dwelling prices", Rent = "CPI rents")
+SHAPE <- c(Price = 16, Rent = 17)
+scale_outcome <- list(scale_colour_manual(values = PAL, labels = LABEL),
+                      scale_fill_manual(values = PAL, labels = LABEL),
+                      scale_shape_manual(values = SHAPE, labels = LABEL))
 NAVY <- "#2c3e50"
 theme_paper <- theme_minimal(base_size = 11) +
   theme(panel.grid.minor = element_blank(), legend.position = "bottom")
@@ -370,13 +379,14 @@ if (have("sa_C_lp.csv")) {
 
   f5 <- C |> filter(spec %in% c("Price, baseline", "Rent, baseline")) |>
     mutate(outcome = factor(sub(",.*", "", spec), levels = c("Price", "Rent")))
-  g5 <- ggplot(f5, aes(h, beta, colour = outcome, fill = outcome)) +
+  g5 <- ggplot(f5, aes(h, beta, colour = outcome, fill = outcome, shape = outcome)) +
     geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey50") +
-    geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.22, colour = NA) +
+    geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.18, colour = NA) +
     geom_line(linewidth = LW) +
-    scale_colour_manual(values = PAL) + scale_fill_manual(values = PAL) +
+    geom_point(size = 1.7) +
+    scale_outcome +
     scale_x_continuous(breaks = 0:12) +
-    labs(x = "Quarters after the innovation", y = "Log points", colour = NULL, fill = NULL) +
+    labs(x = "Quarters after the innovation", y = "Log points", colour = NULL, fill = NULL, shape = NULL) +
     theme_paper
   save_fig(g5, "fig_lp_irf_adjusted.png", 0.8, 3.0)
 
@@ -387,14 +397,15 @@ if (have("sa_C_lp.csv")) {
                                  "Price, post-impact", "Rent, post-impact")) |>
     mutate(outcome = factor(ifelse(grepl("^Price", spec), "Price", "Rent"), levels = c("Price", "Rent")),
            panel = factor(ifelse(grepl("post-impact", spec), PB, PA), levels = c(PA, PB)))
-  gF1 <- ggplot(fF1, aes(h, beta, colour = outcome, fill = outcome)) +
+  gF1 <- ggplot(fF1, aes(h, beta, colour = outcome, fill = outcome, shape = outcome)) +
     geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey50") +
-    geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.22, colour = NA) +
+    geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.18, colour = NA) +
     geom_line(linewidth = LW) +
+    geom_point(size = 1.7) +
     facet_wrap(~panel, ncol = 1) +
-    scale_colour_manual(values = PAL) + scale_fill_manual(values = PAL) +
+    scale_outcome +
     scale_x_continuous(breaks = 0:12) +
-    labs(x = "Quarters after the innovation", y = "Log points", colour = NULL, fill = NULL) +
+    labs(x = "Quarters after the innovation", y = "Log points", colour = NULL, fill = NULL, shape = NULL) +
     theme_paper
   save_fig(gF1, "fig_lp_postimpact.png", 0.85, 5.15)
 } else skip("Figures 3 and S6.1", "sa_C_lp.csv", "02c_sa_additions.R")
@@ -409,7 +420,7 @@ if (have("new_lease_lp.csv")) {
   nl <- rd("new_lease_lp.csv") |> arrange(h)
   om_t5 <- nl$cpi_from_nl_t5[1] / nl$nl[1]; om_hat <- nl$cpi_from_nl_hat[1] / nl$nl[1]
   labN <- c(a = "(a) Prices and rents", b = "(b) CPI rents and lease repricing")
-  sN   <- c(p = "Prices", n = "New-lease rents", c = "CPI rents",
+  sN   <- c(p = "Dwelling prices", n = "New-lease rents", c = "CPI rents",
             t5  = sprintf("Predicted CPI rents, \u03c9 = %.2f", om_t5),
             hat = sprintf("Predicted CPI rents, \u03c9 = %.2f", om_hat))
   mk <- function(panel, s, v, se = NULL)
@@ -420,7 +431,6 @@ if (have("new_lease_lp.csv")) {
                   mk("a", "c", nl$cpi, nl$cpi_se), mk("b", "c", nl$cpi, nl$cpi_se),
                   mk("b", "t5", nl$cpi_from_nl_t5), mk("b", "hat", nl$cpi_from_nl_hat)) |>
     mutate(panel = factor(panel, levels = unname(labN)), series = factor(series, levels = unname(sN)))
-  AMBER <- "#c87f0a"           # new-lease rents; passes colour-vision checks against both PAL colours
   palN <- setNames(c(PAL[["Price"]], AMBER, PAL[["Rent"]], AMBER, AMBER), sN)
   ltyN <- setNames(c("solid", "solid", "solid", "dashed", "dotted"), sN)
   g6 <- ggplot(f6, aes(h, value)) +
@@ -432,7 +442,7 @@ if (have("new_lease_lp.csv")) {
     scale_x_continuous(breaks = seq(0, max(nl$h), 4)) +
     scale_colour_manual(values = palN) + scale_linetype_manual(values = ltyN) +
     scale_fill_manual(values = palN, guide = "none") +
-    labs(x = "Quarters after the credit innovation", y = "Cumulative response, log points",
+    labs(x = "Quarters after the innovation", y = "Log points",
          colour = NULL, linetype = NULL) +
     guides(colour = guide_legend(nrow = 2, byrow = TRUE), linetype = guide_legend(nrow = 2, byrow = TRUE)) +
     theme_paper +
@@ -460,18 +470,49 @@ if (is.null(B8)) {
     mutate(mlo = ifelse(outcome == "Price", bp[h + 1, 1], br[h + 1, 1]),
            mhi = ifelse(outcome == "Price", bp[h + 1, 2], br[h + 1, 2]),
            outcome = factor(outcome, levels = c("Price", "Rent")))
-  g7 <- ggplot(fit, aes(h, colour = outcome, fill = outcome)) +
+  # Two legends. The first gives the outcome (colour and shape). The second gives
+  # the line: solid with a shaded band for the estimates, dashed with an error bar
+  # for the model. Each function below draws one legend key.
+  EST <- "Estimated response, 90% confidence band"
+  MOD <- "Model prediction, 90% bootstrap interval"
+  fitL <- bind_rows(transmute(fit, h, outcome, series = EST, value = data),
+                    transmute(fit, h, outcome, series = MOD, value = model)) |>
+    mutate(series = factor(series, levels = c(EST, MOD)))
+  key_line <- function(data, params, size) {
+    ink <- data$colour; lwd <- LW * .pt
+    if (data$linetype %in% c("solid", 1))
+      grid::grobTree(grid::rectGrob(height = 0.8, gp = grid::gpar(fill = alpha(ink, 0.22), col = NA)),
+                     grid::segmentsGrob(0, 0.5, 1, 0.5, gp = grid::gpar(col = ink, lwd = lwd)))
+    else
+      grid::grobTree(grid::segmentsGrob(0, 0.5, 1, 0.5, gp = grid::gpar(col = ink, lwd = lwd, lty = "dashed")),
+                     grid::segmentsGrob(c(0.5, 0.4, 0.4), c(0.08, 0.08, 0.92), c(0.5, 0.6, 0.6), c(0.92, 0.08, 0.92),
+                                        gp = grid::gpar(col = ink, lwd = 0.5 * .pt)))
+  }
+  key_outcome <- function(data, params, size) {
+    data$linetype <- 1; data$linewidth <- LW
+    grid::grobTree(draw_key_path(data, params, size), draw_key_point(data, params, size))
+  }
+  g7 <- ggplot(fit, aes(h, colour = outcome)) +
     geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey50") +
-    geom_ribbon(aes(ymin = data - 1.645 * se, ymax = data + 1.645 * se), alpha = 0.12, colour = NA) +
-    geom_errorbar(aes(ymin = mlo, ymax = mhi), width = 0.25, linewidth = 0.5) +
-    geom_line(aes(y = data), linewidth = LW) +
-    geom_line(aes(y = model), linewidth = LW, linetype = "dashed") +
-    geom_point(aes(y = model), size = 1.4) +
-    scale_colour_manual(values = PAL) + scale_fill_manual(values = PAL) +
+    geom_ribbon(aes(ymin = data - 1.645 * se, ymax = data + 1.645 * se, fill = outcome),
+                alpha = 0.16, colour = NA, show.legend = FALSE) +
+    # The bars sit 0.09 quarters either side of the horizon, so that they do not overlap.
+    geom_errorbar(aes(x = h + ifelse(outcome == "Price", -0.09, 0.09), ymin = mlo, ymax = mhi),
+                  width = 0.2, linewidth = 0.5, show.legend = FALSE) +
+    geom_line(data = fitL, aes(y = value, linetype = series), linewidth = LW,
+              key_glyph = key_line, show.legend = c(colour = FALSE, linetype = TRUE)) +
+    geom_point(aes(y = model, shape = outcome), size = 1.9, key_glyph = key_outcome) +
+    scale_outcome +
+    scale_linetype_manual(values = setNames(c("solid", "dashed"), c(EST, MOD))) +
     scale_x_continuous(breaks = 0:12) +
-    labs(x = "Quarters after the innovation", y = "Log points", colour = NULL, fill = NULL) +
-    theme_paper
-  save_fig(g7, "fig_model_fit.png", 0.8, 3.0)
+    guides(colour = guide_legend(order = 1), shape = guide_legend(order = 1),
+           linetype = guide_legend(order = 2, nrow = 2, override.aes = list(colour = "grey25"))) +
+    labs(x = "Quarters after the innovation", y = "Log points",
+         colour = NULL, shape = NULL, linetype = NULL) +
+    theme_paper +
+    theme(legend.box = "vertical", legend.key.width = grid::unit(2.4, "lines"),
+          legend.margin = margin(0, 0, 0, 0), legend.spacing.y = grid::unit(2, "pt"))
+  save_fig(g7, "fig_model_fit.png", 0.8, 3.7)
 
   cf <- rd("model_counterfactual.csv") |> arrange(h)
   cp <- band("cfp", 29); cr <- band("cfr", 29)

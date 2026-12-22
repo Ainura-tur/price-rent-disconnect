@@ -262,6 +262,7 @@ S8 <- list(
               wpi_mean = mean(wpi, na.rm = TRUE), n = n(), .groups = "drop"))
 cat("\n== S8 summary statistics ==\n"); print(S8, digits = 4)
 out(S8, "S8_summary.txt")
+write_csv(S8$table1, file.path(OUTDIR, "sa2_S8_city_means.csv"))   # Table S1.1 at full precision
 
 # ---- S9. Unit-root tests (Table E.1) ------------------------------------------
 # W is the panel statistic of Im, Pesaran and Shin (2003), from plm::purtest

@@ -105,6 +105,24 @@ write_csv(data.frame(omega = unname(om), se = sqrt(V["dr_l1", "dr_l1"]),
                      lr_wage = lr["lr", "dw"], lr_wage_se = lr["se", "dw"]),
           file.path(OUTDIR, "sa_B_omega.csv"))   # read by 04_model_matching.R
 
+# Panel B of Table 3 at full precision, with the sum of the long-run wage and
+# employment coefficients and, for each row, a two-sided test that it equals one.
+J_sum <- setNames(rep(0, length(b)), names(b))
+J_sum[c("dw", "dn")] <- 1 / om; J_sum["dr_l1"] <- (b["dw"] + b["dn"]) / om^2
+long_run <- data.frame(term = c(colnames(lr), "dw_plus_dn"),
+                       estimate = unname(c(lr["lr", ], (b["dw"] + b["dn"]) / om)),
+                       se = unname(c(lr["se", ], sqrt(drop(t(J_sum) %*% V %*% J_sum)))))
+long_run$t <- long_run$estimate / long_run$se
+long_run$p_equals_one <- 2 * pnorm(-abs((long_run$estimate - 1) / long_run$se))
+cat("-- long run --\n"); print(long_run, digits = 4)
+write_csv(long_run, file.path(OUTDIR, "sa_B_longrun.csv"))
+
+# Fit and sample size of the price equations (Table S7.1) and of columns 1 and 3 of Table 3.
+fits <- c(A, list(rent_static = B0, rent_dynamic = B))
+write_csv(data.frame(model = names(fits), n = sapply(fits, nobs),
+                     within_r2 = sapply(fits, function(m) unname(summary(m)$r.squared["rsq"]))),
+          file.path(OUTDIR, "sa_fit.csv"))
+
 # ---- C. Local projections ----------------------------------------------------
 H <- 12; z90 <- 1.645
 dl <- d

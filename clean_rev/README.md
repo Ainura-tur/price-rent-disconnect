@@ -38,9 +38,10 @@ Brisbane. The header of `01b_new_lease_rents.R` gives the details.
 quarterly changes from 2016Q2 to 2025Q4 with a hedonic index that
 `01c_sydney_bond_index.R` builds from NSW Fair Trading's individual rental
 bond lodgement records, and recomputes Sydney's seasonal adjustment. The
-other three cities are as in `new_lease_rents.csv`. `analysis/run_sensitivity.py`
-reads it for the lower panel of Table S2.5, and `analysis/run_rent_forecasts.R`
-for the check with Sydney's hedonic index in Section 6. The records are not
+other three cities are as in `new_lease_rents.csv`. `analysis/first_year_split.ipynb`
+reads it for the hedonic rows of Tables 1 and S3.5, `analysis/run_sensitivity.py`
+for the lower panel of Table S2.5, and `analysis/run_rent_forecasts.R` for the check
+with Sydney's hedonic index in Section 6. The records are not
 in the repository; the main README.md says where to get them.
 
 ## Sources, licences and attribution

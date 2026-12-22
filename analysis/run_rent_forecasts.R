@@ -1,4 +1,4 @@
-# Table 1: does annual growth in new-lease rents predict CPI rent growth a year
+# Table 2: does annual growth in new-lease rents predict CPI rent growth a year
 # ahead? Reads clean/panel_combined.csv (01_build_panel.R) and the index of
 # rents on new leases, clean_rev/new_lease_rents.csv (01b_new_lease_rents.R).
 # Writes table1_panel_a.csv (out-of-sample RMSE ratios, both RMSEs in percentage
@@ -197,13 +197,13 @@ utils::write.csv(pooled, file.path(output, "table1_pooled_forecasts.csv"), row.n
 utils::write.csv(settings, file.path(output, "table1_settings.csv"), row.names = FALSE, na = "")
 
 cat("Index of rents on new leases:", index_path, "\n")
-cat("\nTable 1, Panel A: RMSE with new-lease growth relative to the benchmark, both RMSEs in percentage points,\n")
+cat("\nTable 2, Panel A: RMSE with new-lease growth relative to the benchmark, both RMSEs in percentage points,\n")
 cat("and one-sided Clark-West p-values\n")
 print(transform(panel_a, rmse_ratio = round(rmse_ratio, 3), rmse_benchmark = round(rmse_benchmark, 2),
                 rmse_new_lease = round(rmse_new_lease, 2), clark_west_p = round(clark_west_p, 3)), row.names = FALSE)
-cat("\nTable 1, Panel B: coefficient on annual new-lease growth and its t-statistic\n")
+cat("\nTable 2, Panel B: coefficient on annual new-lease growth and its t-statistic\n")
 print(transform(panel_b, coefficient = round(coefficient, 3), t_statistic = round(t_statistic, 2)), row.names = FALSE)
-cat("\nTable 1 note: pooled model with city fixed effects, 2014-2025\n")
+cat("\nTable 2 note: pooled model with city fixed effects, 2014-2025\n")
 print(transform(pooled, rmse_ratio = round(rmse_ratio, 3)), row.names = FALSE)
 cat("\nPanel A for 2014-2025 with other minimum training samples and Newey-West lags\n")
 print(transform(settings[settings$period == "2014-2025",

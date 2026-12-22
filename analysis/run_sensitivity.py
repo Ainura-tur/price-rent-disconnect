@@ -65,6 +65,75 @@ def path_estimates(panel, shock, predicate, controls, common, rng, draws=399):
     return table,bs
 
 
+def many_draws(des,counts,shock,chunk=5000):
+    """The estimate of regress() in every draw. It adds up cross-products by quarter once and
+    then reweights them. Rank-deficient draws give missing values."""
+    x,y,t = des
+    size = np.sqrt((x**2).sum(axis=0))
+    z = x/size
+    quarters,k = counts.shape[1],x.shape[1]
+    xx,xy = np.zeros((quarters,k,k)),np.zeros((quarters,k))
+    np.add.at(xx,t,z[:,:,None]*z[:,None,:])
+    np.add.at(xy,t,z*y)
+    out = np.full(len(counts),np.nan)
+    for start in range(0,len(counts),chunk):
+        w = counts[start:start+chunk]
+        lhs = np.tensordot(w,xx,1)
+        scale = np.sqrt(np.einsum('ijj->ij',lhs))
+        scale[scale == 0] = 1
+        ok = np.linalg.eigvalsh(lhs/(scale[:,:,None]*scale[:,None,:]))[:,0] > 1e-10
+        rows = start+np.flatnonzero(ok)
+        out[rows] = np.linalg.solve(lhs[ok],(w[ok]@xy)[:,:,None])[:,0,0]/size[0]*shock
+    return out
+
+
+def pre2020_comparison(panel,shock,draws=99999,block=8,seed=20261209):
+    """Windows ending by 2019 against the full sample, outcome-specific lags (Online Appendix S3).
+    Each draw resamples the origin quarters of the full sample and re-estimates both, so the
+    difference between them is paired. The p-value is two-sided: twice the smaller share of
+    draws on either side of zero, with ties on both sides. The last two columns add a control
+    over the window."""
+    controls = BASE+sum(LAGS,[])
+    first = panel.dropna(subset=controls+[f'{y}_h0' for y in NAMES])
+    qmap = pd.PeriodIndex(sorted(first.q.unique()),freq='Q')
+    counts = np.array(boot_counts(len(qmap),block,draws,np.random.default_rng(seed)),float)
+    one = np.ones(len(qmap))
+
+    def designs(h,windows_2019,extra=None):
+        out = [f'{y}_h{h}' for y in NAMES]
+        added = [f'{extra}{h}'] if extra else []
+        rows = panel[panel.q+h <= P('2019Q4')] if windows_2019 else panel
+        rows = rows.dropna(subset=controls+out+added)
+        return [design(rows,BASE+lag+added,[y],qmap) for lag,y in zip(LAGS,out)]
+
+    table = []
+    for h in (4,8,12):
+        full,early = designs(h,False),designs(h,True)
+        paths = np.stack([[many_draws(d,counts,shock) for d in des] for des in (full,early)])
+        for i in range(25):                       # the fast estimates equal those of regress()
+            for des,path in zip((full,early),paths):
+                for d,values in zip(des,path):
+                    if np.isfinite(values[i]):
+                        assert abs(regress(d,counts[i],shock)[0]-values[i]) < 1e-10
+        ok = np.isfinite(paths).all(axis=(0,1))
+        if ok.sum() < MIN_SHARE*draws:
+            raise RuntimeError(f'only {ok.sum()} of {draws} resamples are usable')
+        for j,y in enumerate(NAMES):
+            whole,part = (regress(des[j],one,shock)[0] for des in (full,early))
+            change = paths[0,j,ok]-paths[1,j,ok]
+            # A draw without later quarters gives the same estimate twice: a tie, not a sign.
+            change[np.abs(change) < 1e-12] = 0
+            lo,hi = np.quantile(paths[1,j,ok],[.05,.95])
+            change_lo,change_hi = np.quantile(change,[.05,.95])
+            table.append(dict(h=h,outcome=y,full=whole,windows_2019=part,windows_2019_lo=lo,windows_2019_hi=hi,
+                difference=whole-part,difference_lo=change_lo,difference_hi=change_hi,
+                difference_p=2*min((change <= 0).mean(),(change >= 0).mean()),
+                **{f'windows_2019_{name}':regress(designs(h,True,v)[j],one,shock)[0]
+                   for name,v in (('migration','w_mig'),('tightness','w_tight'))},
+                draws=draws,usable=ok.sum(),block=block,seed=seed))
+    return pd.DataFrame(table)
+
+
 def run(root,out):
     out.mkdir(parents=True,exist_ok=True)
     panel, shock = read_panel(root)
@@ -82,6 +151,7 @@ def run(root,out):
         tab,_ = path_estimates(panel,shock,f,[],False,np.random.default_rng(54187))
         tables.append(tab.assign(variant=name))
     pd.concat(tables).to_csv(out/'outcome_specific_pandemic.csv',index_label='h')
+    pre2020_comparison(panel,shock).to_csv(out/'pre2020_comparison.csv',index=False)
     windows = [[], ['w_tight'], ['w_mig'], ['w_tight','w_cash']]
     for common in (False,True):
         tables,bootstrap = [],[]
