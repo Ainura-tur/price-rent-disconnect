@@ -33,9 +33,8 @@ how to add later data.
 run_all.R      runs every R stage, in order
 code/          the R stages, 00_setup.R to 06b_new_lease_index_figure.R
 code/extras/   download of the bond reports, two diagnostic plots
-analysis/      Table 1, the four-city results, the held-out test and the
-               APRA instruments (analysis/README.md), with three notebooks
-               that check the bootstrap results
+analysis/      Tables 1 and 2, the four-city results, the held-out test and
+               the APRA instruments (analysis/README.md), with four notebooks
 raw/           input data from the ABS, the RBA and the BIS
 clean_rev/     indices of rents on new leases
 results/       outputs of the scripts in analysis/, as used in the paper
@@ -50,7 +49,9 @@ repository.
 R stages are in `code/` and write to `output/`. The scripts in `analysis/`
 write to `results/`. "Then 06" means that `06_paper_figures.R` redraws the
 figure last. Comments inside the R stages cite the section and table numbers
-of an earlier draft; this map uses the paper's numbering.
+of an earlier draft; this map uses the numbering of version 71 of the paper and
+of its online appendix. Files that begin with `table1_` hold Table 2, which was
+Table 1 until version 70.
 
 ### Main paper
 
@@ -58,14 +59,16 @@ of an earlier draft; this map uses the paper's numbering.
 |---|---|---|
 | Introduction, growth of prices, rents and wages | `analysis/intro_growth_figures.py` | printed |
 | Section 3, Figure 1 | `01b_new_lease_rents.R` (the indices), `06b_new_lease_index_figure.R` | `clean_rev/new_lease_rents.csv`, `fig_new_lease_indices.png`, `new_lease_index_growth.csv` |
-| Section 5, Figure 2 | `analysis/run_matched_validation.py`, `analysis/plot_matched_validation.py` | `full_block8.csv`, `pre2020_block8.csv`, `fig_common_control.pdf` |
+| Section 4.2, standard deviation of the innovation | `analysis/first_year_split.ipynb` | `innovation_scale.csv` |
+| Section 5, Table 1 | `analysis/first_year_split.ipynb` | `first_year_components.csv` |
+| Section 5, Figure 2 | `analysis/run_matched_validation.py`, `analysis/figures_2_and_S2_2.ipynb` | `full_block8.csv`, `pre2020_block8.csv`, `fig_common_control.pdf` |
 | Section 5, bands with 99,999 draws | `analysis/bootstrap_precision.ipynb` | `bootstrap_precision_gaps.csv` |
-| Section 5 and S3, the share of the first-year gap and Table S3.4 (current-quarter changes held fixed) | `analysis/first_year_split.ipynb` | `first_year_split.csv`, `first_year_split_paths.csv` |
-| Section 6, Table 1 | `analysis/run_rent_forecasts.R` | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` |
+| Section 5, bands with the current-quarter changes held fixed | `analysis/first_year_split.ipynb` | `first_year_split.csv` |
+| Section 6, Table 2 | `analysis/run_rent_forecasts.R` | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` |
 | Section 6, Sydney's hedonic index | `analysis/run_rent_forecasts.R` with `new_lease_rents_syd_hedonic.csv` | `results/table1_sydney_hedonic/` |
 | Section 6 and S2, other training samples and lags | `analysis/run_rent_forecasts.R` | `table1_settings.csv` |
 | Section 6, lead correlations | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
-| Table 3 | `02_estimate.R` (columns 1 and 2), `02c_sa_additions.R` (column 3 and Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv` |
+| Table 3, and the test of a unit wage response in Section 8.1 | `02_estimate.R` (columns 1 and 2), `02c_sa_additions.R` (column 3 and Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv`; Panel B `sa_B_longrun.csv`; fit `sa_fit.csv` |
 | Figure 3 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
 | Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
 | Section 8.1, fixed-effects bias in the rent equation | `02j_rent_equation_bias.R` | `rent_equation_bias.txt` |
@@ -75,19 +78,19 @@ of an earlier draft; this map uses the paper's numbering.
 | Sections 8.1, 8.4 and 9, long-run pass-through | `02f_new_lease_tests.R` | `new_lease_tests.txt` (N1: instrumented; N6 and N7: fitted to the responses) |
 | Figure A1 | TikZ code in the paper's LaTeX source | |
 
-Tables 2 and B1 describe the model and the data and need no code. Section 4.2
+Tables A1 and B1 describe the model and the data and need no code. Section 4.2
 summarises the APRA instruments of Online Appendix S5.
 
 ### Online appendix
 
 | Result | Script | Output |
 |---|---|---|
-| Tables S1.1 and S1.2 | `02d_sa_tables.R` | `sa2_S8_summary.txt` |
+| Tables S1.1 and S1.2 | `02d_sa_tables.R` | `sa2_S8_city_means.csv` (S1.1), `sa2_S8_summary.txt` |
 | Table S2.1 | `02f_new_lease_tests.R` | `new_lease_tests.txt` |
 | Table S2.2 | `02f_new_lease_tests.R` (growth forms, responses); `05b_bootstrap_summary.R` (five cities); `analysis/run_omega_variants.py --omega est` (projection sample) | `new_lease_tests.txt`, `new_lease_boot.csv`, `boot_summary.csv`, `benchmark_bootstrap_omega_est.csv` |
 | Table S2.3 | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
 | Figure S2.1 | `02f_new_lease_tests.R`, then 06 | `new_lease_lp.csv`, `fig_new_lease_lp.png` |
-| Figure S2.2, Table S2.4 | `analysis/run_omega_variants.py`, `analysis/plot_omega_variants.py` | `*_omega_est.csv`, `*_omega_0.35.csv`, `*_omega_0.16.csv`, `fig_heldout_omega.png` |
+| Figure S2.2, Table S2.4 | `analysis/run_omega_variants.py`, `analysis/figures_2_and_S2_2.ipynb` | `*_omega_est.csv`, `*_omega_0.35.csv`, `*_omega_0.16.csv`, `fig_heldout_omega.png` |
 | Table S2.5, upper panel | `01c_sydney_bond_index.R` (needs the NSW bond records) | `sydney_bond/sydney_bond_checks.txt` |
 | Table S2.5, lower panel | `analysis/run_sensitivity.py` | `own_hedonic.csv`, `common_hedonic.csv` |
 | Table S2.6 | `02f_new_lease_tests.R` (N6 and N7) | `new_lease_tests.txt`, `new_lease_boot.csv` |
@@ -97,6 +100,8 @@ summarises the APRA instruments of Online Appendix S5.
 | Table S3.1 | `analysis/run_sensitivity.py`; also `02g_pandemic_window_tests.R` | `outcome_specific_pandemic.csv`; `pandemic_tests.txt` |
 | Table S3.2 | `analysis/run_sensitivity.py` (upper panel), `02h_window_tightness.R` (lower panel) | `own_window.csv`, `own_window_changes.csv`; `window_tightness_5city.csv` |
 | Table S3.3 | `analysis/run_sensitivity.py` | `common_window.csv`, `common_window_changes.csv` |
+| Table S3.4 | `analysis/first_year_split.ipynb` | `first_year_split_paths.csv`, `first_year_split.csv` |
+| Table S3.5, and the share of the first-year gap in S3 | `analysis/first_year_split.ipynb` | `first_year_components.csv`; percentile intervals `first_year_split.csv` |
 | S3, common-control projections | `analysis/run_matched_validation.py`; other seeds and 99,999 draws `analysis/bootstrap_precision.ipynb` | `full_block8.csv`, `full_block12.csv`, `pre2020_block8.csv`; `bootstrap_precision_gaps.csv` |
 | S3, the model on targets with controls over the window | `04e_window_matching.R`, `04e_chi_check.R` | `window_matching_summary.txt`, `window_matching_comparison.csv`, `window_chi_check.csv` |
 | Table S4.1 and the tests in S4 | `02_estimate.R`, `02d_sa_tables.R`, `02c_sa_additions.R` | `est_price_divergence*.txt`, `est_rent_divergence*.txt`, `sa2_S1_stacked.txt`, `sa_D_channel.txt` |
@@ -110,7 +115,7 @@ summarises the APRA instruments of Online Appendix S5.
 | S6, fixed-effects bias in the rent equation | `02j_rent_equation_bias.R` | `rent_equation_bias.txt` |
 | Table S6.1, and the unit-root tests in Section 4.2 | `02d_sa_tables.R` | `sa2_S9_unitroot.txt` |
 | Figure S6.1 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_postimpact.png` |
-| Table S7.1 | `02c_sa_additions.R` | `sa_A_price.txt` |
+| Table S7.1 | `02c_sa_additions.R` | `sa_A_price.txt`; fit `sa_fit.csv` |
 | S9.1 | `04_model_matching.R` | `model_profile_J.csv` |
 | S9.2 | `04d_purchase_volumes.R` | `purchase_sensitivity.csv`, `purchase_paths.csv`, `purchase_volumes.txt` |
 | S9.3, Figure S9.1 | `04b_identification.R`; Monte Carlo `05c_small_sample.R`; then 06 | `model_ident.txt`, `model_profile*.csv`, `fig_model_profile.png`, `model_small_sample.txt` |
@@ -163,12 +168,15 @@ other optional packages.
 
 Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib, and `pyreadr`
 for `analysis/terminal_date_check.py` and `analysis/apra/pc_event.py`
-(`analysis/requirements.txt`). The three notebooks in `analysis/` also need
+(`analysis/requirements.txt`). The four notebooks in `analysis/` also need
 Jupyter, and `bootstrap_precision.ipynb` needs Numba.
 
 ## Reproducibility record
 
 This section records what produced the numbers in the submitted paper.
+
+**Version.** This record describes version 71 of the paper and of the online
+appendix.
 
 **Commit.** The tag `submission-1` marks the submitted version. A commit
 cannot contain its own hash, so read it from the tag:
@@ -185,7 +193,7 @@ both as an archive, with `sessionInfo()` from the run.
 Windows 11, and the files in `results/` with the Python packages in the second
 column. The third column lists the versions that reproduced them on Linux on
 21 December 2026; [`docs/notes.md`](docs/notes.md) says what each check covered.
-The results of the two notebooks and `table1_settings.csv` come from the
+The results of the notebooks and `table1_settings.csv` come from the
 versions in the third column.
 
 | | Results in the paper | Reproduced with |
@@ -209,7 +217,7 @@ versions in the third column.
 | `03f_apra_instruments.R` | S5.2, check of those rows (`CR_CHECK=1`) | 1,999 | 20261031 |
 | `analysis/run_matched_validation.py`, `analysis/run_omega_variants.py` (and `.ipynb`) | Figure 2, Tables 5, S2.4, S2.8 and S9.1, S3 | 399 and 1,999 | 20261209 |
 | `analysis/bootstrap_precision.ipynb` | Table S2.8, S2 and S3 | 1,999 and 99,999 | 20261209; other seeds 1 to 12 |
-| `analysis/first_year_split.ipynb` | Section 5, S3 and Table S3.4 | 399, 1,999 and 99,999 | 20261209 |
+| `analysis/first_year_split.ipynb` | Table 1, Section 5, S3 and Tables S3.4 and S3.5 | 399, 1,999 and 99,999, with blocks of 4, 8 and 12 quarters | 20261209 |
 | `analysis/run_sensitivity.py` | Tables S2.5 and S3.1 to S3.3 | 399 | 54187 (subsets), 62158 (controls, hedonic index) |
 | `analysis/run_lead_correlations.R` | Table S2.3 | 999 | 20261221 |
 

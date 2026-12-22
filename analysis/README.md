@@ -1,7 +1,7 @@
 # Scripts in `analysis/`
 
-These scripts produce Table 1, Table S2.3 and Section 6, Figure 2 and the
-four-city results of Section 5, the terminal-date check of Section 8.2, the
+These scripts produce Table 1, Figure 2 and the four-city results of
+Section 5, Table 2, Table S2.3 and Section 6, the terminal-date check of Section 8.2, the
 held-out test of Section 8.4 and Table 5, parts of Online Appendices S2 and
 S3, the APRA instruments of Online Appendix S5, and the growth figures in the
 Introduction. They read the analysis panel, the indices of rents on new leases
@@ -12,7 +12,7 @@ Requirements: R with `dplyr`, `zoo`, `sandwich` and `plm` for
 `run_rent_forecasts.R` and `run_lead_correlations.R`;
 Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib, and `pyreadr`
 for `terminal_date_check.py` and `apra/pc_event.py`
-(`pip install -r analysis/requirements.txt`). The two notebooks also need Jupyter,
+(`pip install -r analysis/requirements.txt`). The four notebooks also need Jupyter,
 and `bootstrap_precision.ipynb` needs Numba.
 
 `sh analysis/run_all.sh` runs every script below in order. It writes over the
@@ -22,15 +22,34 @@ one at a time, from the repository root:
 ```sh
 OPENBLAS_NUM_THREADS=1 python analysis/run_matched_validation.py . results --draws 399 --workers 4
 OPENBLAS_NUM_THREADS=1 python analysis/run_sensitivity.py . results
-python analysis/plot_matched_validation.py results/full_block8.csv output/fig_common_control.pdf
 ```
 
 The first command refits the model on 399 bootstrap draws and takes a few
-minutes; the other two take about a minute.
+minutes; the second takes about a minute.
 
-## Table 1: forecasts of CPI rent growth
+## Table 1: the two parts of the first-year gap
 
-After stage 01 has written `clean/panel_combined.csv`, run
+`first_year_split.ipynb` makes Table 1 and Tables S3.4 and S3.5. Run it from
+this folder after stage 01. It splits the gap between dwelling prices and CPI
+rents into the price lead over new-lease rents and the rent gap between new-lease
+and CPI rents. It gives Fieller's and the percentile interval for the price
+lead's share, and a direct test of whether the price lead is the larger part, for
+our Sydney index and the hedonic one, for windows ending by 2019, with the
+current-quarter changes held fixed, and for blocks of four, eight and twelve
+quarters (`first_year_components.csv`). It also gives the standard deviation of
+the innovation in Section 4.2 (`innovation_scale.csv`). With no added controls it
+reproduces `full_block8.csv`, `full_block12.csv` and `pre2020_block8.csv`. It takes
+about ten minutes on two cores.
+
+## Figures 2 and S2.2
+
+`figures_2_and_S2_2.ipynb` draws both figures from saved results and writes them
+to `output/`.
+
+## Table 2: forecasts of CPI rent growth
+
+The files keep the prefix `table1_` from an earlier numbering of the tables. After
+stage 01 has written `clean/panel_combined.csv`, run
 
 ```sh
 Rscript analysis/run_rent_forecasts.R . results
@@ -87,7 +106,7 @@ the 0.63 row. For each rate, `matched_prediction_omega_*.csv` gives
 pointwise band, and `simultaneous_lo` and `simultaneous_hi` the simultaneous
 band across horizons. The script also writes `fit_four_city_omega_*.csv` and
 `benchmark_bootstrap_omega_*.csv`; the files for `est`, 0.35 and 0.16 give
-Table S2.4, Figure S2.2 (`plot_omega_variants.py`) and the bootstrap interval
+Table S2.4, Figure S2.2 (`figures_2_and_S2_2.ipynb`) and the bootstrap interval
 for ω in Table S2.2. It imports `run_matched_validation.py` and reuses its
 bootstrap seed, so the resampled quarters match.
 
@@ -109,7 +128,7 @@ The last command gives the common-control bands with 1,999 draws that Section 5
 and Online Appendix S3 report. A run with 1,999 draws takes about five times as
 long as one with 399.
 
-Three notebooks go further. Run them from this folder, after the R stages.
+Two notebooks go further. Run them from this folder, after the R stages.
 
 - `run_omega_variants.ipynb` does the same work as `run_omega_variants.py`, one step at
   a time. It also counts the fits and the estimates that stop at a bound of the search
@@ -121,13 +140,6 @@ Three notebooks go further. Run them from this folder, after the R stages.
   Table S2.8). It repeats 1,999 draws with 12 other seeds at four rates
   (`bootstrap_precision_seeds.csv`) and gives the bands for the two gaps of Section 5
   (`bootstrap_precision_gaps.csv`). It takes about an hour on two cores.
-- `first_year_split.ipynb` checks the share of the first-year price–CPI rent gap that lies
-  between prices and new-lease rents (Section 5). It gives a percentile interval for the share,
-  checks its denominator and compares it with Fieller's interval. It then repeats the
-  common-control projections with the current-quarter changes in prices and both rents held fixed
-  (Table S3.4). With no added controls it reproduces `full_block8.csv`, `full_block12.csv` and
-  `pre2020_block8.csv`. It writes `first_year_split.csv` and `first_year_split_paths.csv` and takes
-  about five minutes.
 
 In every script and notebook, an interval or a band needs at least 95 percent of its
 draws (`MIN_SHARE`); the run stops if fewer give an estimate.
@@ -169,7 +181,6 @@ subsets of the lending innovations, adds controls for tightness, migration
 and the cash rate over the projection window in both designs, and repeats
 the projections with Sydney's hedonic index of new-lease rents.
 
-`plot_matched_validation.py` draws Figure 2 from `results/full_block8.csv`.
 `intro_growth_figures.py` prints the growth of dwelling prices, CPI rents,
 wages and new-lease rents quoted in the Introduction, from
 `output/panel_combined.csv` and `clean_rev/new_lease_rents.csv`.
@@ -178,7 +189,9 @@ wages and new-lease rents quoted in the Introduction, from
 
 | File in `results/` | Paper |
 |---|---|
-| `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` | Table 1 and Section 6 |
+| `first_year_components.csv` | Table 1, Section 5, Table S3.5 and the text of Online Appendix S3 |
+| `innovation_scale.csv` | Section 4.2, the standard deviation of the innovation |
+| `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` | Table 2 and Section 6 |
 | `table1_settings.csv` | Section 6 and Online Appendix S2, other training samples and lags |
 | `table1_sydney_hedonic/` | Section 6, Sydney's hedonic index |
 | `lead_correlations.csv`, `lead_correlations_filtered.csv` | Table S2.3, Section 6 and Online Appendix S2 |
@@ -190,7 +203,7 @@ wages and new-lease rents quoted in the Introduction, from
 | `omega_fit_counts.csv` | Table S9.1, four-city columns |
 | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4 |
 | `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws |
-| `first_year_split.csv`, `first_year_split_paths.csv` | Section 5 and Online Appendix S3, the share of the first-year gap and Table S3.4 |
+| `first_year_split.csv`, `first_year_split_paths.csv` | Table S3.4, the percentile intervals of Table S3.5, and the bands with the current-quarter changes held fixed in Section 5 and Online Appendix S3 |
 | `terminal_date_check.csv`, `terminal_date_intervals.csv` | Section 8.2, terminal date |
 | `outcome_specific_pandemic.csv` | Table S3.1 |
 | `own_window.csv`, `own_window_changes.csv` | Table S3.2, upper panel, and the text of Online Appendix S3 |
