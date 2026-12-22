@@ -1,0 +1,213 @@
+02f_new_lease_tests.R, run 2026-12-22 14:37 
+Benchmark: omega = 0.35 (Table 5), 90 percent interval [0.244, 0.658] 
+
+== Sample: CPI rents (panel) joined to new-lease rents (01b), by city ==
+  Sydney     2007:Q1 to 2025:Q4, 76 quarters with Equation 17 data
+  Melbourne  2007:Q1 to 2025:Q4, 76 quarters with Equation 17 data
+  Brisbane   2012:Q3 to 2025:Q4, 54 quarters with Equation 17 data
+  Adelaide   2008:Q4 to 2025:Q4, 69 quarters with Equation 17 data
+
+== N1. Equation 17: Delta r_t = (1 - omega) Delta r_{t-1} + omega Delta r*_t ==
+Pooled within OLS, unrestricted (DK):
+
+t test of coefficients:
+
+      Estimate Std. Error t value Pr(>|t|)    
+pi_l1   0.5985     0.0849  7.0540   <2e-16 ***
+pis     0.1451     0.0360  4.0237    1e-04 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+  Sum of the two coefficients 0.744 (s.e. 0.064); test sum = 1: p = 0.000
+Pooled within OLS, sum imposed: omega = 0.156 (s.e. 0.038), N = 275
+City by city, sum imposed, with constant (Newey-West, 4 lags):
+      city    from      to  n omega    se
+    Sydney 2007:Q1 2025:Q4 76 0.147 0.034
+ Melbourne 2007:Q1 2025:Q4 76 0.158 0.039
+  Brisbane 2012:Q3 2025:Q4 54 0.254 0.088
+  Adelaide 2008:Q4 2025:Q4 69 0.116 0.043
+Within 2SLS, sum imposed, instruments lagged CPI rent growth, lagged tightness,
+  wage and employment growth: omega = 0.429 (s.e. 0.061), N = 271
+  First stage DK Wald F (4 instruments) = 10.7; Hansen J = 6.30, df = 3, p = 0.098
+  2SLS leaves out 4 city-quarters that OLS uses, because lagged tightness is missing: Melbourne 2007:Q1, Melbourne 2007:Q2, Sydney 2007:Q1, Sydney 2007:Q2
+Within 2SLS, unrestricted (new-lease growth instrumented): lagged CPI growth 0.419 (s.e. 0.076),
+  new-lease growth 0.363 (s.e. 0.051), N = 271; first stage DK Wald F (3 excluded) = 10.3; Hansen J = 6.02, df = 2, p = 0.049
+  Sum of the two IV coefficients 0.782 (s.e. 0.070); test sum = 1: p = 0.002
+  Long-run pass-through 0.625 (s.e. 0.090)
+
+== N2. Equation 17 on four-quarter changes, sum imposed ==
+Pooled within OLS (DK, 6 lags): omega = 0.116 (s.e. 0.009), N = 263
+City by city, with constant (Newey-West, 6 lags):
+      city  n omega    se
+    Sydney 73 0.139 0.009
+ Melbourne 73 0.097 0.009
+  Brisbane 51 0.157 0.017
+  Adelaide 66 0.078 0.015
+
+== N3. Log CPI rents on the Equation 5 path of log new-lease rents (s.a.) ==
+City constant and trend; the first 8 quarters of each path are burn-in.
+Best omega by city (slope on the path at that omega):
+# A tibble: 4 x 4
+  city      omega slope     n
+  <chr>     <dbl> <dbl> <int>
+1 Adelaide   0.08 0.773    63
+2 Brisbane   0.23 0.757    48
+3 Melbourne  0.11 0.785    78
+4 Sydney     0.1  1.13     78
+Pooled (sum of city SSRs): best omega 0.10; SSR at omega = 0.35 is 9.3 times the minimum
+
+== N4. Annual CPI rent growth against annual new-lease growth k quarters earlier ==
+Observed, and implied by Equation 5 at omega = 0.35 (Table 5) and 0.16 (N1 pooled)
+      city     series peak_k sd_pts                            profile
+    Sydney   observed      3    3.0 0.69 0.80 0.89 0.92 0.91 0.84 0.75
+    Sydney omega 0.35      1    4.3 0.92 0.97 0.97 0.93 0.83 0.69 0.54
+    Sydney omega 0.16      3    3.3 0.73 0.84 0.91 0.95 0.93 0.88 0.80
+ Melbourne   observed      3    2.1 0.68 0.79 0.87 0.91 0.90 0.85 0.76
+ Melbourne omega 0.35      1    4.3 0.92 0.98 0.97 0.91 0.80 0.65 0.48
+ Melbourne omega 0.16      3    3.1 0.71 0.83 0.91 0.94 0.92 0.86 0.77
+  Brisbane   observed      2    2.8 0.88 0.93 0.95 0.95 0.92 0.87 0.82
+  Brisbane omega 0.35      1    4.1 0.95 0.98 0.98 0.95 0.89 0.82 0.74
+  Brisbane omega 0.16      3    3.5 0.85 0.90 0.94 0.96 0.96 0.93 0.89
+  Adelaide   observed      5    1.9 0.72 0.78 0.82 0.86 0.86 0.87 0.85
+  Adelaide omega 0.35      1    3.3 0.94 0.96 0.95 0.93 0.88 0.83 0.78
+  Adelaide omega 0.16      3    2.7 0.83 0.88 0.91 0.93 0.92 0.91 0.88
+peak_k: lag of the highest correlation; sd_pts: standard deviation of annual CPI rent growth, points
+
+== N5. Equations 19 and 20 with CPI and with new-lease rent growth (same sample) ==
+
+cpi_static (DK), N = 273:
+
+t test of coefficients:
+
+            Estimate Std. Error t value Pr(>|t|)    
+l_pr_gap_l1   0.0000     0.0029 -0.0140   0.9888    
+tight_l1      0.0055     0.0007  8.3781   <2e-16 ***
+d_lwpi        0.5466     0.1247  4.3847   <2e-16 ***
+d_lemp        0.1232     0.0355  3.4670   0.0006 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+
+nl_static (DK), N = 273:
+
+t test of coefficients:
+
+            Estimate Std. Error t value Pr(>|t|)    
+l_pr_gap_l1   0.0189     0.0120  1.5782   0.1157    
+tight_l1      0.0056     0.0019  2.9532   0.0034 ** 
+d_lwpi        0.5251     0.2741  1.9159   0.0564 .  
+d_lemp        0.4223     0.0790  5.3475   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+
+cpi_dyn (DK), N = 271:
+
+t test of coefficients:
+
+            Estimate Std. Error t value Pr(>|t|)    
+pi_l1         0.3860     0.1675  2.3050   0.0219 *  
+l_pr_gap_l1   0.0004     0.0023  0.1779   0.8589    
+tight_l1      0.0032     0.0012  2.7338   0.0067 ** 
+d_lwpi        0.3497     0.0703  4.9763   <2e-16 ***
+d_lemp        0.1239     0.0343  3.6084   0.0004 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+
+nl_dyn (DK), N = 271:
+
+t test of coefficients:
+
+            Estimate Std. Error t value Pr(>|t|)    
+pis_l1        0.1964     0.0882  2.2275   0.0268 *  
+l_pr_gap_l1   0.0154     0.0091  1.6939   0.0915 .  
+tight_l1      0.0042     0.0019  2.2647   0.0243 *  
+d_lwpi        0.3019     0.2357  1.2810   0.2013    
+d_lemp        0.4108     0.0880  4.6698   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+
+Long-run coefficients b/(1 - rho) from the dynamic form (delta-method DK s.e.):
+     term long_run    se     rents
+ tight_l1    0.005 0.001       CPI
+   d_lwpi    0.570 0.194       CPI
+   d_lemp    0.202 0.092       CPI
+ tight_l1    0.005 0.002 new-lease
+   d_lwpi    0.376 0.295 new-lease
+   d_lemp    0.511 0.118 new-lease
+Persistence rho: CPI rents 0.386, new-lease rents 0.196
+
+== N6. Equation 22: cumulative response to a one-SD credit innovation ==
+Shock: 0.101 log points (SD of investor-credit growth, five cities); 4 control lags;
+all three outcomes on the same city-quarters at each horizon.
+  h   n    cpi cpi_se     nl  nl_se  price price_se cpi_from_nl_t5
+  0 263 0.0004 0.0005 0.0016 0.0017 0.0098   0.0011         0.0005
+  1 259 0.0015 0.0008 0.0037 0.0019 0.0215   0.0022         0.0016
+  2 255 0.0016 0.0012 0.0054 0.0024 0.0315   0.0035         0.0029
+  3 251 0.0019 0.0016 0.0073 0.0033 0.0347   0.0058         0.0045
+  4 247 0.0024 0.0021 0.0098 0.0041 0.0335   0.0083         0.0063
+  5 243 0.0038 0.0024 0.0133 0.0048 0.0324   0.0099         0.0088
+  6 239 0.0058 0.0027 0.0172 0.0056 0.0303   0.0108         0.0117
+  7 235 0.0078 0.0036 0.0214 0.0069 0.0288   0.0115         0.0151
+  8 231 0.0100 0.0041 0.0243 0.0081 0.0286   0.0116         0.0183
+  9 227 0.0127 0.0047 0.0288 0.0091 0.0315   0.0108         0.0220
+ 10 223 0.0152 0.0051 0.0306 0.0102 0.0348   0.0104         0.0250
+ 11 219 0.0160 0.0059 0.0309 0.0112 0.0347   0.0114         0.0271
+ 12 215 0.0171 0.0065 0.0301 0.0122 0.0350   0.0124         0.0281
+ cpi_from_nl_hat
+          0.0002
+          0.0008
+          0.0015
+          0.0024
+          0.0035
+          0.0051
+          0.0070
+          0.0092
+          0.0116
+          0.0142
+          0.0168
+          0.0190
+          0.0207
+Significant at 10 percent from horizon k through 12: CPI rents 6, new-lease rents 1, prices 0
+  h =  4: new-lease rents 0.0098, CPI rents 0.0024, prices 0.0335; CPI/new-lease 0.25, new-lease/price 0.29
+  h =  8: new-lease rents 0.0243, CPI rents 0.0100, prices 0.0286; CPI/new-lease 0.41, new-lease/price 0.85
+  h = 12: new-lease rents 0.0301, CPI rents 0.0171, prices 0.0350; CPI/new-lease 0.57, new-lease/price 0.86
+Root mean squared gap, CPI response minus Equation 5 from new-lease response: omega 0.35 0.0070, omega 0.16 0.0017
+Best-fitting omega on the grid 0.02-1.00: 0.12 (RMS gap 0.0005); at the Table 5 bounds 0.244 and 0.658: 0.0047 and 0.0099
+With a free scale: best omega 0.18, lambda 0.78 (RMS gap 0.0005); at omega = 0.35, lambda 0.58 (RMS gap 0.0008)
+  RMS gap with a free scale at omega = 0.10, 0.15, 0.20, 0.25, 0.35, 0.50: 0.0006 0.0005 0.0005 0.0005 0.0008 0.0011 
+  RMS gap in percent at given omega, pass-through fixed at one, and fitted lambda with its RMS gap:
+ omega rms_one lambda rms_free
+  0.07   0.328   1.52    0.068
+  0.10   0.138   1.15    0.058
+  0.12   0.055   1.01    0.053
+  0.16   0.185   0.84    0.047
+  0.18   0.263   0.78    0.046
+  0.25   0.486   0.66    0.054
+  0.35   0.698   0.58    0.075
+  0.63   0.978   0.49    0.129
+
+== N7. Moving block bootstrap of N6: 399 draws, blocks of 8 quarters, cities kept together ==
+Each draw resamples the quarters of the h = 0 sample and re-estimates the three projections
+at every horizon; the shock scale stays at its full-sample value.
+Usable draws: 399 of 399
+Best-fitting omega: full sample 0.12; bootstrap median 0.12, 90 percent interval [0.04, 0.21]
+  Share of draws with best omega below 0.244 (Table 5 lower bound) 0.96, below 0.35 0.98
+  Share of draws in which omega = 0.35 fits worse than omega = 0.16: 0.96
+Best-fitting omega with a free scale: full sample 0.18; bootstrap median 0.21, 90 percent interval [0.02, 0.97]
+  Share of draws with that omega below 0.244 0.61, below 0.35 0.80
+  Lambda fitted with it: full sample 0.78; bootstrap median 0.76, 90 percent interval [0.31, 2.26]
+  Draws with lambda of at least 0.95: 88; omega at most 0.16 in 91 percent of them, at least 0.25 in 1 percent
+Gaps between responses, full sample [90 percent bootstrap interval] (share of draws above zero):
+  h =  4: new-lease minus CPI 0.0074 [0.0008, 0.0100] (0.97); new-lease minus price -0.0237 [-0.0357, -0.0113] (0.00)
+  h =  8: new-lease minus CPI 0.0142 [-0.0003, 0.0186] (0.95); new-lease minus price -0.0044 [-0.0320, 0.0085] (0.28)
+  h = 12: new-lease minus CPI 0.0130 [-0.0013, 0.0215] (0.93); new-lease minus price -0.0050 [-0.0285, 0.0087] (0.21)
+
+== Summary ==
+Direct omega (Equation 17, quarterly, pooled): 0.156 (s.e. 0.038); four-quarter: 0.116; levels: 0.10
+IV: 0.429 (s.e. 0.061), Hansen J p = 0.098. Table 5: 0.35 [0.244, 0.658]
+Observed lead peaks (quarters): Sydney 3, Melbourne 3, Brisbane 2, Adelaide 5 
+Credit innovation, h = 12: prices 0.0350, new-lease rents 0.0301, CPI rents 0.0171
+Best-fitting omega from the responses: 0.12 [0.04, 0.21]; with a free scale 0.18 [0.02, 0.97]

@@ -1,0 +1,11 @@
+
+t test of coefficients:
+
+                           Estimate Std. Error t value  Pr(>|t|)    
+dplyr::lag(l_pr_gap, 1)  0.00248235 0.00297580  0.8342    0.4047    
+dplyr::lag(tightness, 1) 0.00578079 0.00091715  6.3030 8.515e-10 ***
+diff(l_wpi)              0.72581438 0.16933610  4.2862 2.334e-05 ***
+diff(l_emp)              0.14351510 0.03067594  4.6784 4.094e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+

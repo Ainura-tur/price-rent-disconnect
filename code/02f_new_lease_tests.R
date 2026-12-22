@@ -227,10 +227,13 @@ cat(sprintf("Within 2SLS, sum imposed, instruments lagged CPI rent growth, lagge
             fmt_ci(iv_r$coef[["gap"]], iv_r$se[["gap"]]), iv_r$n))
 cat(sprintf("  First stage DK Wald F (4 instruments) = %.1f; Hansen J = %.2f, df = %d, p = %.3f\n",
             dk_F(m_fs, inst), iv_r$J, iv_r$dfJ, iv_r$pJ))
+no_tight <- d |> filter(is.finite(dpi), is.finite(gap), !is.finite(tight_l1)) |> arrange(city, quarter)
+cat(sprintf("  2SLS leaves out %d city-quarters that OLS uses, because lagged tightness is missing: %s\n",
+            nrow(no_tight), paste(no_tight$city, qlab(no_tight$quarter), collapse = ", ")))
 iv_u <- iv_within(d, "pi", c("pi_l1", "pis"), inst)
 m_fs_u <- plm(pis ~ pi_l1 + tight_l1 + d_lwpi + d_lemp, data = P, model = "within")
-cat(sprintf("Within 2SLS, unrestricted (new-lease growth instrumented): lagged CPI growth %s,\n  new-lease growth %s; first stage DK Wald F (3 excluded) = %.1f; Hansen J = %.2f, df = %d, p = %.3f\n",
-            fmt_ci(iv_u$coef[["pi_l1"]], iv_u$se[["pi_l1"]]), fmt_ci(iv_u$coef[["pis"]], iv_u$se[["pis"]]),
+cat(sprintf("Within 2SLS, unrestricted (new-lease growth instrumented): lagged CPI growth %s,\n  new-lease growth %s, N = %d; first stage DK Wald F (3 excluded) = %.1f; Hansen J = %.2f, df = %d, p = %.3f\n",
+            fmt_ci(iv_u$coef[["pi_l1"]], iv_u$se[["pi_l1"]]), fmt_ci(iv_u$coef[["pis"]], iv_u$se[["pis"]]), iv_u$n,
             dk_F(m_fs_u, c("tight_l1", "d_lwpi", "d_lemp")), iv_u$J, iv_u$dfJ, iv_u$pJ))
 s_iv  <- sum(iv_u$coef[c("pi_l1", "pis")])
 se_iv <- sqrt(sum(iv_u$V[c("pi_l1", "pis"), c("pi_l1", "pis")]))

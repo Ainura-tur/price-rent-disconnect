@@ -1,0 +1,1216 @@
+2026-12-22 18:55:09 AEDT
+979c87e0c6e49d30b87b629de09b58a7bda09a7e
+== Introduction: growth figures
+2006Q3-2025Q4, five cities prop_price 180.2
+2006Q3-2025Q4, five cities rents 85.5
+2006Q3-2025Q4, five cities wpi 76.6
+2012Q3-2025Q4, four cities prop_price 124.9
+2012Q3-2025Q4, four cities rents 37.7
+2012Q3-2025Q4, four cities wpi 41.2
+2012Q3-2025Q4, four cities new-lease 72.9
+Price-to-rent ratio with CPI rents over the ratio with new-lease rents, percent above, 2012Q3 = equal: 25.6
+== Table 2 and Section 6: forecasts of CPI rent growth, also with Sydney's hedonic index
+Index of rents on new leases: ./clean_rev/new_lease_rents.csv 
+
+Table 2, Panel A: RMSE with new-lease growth relative to the benchmark, both RMSEs in percentage points,
+and one-sided Clark-West p-values
+    period    benchmark        city observations rmse_ratio rmse_benchmark
+ 2014-2025     Own past      Sydney           48      0.784           2.58
+ 2014-2025     Own past   Melbourne           48      0.759           1.74
+ 2014-2025     Own past    Brisbane           29      0.981           2.92
+ 2014-2025     Own past    Adelaide           44      0.811           1.36
+ 2014-2025     Own past Four cities          169      0.848           2.17
+ 2014-2019     Own past      Sydney           24      0.999           1.50
+ 2014-2019     Own past   Melbourne           24      1.511           0.54
+ 2014-2019     Own past    Brisbane            5         NA             NA
+ 2014-2019     Own past    Adelaide           20      1.399           0.53
+ 2014-2019     Own past Four cities           73      1.096           1.00
+ 2020-2025     Own past      Sydney           24      0.732           3.32
+ 2020-2025     Own past   Melbourne           24      0.701           2.40
+ 2020-2025     Own past    Brisbane           24      0.979           3.16
+ 2020-2025     Own past    Adelaide           24      0.750           1.78
+ 2020-2025     Own past Four cities           96      0.819           2.74
+ 2014-2025 Fundamentals      Sydney           48      0.773           2.98
+ 2014-2025 Fundamentals   Melbourne           48      0.707           1.96
+ 2014-2025 Fundamentals    Brisbane           29      1.119           3.47
+ 2014-2025 Fundamentals    Adelaide           44      0.975           1.33
+ 2014-2025 Fundamentals Four cities          169      0.909           2.48
+ 2014-2019 Fundamentals      Sydney           24      1.041           1.66
+ 2014-2019 Fundamentals   Melbourne           24      0.756           1.25
+ 2014-2019 Fundamentals    Brisbane            5         NA             NA
+ 2014-2019 Fundamentals    Adelaide           20      1.481           0.50
+ 2014-2019 Fundamentals Four cities           73      0.978           1.27
+ 2020-2025 Fundamentals      Sydney           24      0.713           3.88
+ 2020-2025 Fundamentals   Melbourne           24      0.694           2.48
+ 2020-2025 Fundamentals    Brisbane           24      1.123           3.76
+ 2020-2025 Fundamentals    Adelaide           24      0.930           1.74
+ 2020-2025 Fundamentals Four cities           96      0.900           3.10
+ rmse_new_lease clark_west_p
+           2.02        0.036
+           1.32        0.028
+           2.86        0.176
+           1.11        0.019
+           1.84        0.019
+           1.50        0.288
+           0.81        0.162
+             NA           NA
+           0.74        0.464
+           1.10        0.176
+           2.43        0.015
+           1.68        0.012
+           3.09        0.171
+           1.34        0.003
+           2.24        0.005
+           2.31        0.017
+           1.39        0.002
+           3.88        0.541
+           1.30        0.060
+           2.25        0.002
+           1.73        0.338
+           0.94        0.000
+             NA           NA
+           0.74        0.903
+           1.24        0.019
+           2.76        0.003
+           1.72        0.000
+           4.22        0.544
+           1.62        0.000
+           2.79        0.000
+
+Table 2, Panel B: coefficient on annual new-lease growth and its t-statistic
+      period    benchmark        city observations coefficient t_statistic
+ Before 2020     Own past      Sydney           46       0.345        5.27
+ Before 2020     Own past   Melbourne           46       0.211        4.87
+ Before 2020     Own past    Brisbane           24      -0.104       -0.82
+ Before 2020     Own past    Adelaide           39       0.117        3.27
+ Before 2020     Own past Four cities          155       0.222        4.68
+ All targets     Own past      Sydney           70       0.434        4.94
+ All targets     Own past   Melbourne           70       0.321        7.19
+ All targets     Own past    Brisbane           48       0.608        5.24
+ All targets     Own past    Adelaide           63       0.268        4.36
+ All targets     Own past Four cities          251       0.374        5.90
+ Before 2020 Fundamentals      Sydney           46       0.344        5.71
+ Before 2020 Fundamentals   Melbourne           46       0.287        4.59
+ Before 2020 Fundamentals    Brisbane           24      -0.068       -1.12
+ Before 2020 Fundamentals    Adelaide           39       0.017        0.37
+ Before 2020 Fundamentals Four cities          155       0.209        4.83
+ All targets Fundamentals      Sydney           70       0.457        3.72
+ All targets Fundamentals   Melbourne           70       0.387        7.54
+ All targets Fundamentals    Brisbane           48       0.586        3.93
+ All targets Fundamentals    Adelaide           63       0.215        3.40
+ All targets Fundamentals Four cities          251       0.430        5.80
+
+Table 2 note: pooled model with city fixed effects, 2014-2025
+    benchmark rmse_ratio
+     Own past      0.791
+ Fundamentals      0.749
+
+Panel A for 2014-2025 with other minimum training samples and Newey-West lags
+ min_training lags    benchmark        city observations rmse_ratio
+           16    4     Own past      Sydney           48      0.784
+           16    4     Own past   Melbourne           48      0.759
+           16    4     Own past    Brisbane           29      0.981
+           16    4     Own past    Adelaide           44      0.811
+           16    4     Own past Four cities          169      0.848
+           16    8     Own past      Sydney           48      0.784
+           16    8     Own past   Melbourne           48      0.759
+           16    8     Own past    Brisbane           29      0.981
+           16    8     Own past    Adelaide           44      0.811
+           16    8     Own past Four cities          169      0.848
+           16    4 Fundamentals      Sydney           48      0.773
+           16    4 Fundamentals   Melbourne           48      0.707
+           16    4 Fundamentals    Brisbane           29      1.119
+           16    4 Fundamentals    Adelaide           44      0.975
+           16    4 Fundamentals Four cities          169      0.909
+           16    8 Fundamentals      Sydney           48      0.773
+           16    8 Fundamentals   Melbourne           48      0.707
+           16    8 Fundamentals    Brisbane           29      1.119
+           16    8 Fundamentals    Adelaide           44      0.975
+           16    8 Fundamentals Four cities          169      0.909
+           24    4     Own past      Sydney           43      0.765
+           24    4     Own past   Melbourne           43      0.739
+           24    4     Own past    Brisbane           21      0.978
+           24    4     Own past    Adelaide           36      0.753
+           24    4     Own past Four cities          143      0.833
+           24    8     Own past      Sydney           43      0.765
+           24    8     Own past   Melbourne           43      0.739
+           24    8     Own past    Brisbane           21      0.978
+           24    8     Own past    Adelaide           36      0.753
+           24    8     Own past Four cities          143      0.833
+           24    4 Fundamentals      Sydney           43      0.744
+           24    4 Fundamentals   Melbourne           43      0.711
+           24    4 Fundamentals    Brisbane           21      1.124
+           24    4 Fundamentals    Adelaide           36      0.932
+           24    4 Fundamentals Four cities          143      0.901
+           24    8 Fundamentals      Sydney           43      0.744
+           24    8 Fundamentals   Melbourne           43      0.711
+           24    8 Fundamentals    Brisbane           21      1.124
+           24    8 Fundamentals    Adelaide           36      0.932
+           24    8 Fundamentals Four cities          143      0.901
+           32    4     Own past      Sydney           35      0.741
+           32    4     Own past   Melbourne           35      0.708
+           32    4     Own past    Brisbane           13      0.922
+           32    4     Own past    Adelaide           28      0.750
+           32    4     Own past Four cities          111      0.788
+           32    8     Own past      Sydney           35      0.741
+           32    8     Own past   Melbourne           35      0.708
+           32    8     Own past    Brisbane           13      0.922
+           32    8     Own past    Adelaide           28      0.750
+           32    8     Own past Four cities          111      0.788
+           32    4 Fundamentals      Sydney           35      0.723
+           32    4 Fundamentals   Melbourne           35      0.708
+           32    4 Fundamentals    Brisbane           13      1.076
+           32    4 Fundamentals    Adelaide           28      0.931
+           32    4 Fundamentals Four cities          111      0.848
+           32    8 Fundamentals      Sydney           35      0.723
+           32    8 Fundamentals   Melbourne           35      0.708
+           32    8 Fundamentals    Brisbane           13      1.076
+           32    8 Fundamentals    Adelaide           28      0.931
+           32    8 Fundamentals Four cities          111      0.848
+ clark_west_p
+        0.036
+        0.028
+        0.176
+        0.019
+        0.019
+        0.049
+        0.051
+        0.197
+        0.040
+        0.038
+        0.017
+        0.002
+        0.541
+        0.060
+        0.002
+        0.032
+        0.008
+        0.541
+        0.100
+        0.007
+        0.035
+        0.030
+        0.168
+        0.008
+        0.019
+        0.047
+        0.053
+        0.187
+        0.019
+        0.036
+        0.013
+        0.002
+        0.545
+        0.006
+        0.001
+        0.024
+        0.008
+        0.545
+        0.020
+        0.003
+        0.026
+        0.024
+        0.039
+        0.005
+        0.008
+        0.031
+        0.041
+        0.039
+        0.011
+        0.017
+        0.007
+        0.003
+        0.342
+        0.002
+        0.000
+        0.011
+        0.008
+        0.338
+        0.008
+        0.001
+
+Wrote table1_panel_a.csv, table1_panel_b.csv, table1_pooled_forecasts.csv and table1_settings.csv to results 
+Index of rents on new leases: ./clean_rev/new_lease_rents_syd_hedonic.csv 
+
+Table 2, Panel A: RMSE with new-lease growth relative to the benchmark, both RMSEs in percentage points,
+and one-sided Clark-West p-values
+    period    benchmark        city observations rmse_ratio rmse_benchmark
+ 2014-2025     Own past      Sydney           48      0.747           2.58
+ 2014-2025     Own past   Melbourne           48      0.759           1.74
+ 2014-2025     Own past    Brisbane           29      0.981           2.92
+ 2014-2025     Own past    Adelaide           44      0.811           1.36
+ 2014-2025     Own past Four cities          169      0.835           2.17
+ 2014-2019     Own past      Sydney           24      0.994           1.50
+ 2014-2019     Own past   Melbourne           24      1.511           0.54
+ 2014-2019     Own past    Brisbane            5         NA             NA
+ 2014-2019     Own past    Adelaide           20      1.399           0.53
+ 2014-2019     Own past Four cities           73      1.092           1.00
+ 2020-2025     Own past      Sydney           24      0.686           3.32
+ 2020-2025     Own past   Melbourne           24      0.701           2.40
+ 2020-2025     Own past    Brisbane           24      0.979           3.16
+ 2020-2025     Own past    Adelaide           24      0.750           1.78
+ 2020-2025     Own past Four cities           96      0.804           2.74
+ 2014-2025 Fundamentals      Sydney           48      0.764           2.98
+ 2014-2025 Fundamentals   Melbourne           48      0.707           1.96
+ 2014-2025 Fundamentals    Brisbane           29      1.119           3.47
+ 2014-2025 Fundamentals    Adelaide           44      0.975           1.33
+ 2014-2025 Fundamentals Four cities          169      0.906           2.48
+ 2014-2019 Fundamentals      Sydney           24      1.029           1.66
+ 2014-2019 Fundamentals   Melbourne           24      0.756           1.25
+ 2014-2019 Fundamentals    Brisbane            5         NA             NA
+ 2014-2019 Fundamentals    Adelaide           20      1.481           0.50
+ 2014-2019 Fundamentals Four cities           73      0.971           1.27
+ 2020-2025 Fundamentals      Sydney           24      0.705           3.88
+ 2020-2025 Fundamentals   Melbourne           24      0.694           2.48
+ 2020-2025 Fundamentals    Brisbane           24      1.123           3.76
+ 2020-2025 Fundamentals    Adelaide           24      0.930           1.74
+ 2020-2025 Fundamentals Four cities           96      0.898           3.10
+ rmse_new_lease clark_west_p
+           1.92        0.037
+           1.32        0.028
+           2.86        0.176
+           1.11        0.019
+           1.81        0.020
+           1.49        0.245
+           0.81        0.162
+             NA           NA
+           0.74        0.464
+           1.10        0.158
+           2.28        0.018
+           1.68        0.012
+           3.09        0.171
+           1.34        0.003
+           2.20        0.005
+           2.28        0.022
+           1.39        0.002
+           3.88        0.541
+           1.30        0.060
+           2.25        0.002
+           1.71        0.284
+           0.94        0.000
+             NA           NA
+           0.74        0.903
+           1.24        0.015
+           2.73        0.006
+           1.72        0.000
+           4.22        0.544
+           1.62        0.000
+           2.78        0.000
+
+Table 2, Panel B: coefficient on annual new-lease growth and its t-statistic
+      period    benchmark        city observations coefficient t_statistic
+ Before 2020     Own past      Sydney           46       0.338        5.33
+ Before 2020     Own past   Melbourne           46       0.211        4.87
+ Before 2020     Own past    Brisbane           24      -0.104       -0.82
+ Before 2020     Own past    Adelaide           39       0.117        3.27
+ Before 2020     Own past Four cities          155       0.223        4.75
+ All targets     Own past      Sydney           70       0.436        6.92
+ All targets     Own past   Melbourne           70       0.321        7.19
+ All targets     Own past    Brisbane           48       0.608        5.24
+ All targets     Own past    Adelaide           63       0.268        4.36
+ All targets     Own past Four cities          251       0.377        6.25
+ Before 2020 Fundamentals      Sydney           46       0.339        5.79
+ Before 2020 Fundamentals   Melbourne           46       0.287        4.59
+ Before 2020 Fundamentals    Brisbane           24      -0.068       -1.12
+ Before 2020 Fundamentals    Adelaide           39       0.017        0.37
+ Before 2020 Fundamentals Four cities          155       0.211        4.95
+ All targets Fundamentals      Sydney           70       0.462        5.03
+ All targets Fundamentals   Melbourne           70       0.387        7.54
+ All targets Fundamentals    Brisbane           48       0.586        3.93
+ All targets Fundamentals    Adelaide           63       0.215        3.40
+ All targets Fundamentals Four cities          251       0.436        6.31
+
+Table 2 note: pooled model with city fixed effects, 2014-2025
+    benchmark rmse_ratio
+     Own past      0.782
+ Fundamentals      0.742
+
+Panel A for 2014-2025 with other minimum training samples and Newey-West lags
+ min_training lags    benchmark        city observations rmse_ratio
+           16    4     Own past      Sydney           48      0.747
+           16    4     Own past   Melbourne           48      0.759
+           16    4     Own past    Brisbane           29      0.981
+           16    4     Own past    Adelaide           44      0.811
+           16    4     Own past Four cities          169      0.835
+           16    8     Own past      Sydney           48      0.747
+           16    8     Own past   Melbourne           48      0.759
+           16    8     Own past    Brisbane           29      0.981
+           16    8     Own past    Adelaide           44      0.811
+           16    8     Own past Four cities          169      0.835
+           16    4 Fundamentals      Sydney           48      0.764
+           16    4 Fundamentals   Melbourne           48      0.707
+           16    4 Fundamentals    Brisbane           29      1.119
+           16    4 Fundamentals    Adelaide           44      0.975
+           16    4 Fundamentals Four cities          169      0.906
+           16    8 Fundamentals      Sydney           48      0.764
+           16    8 Fundamentals   Melbourne           48      0.707
+           16    8 Fundamentals    Brisbane           29      1.119
+           16    8 Fundamentals    Adelaide           44      0.975
+           16    8 Fundamentals Four cities          169      0.906
+           24    4     Own past      Sydney           43      0.724
+           24    4     Own past   Melbourne           43      0.739
+           24    4     Own past    Brisbane           21      0.978
+           24    4     Own past    Adelaide           36      0.753
+           24    4     Own past Four cities          143      0.818
+           24    8     Own past      Sydney           43      0.724
+           24    8     Own past   Melbourne           43      0.739
+           24    8     Own past    Brisbane           21      0.978
+           24    8     Own past    Adelaide           36      0.753
+           24    8     Own past Four cities          143      0.818
+           24    4 Fundamentals      Sydney           43      0.734
+           24    4 Fundamentals   Melbourne           43      0.711
+           24    4 Fundamentals    Brisbane           21      1.124
+           24    4 Fundamentals    Adelaide           36      0.932
+           24    4 Fundamentals Four cities          143      0.898
+           24    8 Fundamentals      Sydney           43      0.734
+           24    8 Fundamentals   Melbourne           43      0.711
+           24    8 Fundamentals    Brisbane           21      1.124
+           24    8 Fundamentals    Adelaide           36      0.932
+           24    8 Fundamentals Four cities          143      0.898
+           32    4     Own past      Sydney           35      0.697
+           32    4     Own past   Melbourne           35      0.708
+           32    4     Own past    Brisbane           13      0.922
+           32    4     Own past    Adelaide           28      0.750
+           32    4     Own past Four cities          111      0.771
+           32    8     Own past      Sydney           35      0.697
+           32    8     Own past   Melbourne           35      0.708
+           32    8     Own past    Brisbane           13      0.922
+           32    8     Own past    Adelaide           28      0.750
+           32    8     Own past Four cities          111      0.771
+           32    4 Fundamentals      Sydney           35      0.712
+           32    4 Fundamentals   Melbourne           35      0.708
+           32    4 Fundamentals    Brisbane           13      1.076
+           32    4 Fundamentals    Adelaide           28      0.931
+           32    4 Fundamentals Four cities          111      0.844
+           32    8 Fundamentals      Sydney           35      0.712
+           32    8 Fundamentals   Melbourne           35      0.708
+           32    8 Fundamentals    Brisbane           13      1.076
+           32    8 Fundamentals    Adelaide           28      0.931
+           32    8 Fundamentals Four cities          111      0.844
+ clark_west_p
+        0.037
+        0.028
+        0.176
+        0.019
+        0.020
+        0.051
+        0.051
+        0.197
+        0.040
+        0.039
+        0.022
+        0.002
+        0.541
+        0.060
+        0.002
+        0.033
+        0.008
+        0.541
+        0.100
+        0.007
+        0.037
+        0.030
+        0.168
+        0.008
+        0.019
+        0.049
+        0.053
+        0.187
+        0.019
+        0.037
+        0.018
+        0.002
+        0.545
+        0.006
+        0.001
+        0.025
+        0.008
+        0.545
+        0.020
+        0.003
+        0.027
+        0.024
+        0.039
+        0.005
+        0.008
+        0.032
+        0.041
+        0.039
+        0.011
+        0.018
+        0.011
+        0.003
+        0.342
+        0.002
+        0.000
+        0.012
+        0.008
+        0.338
+        0.008
+        0.001
+
+Wrote table1_panel_a.csv, table1_panel_b.csv, table1_pooled_forecasts.csv and table1_settings.csv to results/table1_sydney_hedonic 
+== Table S2.3 and Section 6: lead correlations of CPI and new-lease rent growth
+Correlation of annual CPI rent growth with annual new-lease growth L quarters earlier
+      sample      city quarters lag0 lag1 lag2 lag3 lag4 lag5 lag6 lag7 lag8
+        Full    Sydney       74 0.68 0.80 0.88 0.91 0.89 0.83 0.73 0.62 0.51
+        Full Melbourne       74 0.68 0.79 0.87 0.91 0.90 0.84 0.75 0.63 0.50
+        Full  Brisbane       44 0.89 0.94 0.96 0.96 0.93 0.88 0.82 0.75 0.67
+        Full  Adelaide       59 0.72 0.78 0.83 0.86 0.86 0.87 0.85 0.82 0.80
+ Before 2020    Sydney       50 0.78 0.84 0.89 0.89 0.86 0.79 0.69 0.58 0.50
+ Before 2020 Melbourne       50 0.73 0.79 0.84 0.87 0.86 0.84 0.80 0.74 0.68
+ Before 2020  Brisbane       20 0.29 0.49 0.53 0.46 0.47 0.40 0.32 0.33 0.31
+ Before 2020  Adelaide       35 0.03 0.14 0.28 0.40 0.47 0.65 0.67 0.73 0.77
+ best_lag lo_block8 hi_block8 lo_block4 hi_block4 lo_block12 hi_block12
+        3         2         4         2         4          3          4
+        3         2         4         2         4          2          6
+        2         0         3         1         3          0          3
+        5         1         8         2         8          1          8
+        2         2         4         2         4          2          4
+        3         3         8         2         8          3          8
+        2         1         8         1         8          1          8
+        8         5         8         5         8          1          8
+
+Best lag of the new-lease index filtered through the repricing rule
+ omega      sample Sydney Melbourne Brisbane Adelaide
+  0.07        Full      5         5        5        4
+  0.07 Before 2020      3         6        1        7
+  0.10        Full      4         4        4        4
+  0.10 Before 2020      3         4        1        7
+  0.16        Full      3         3        3        3
+  0.16 Before 2020      2         3        1        5
+  0.25        Full      2         2        2        2
+  0.25 Before 2020      2         2        1        2
+  0.35        Full      1         1        1        1
+  0.35 Before 2020      1         1        1        1
+== Section 5, Section 8.4, Table 5
+Archive verified: all 39 response estimates and DK errors, fitted paths, and distance 11.39469804. Shock 0.101295988.
+full price, new, CPI paths h=4,8,12: [[0.03669502 0.00981474 0.0025435 ]
+ [0.03095093 0.02475189 0.01049224]
+ [0.03761583 0.03408065 0.01980359]] omega= 0.6294222658439637
+full block 8: rejected regressions 0, omega outside support 16
+full block 12: rejected regressions 0, omega outside support 13
+pre2020 price, new, CPI paths h=4,8,12: [[ 0.0383427   0.00437504  0.00050693]
+ [ 0.03803062 -0.00044412 -0.00035763]
+ [ 0.02796209 -0.00705367 -0.00435784]] omega= 0.42675940344720187
+pre2020 block 8: rejected regressions 4, omega outside support 0
+Matched benchmark {'eps': np.float64(0.024817919686575717), 'rho_g': np.float64(0.48936263729118934), 'rho_d': np.float64(0.9259556202743832), 'theta': np.float64(0.19741046688872452), 'kappa': np.float64(0.05590938961207298), 'eta': np.float64(0.9999999999999999), 'chi': np.float64(3.477386471640023e-19)} distance 14.45434275059208 new estimate and prediction [[0.00981474 0.00485781]
+ [0.02475189 0.01167895]
+ [0.03408065 0.0170678 ]]
+Completed 50 bootstrap fits.
+Completed 100 bootstrap fits.
+Completed 150 bootstrap fits.
+Completed 200 bootstrap fits.
+Completed 250 bootstrap fits.
+Completed 300 bootstrap fits.
+Completed 350 bootstrap fits.
+Completed 399 paired benchmark fits.
+== Table 5, Table S2.4 and the interval for omega in Table S2.2: the held-out test at each repricing rate
+est omega 0.6294222658439637 theta {'eps': np.float64(0.024817919686575717), 'rho_g': np.float64(0.48936263729118934), 'rho_d': np.float64(0.9259556202743832), 'theta': np.float64(0.19741046688872452), 'kappa': np.float64(0.05590938961207298), 'eta': np.float64(0.9999999999999999), 'chi': np.float64(3.477386471640023e-19)} distance 14.45434275059208
+est fits 399 zero-prediction share at h8 0.05764411027568922
+0.35 omega 0.35 theta {'eps': np.float64(0.024405688373790632), 'rho_g': np.float64(0.49031124637197604), 'rho_d': np.float64(0.9260134666468033), 'theta': np.float64(0.20140560807266192), 'kappa': np.float64(0.07316702446327171), 'eta': np.float64(0.9999999999999999), 'chi': np.float64(1.6462709418070504e-19)} distance 13.902520149601456
+0.35 fits 399 zero-prediction share at h8 0.05513784461152882
+0.29 omega 0.29 theta {'eps': np.float64(0.02440308882029494), 'rho_g': np.float64(0.4902850988451089), 'rho_d': np.float64(0.9261494603144195), 'theta': np.float64(0.20214898303597775), 'kappa': np.float64(0.08201903877101614), 'eta': np.float64(0.999999999999732), 'chi': np.float64(0.0002803078842789499)} distance 13.805889597385642
+0.29 fits 399 zero-prediction share at h8 0.05513784461152882
+0.25 omega 0.25 theta {'eps': np.float64(0.02501239821945232), 'rho_g': np.float64(0.4892020692626786), 'rho_d': np.float64(0.9266764263141504), 'theta': np.float64(0.20072587217638452), 'kappa': np.float64(0.09081258802388495), 'eta': np.float64(0.9999999999996584), 'chi': np.float64(0.002089618422354374)} distance 13.755777776396696
+0.25 fits 399 zero-prediction share at h8 0.05513784461152882
+0.16 omega 0.16 theta {'eps': np.float64(0.026656520628828603), 'rho_g': np.float64(0.48634017652565215), 'rho_d': np.float64(0.927992198288358), 'theta': np.float64(0.19658466272117828), 'kappa': np.float64(0.13129665373126173), 'eta': np.float64(0.9999999999995839), 'chi': np.float64(0.00865521189920425)} distance 13.684390503915006
+0.16 fits 399 zero-prediction share at h8 0.05513784461152882
+0.10 omega 0.1 theta {'eps': np.float64(0.027373465264234263), 'rho_g': np.float64(0.4854470544799851), 'rho_d': np.float64(0.9282622340109639), 'theta': np.float64(0.19412446150812465), 'kappa': np.float64(0.21903208841562274), 'eta': np.float64(0.9999999999926292), 'chi': np.float64(0.01161424115913374)} distance 13.68694864713951
+0.10 fits 399 zero-prediction share at h8 0.05764411027568922
+0.07 omega 0.07 theta {'eps': np.float64(0.027303899529901643), 'rho_g': np.float64(0.4865470273716911), 'rho_d': np.float64(0.9274021671340416), 'theta': np.float64(0.19265734470435328), 'kappa': np.float64(0.36958020410111386), 'eta': np.float64(0.9999999999999993), 'chi': np.float64(0.008696661935775939)} distance 13.913185687473698
+0.07 fits 399 zero-prediction share at h8 0.05263157894736842
+== Online Appendix S9.1: terminal-date check (re-estimates the 399 five-city draws twice, about 3 minutes)
+check                                                                               statistic      value
+point                               five-city: max relative change (price, CPI rent, lending)   0.000372
+point four-city, omega estimated: max relative change (price, market rent, CPI rent, lending)   0.000076
+point           four-city, omega estimated: predicted market rent at h = 8, terminal date 200   0.011679
+point           four-city, omega estimated: predicted market rent at h = 8, terminal date 400   0.011680
+point      four-city, omega 0.35: max relative change (price, market rent, CPI rent, lending)   0.000008
+point                four-city, omega 0.35: predicted market rent at h = 8, terminal date 200   0.014531
+point                four-city, omega 0.35: predicted market rent at h = 8, terminal date 400   0.014531
+point      four-city, omega 0.16: max relative change (price, market rent, CPI rent, lending)   0.003103
+point                four-city, omega 0.16: predicted market rent at h = 8, terminal date 200   0.022222
+point                four-city, omega 0.16: predicted market rent at h = 8, terminal date 400   0.022171
+draws                                                                         number of draws 399.000000
+draws                                                           share with change > 1 percent   0.240602
+draws                                                           share with change > 5 percent   0.135338
+draws                                        share with rho_d >= 0.98 among those > 1 percent   0.864583
+refit                                                          failed fits, terminal date 200   0.000000
+refit                                                          failed fits, terminal date 400   0.000000
+refit                                         largest shift in any interval bound, 200 to 400   0.003436
+refit                  largest gap between a terminal-date-200 bound and the archived R bound   0.004056
+parameter  p05_archived  p95_archived  p05_t200  p95_t200  p05_t400  p95_t400
+      eps        0.0028        0.0599    0.0028    0.0599    0.0024    0.0599
+    rho_g        0.1563        0.5532    0.1563    0.5532    0.1563    0.5532
+    rho_d        0.8262        0.9950    0.8262    0.9950    0.8262    0.9950
+    theta        0.1243        0.3832    0.1243    0.3832    0.1244    0.3834
+    kappa        0.0253        1.0000    0.0293    1.0000    0.0259    1.0000
+      eta        0.0050        1.0000    0.0050    1.0000    0.0050    1.0000
+      chi        0.0000        0.0500    0.0000    0.0500    0.0000    0.0500
+== Online Appendices S2-S3: subsets, window controls, Sydney hedonic index
+== Table 1, Tables S3.4 and S3.5, Section 4.2: the two parts of the first-year gap (about ten minutes)
+== Figure 2 and Figure S2.2
+== Section 4.2, Online Appendix S5: APRA instruments and event studies
+-- lpiv
+     instrument              outcome  h     iv  iv_se    ols      F  ar_p   n
+National timing               Prices  0  0.006  0.067  0.083  5.709 0.925 365
+National timing               Prices  4  0.072  0.074  0.174  9.577 0.439 345
+National timing               Prices  8  0.114  0.059  0.193 19.142 0.159 325
+National timing               Prices 12  0.103  0.053  0.194 14.927 0.130 305
+National timing            CPI rents  0  0.033  0.016  0.006  6.357 0.004 365
+National timing            CPI rents  4  0.043  0.017  0.019  9.165 0.002 345
+National timing            CPI rents  8  0.066  0.020  0.057 22.243 0.000 325
+National timing            CPI rents 12  0.110  0.025  0.105 29.709 0.000 305
+National timing    Prices (4 cities)  0  0.014  0.071  0.090  6.986 0.844 292
+National timing    Prices (4 cities)  4  0.095  0.073  0.195 10.435 0.333 276
+National timing    Prices (4 cities)  8  0.124  0.064  0.221 21.757 0.156 260
+National timing    Prices (4 cities) 12  0.100  0.062  0.212 16.678 0.187 244
+National timing CPI rents (4 cities)  0  0.025  0.018  0.002  6.867 0.147 292
+National timing CPI rents (4 cities)  4  0.028  0.016  0.004  9.974 0.058 276
+National timing CPI rents (4 cities)  8  0.047  0.018  0.026 28.184 0.003 260
+National timing CPI rents (4 cities) 12  0.089  0.025  0.062 36.353 0.000 244
+National timing      New-lease rents  0  0.013  0.023  0.015  8.073 0.598 263
+National timing      New-lease rents  4  0.034  0.018  0.038 11.110 0.139 247
+National timing      New-lease rents  8  0.077  0.029  0.093 29.335 0.028 231
+National timing      New-lease rents 12  0.155  0.050  0.144 29.754 0.005 215
+       Exposure               Prices  0  0.477  0.108  0.047 11.617 0.000 365
+       Exposure               Prices  4  0.454  0.111  0.174 50.481 0.000 345
+       Exposure               Prices  8  0.307  0.071  0.233 29.612 0.002 325
+       Exposure               Prices 12  0.200  0.073  0.253 35.192 0.021 305
+       Exposure            CPI rents  0 -0.005  0.023 -0.002  8.966 0.840 365
+       Exposure            CPI rents  4  0.021  0.029  0.033 21.823 0.491 345
+       Exposure            CPI rents  8  0.097  0.048  0.093 10.403 0.058 325
+       Exposure            CPI rents 12  0.192  0.061  0.136  9.060 0.002 305
+       Exposure    Prices (4 cities)  0  0.527  0.194  0.041  7.160 0.000 292
+       Exposure    Prices (4 cities)  4  0.415  0.159  0.206 40.534 0.012 276
+       Exposure    Prices (4 cities)  8  0.241  0.100  0.275 20.103 0.089 260
+       Exposure    Prices (4 cities) 12  0.159  0.120  0.291 35.415 0.242 244
+       Exposure CPI rents (4 cities)  0 -0.012  0.026 -0.003  6.058 0.605 292
+       Exposure CPI rents (4 cities)  4  0.034  0.019  0.016 19.440 0.133 276
+       Exposure CPI rents (4 cities)  8  0.109  0.038  0.042 11.769 0.000 260
+       Exposure CPI rents (4 cities) 12  0.203  0.050  0.080 10.372 0.000 244
+       Exposure      New-lease rents  0  0.114  0.102 -0.002  9.346 0.327 263
+       Exposure      New-lease rents  4  0.201  0.036  0.070 40.982 0.000 247
+       Exposure      New-lease rents  8  0.307  0.055  0.145 21.051 0.000 231
+       Exposure      New-lease rents 12  0.386  0.050  0.211 29.527 0.000 215
+-- common
+   sample      instrument  h            outcome     iv    se    ols      F  ar_p   n
+ 4 cities National timing  0             Prices  0.052 0.052  0.100 10.535 0.382 263
+ 4 cities National timing  0          New-lease  0.042 0.037  0.016 10.535 0.235 263
+ 4 cities National timing  0          CPI rents  0.009 0.010  0.003 10.535 0.377 263
+ 4 cities National timing  0 Prices - new-lease  0.009 0.069  0.084 10.535 0.894 263
+ 4 cities National timing  0    New-lease - CPI  0.033 0.030  0.014 10.535 0.243 263
+ 4 cities National timing  4             Prices  0.151 0.044  0.195 12.064 0.052 247
+ 4 cities National timing  4          New-lease  0.056 0.022  0.037 12.064 0.019 247
+ 4 cities National timing  4          CPI rents  0.021 0.010  0.010 12.064 0.022 247
+ 4 cities National timing  4 Prices - new-lease  0.095 0.051  0.158 12.064 0.181 247
+ 4 cities National timing  4    New-lease - CPI  0.034 0.014  0.027 12.064 0.033 247
+ 4 cities National timing  8             Prices  0.165 0.042  0.213 28.193 0.018 231
+ 4 cities National timing  8          New-lease  0.110 0.024  0.099 28.193 0.000 231
+ 4 cities National timing  8          CPI rents  0.045 0.012  0.032 28.193 0.000 231
+ 4 cities National timing  8 Prices - new-lease  0.055 0.050  0.114 28.193 0.341 231
+ 4 cities National timing  8    New-lease - CPI  0.065 0.014  0.067 28.193 0.002 231
+ 4 cities National timing 12             Prices  0.154 0.043  0.205 30.389 0.010 215
+ 4 cities National timing 12          New-lease  0.207 0.042  0.150 30.389 0.000 215
+ 4 cities National timing 12          CPI rents  0.101 0.021  0.070 30.389 0.000 215
+ 4 cities National timing 12 Prices - new-lease -0.053 0.045  0.056 30.389 0.169 215
+ 4 cities National timing 12    New-lease - CPI  0.106 0.025  0.080 30.389 0.000 215
+ 4 cities        Exposure  0             Prices  0.565 0.259  0.057  4.558 0.000 263
+ 4 cities        Exposure  0          New-lease  0.023 0.113 -0.005  4.558 0.848 263
+ 4 cities        Exposure  0          CPI rents -0.040 0.031 -0.000  4.558 0.057 263
+ 4 cities        Exposure  0 Prices - new-lease  0.543 0.327  0.061  4.558 0.000 263
+ 4 cities        Exposure  0    New-lease - CPI  0.062 0.095 -0.004  4.558 0.561 263
+ 4 cities        Exposure  4             Prices  0.429 0.114  0.228 22.542 0.001 247
+ 4 cities        Exposure  4          New-lease  0.130 0.021  0.072 22.542 0.000 247
+ 4 cities        Exposure  4          CPI rents  0.014 0.014  0.021 22.542 0.340 247
+ 4 cities        Exposure  4 Prices - new-lease  0.299 0.118  0.156 22.542 0.011 247
+ 4 cities        Exposure  4    New-lease - CPI  0.116 0.022  0.050 22.542 0.000 247
+ 4 cities        Exposure  8             Prices  0.361 0.082  0.286  8.388 0.006 231
+ 4 cities        Exposure  8          New-lease  0.211 0.031  0.143  8.388 0.002 231
+ 4 cities        Exposure  8          CPI rents  0.086 0.026  0.045  8.388 0.000 231
+ 4 cities        Exposure  8 Prices - new-lease  0.150 0.095  0.143  8.388 0.146 231
+ 4 cities        Exposure  8    New-lease - CPI  0.124 0.021  0.098  8.388 0.025 231
+ 4 cities        Exposure 12             Prices  0.270 0.108  0.322  6.093 0.147 215
+ 4 cities        Exposure 12          New-lease  0.354 0.069  0.192  6.093 0.000 215
+ 4 cities        Exposure 12          CPI rents  0.191 0.049  0.079  6.093 0.000 215
+ 4 cities        Exposure 12 Prices - new-lease -0.083 0.148  0.131  6.093 0.505 215
+ 4 cities        Exposure 12    New-lease - CPI  0.163 0.023  0.113  6.093 0.002 215
+no Sydney National timing  0             Prices  0.038 0.045  0.095 10.009 0.465 190
+no Sydney National timing  0          New-lease  0.048 0.038  0.024 10.009 0.188 190
+no Sydney National timing  0          CPI rents  0.019 0.011  0.004 10.009 0.035 190
+no Sydney National timing  0 Prices - new-lease -0.010 0.067  0.071 10.009 0.882 190
+no Sydney National timing  0    New-lease - CPI  0.028 0.030  0.020 10.009 0.339 190
+no Sydney National timing  4             Prices  0.126 0.048  0.194  8.445 0.130 178
+no Sydney National timing  4          New-lease  0.065 0.023  0.045  8.445 0.012 178
+no Sydney National timing  4          CPI rents  0.031 0.011  0.013  8.445 0.002 178
+no Sydney National timing  4 Prices - new-lease  0.061 0.057  0.149  8.445 0.405 178
+no Sydney National timing  4    New-lease - CPI  0.035 0.014  0.031  8.445 0.046 178
+no Sydney National timing  8             Prices  0.153 0.045  0.215 21.354 0.040 166
+no Sydney National timing  8          New-lease  0.115 0.027  0.111 21.354 0.001 166
+no Sydney National timing  8          CPI rents  0.050 0.013  0.037 21.354 0.000 166
+no Sydney National timing  8 Prices - new-lease  0.038 0.049  0.104 21.354 0.492 166
+no Sydney National timing  8    New-lease - CPI  0.065 0.018  0.074 21.354 0.011 166
+no Sydney National timing 12             Prices  0.170 0.046  0.203 41.794 0.007 154
+no Sydney National timing 12          New-lease  0.198 0.040  0.156 41.794 0.000 154
+no Sydney National timing 12          CPI rents  0.095 0.016  0.075 41.794 0.000 154
+no Sydney National timing 12 Prices - new-lease -0.028 0.037  0.047 41.794 0.424 154
+no Sydney National timing 12    New-lease - CPI  0.103 0.027  0.081 41.794 0.002 154
+no Sydney        Exposure  0             Prices  0.748 0.796  0.035  0.997 0.003 190
+no Sydney        Exposure  0          New-lease -0.036 0.258 -0.027  0.997 0.885 190
+no Sydney        Exposure  0          CPI rents -0.012 0.065  0.002  0.997 0.843 190
+no Sydney        Exposure  0 Prices - new-lease  0.784 0.887  0.062  0.997 0.005 190
+no Sydney        Exposure  0    New-lease - CPI -0.023 0.234 -0.028  0.997 0.919 190
+no Sydney        Exposure  4             Prices  0.601 0.126  0.183 20.099 0.000 178
+no Sydney        Exposure  4          New-lease  0.046 0.054  0.048 20.099 0.432 178
+no Sydney        Exposure  4          CPI rents  0.001 0.017  0.014 20.099 0.962 178
+no Sydney        Exposure  4 Prices - new-lease  0.555 0.154  0.135 20.099 0.000 178
+no Sydney        Exposure  4    New-lease - CPI  0.045 0.048  0.034 20.099 0.374 178
+no Sydney        Exposure  8             Prices  0.534 0.067  0.291 23.817 0.000 166
+no Sydney        Exposure  8          New-lease  0.159 0.062  0.122 23.817 0.032 166
+no Sydney        Exposure  8          CPI rents  0.026 0.024  0.031 23.817 0.287 166
+no Sydney        Exposure  8 Prices - new-lease  0.375 0.086  0.169 23.817 0.000 166
+no Sydney        Exposure  8    New-lease - CPI  0.133 0.046  0.091 23.817 0.022 166
+no Sydney        Exposure 12             Prices  0.623 0.141  0.410  4.465 0.002 154
+no Sydney        Exposure 12          New-lease  0.569 0.238  0.170  4.465 0.000 154
+no Sydney        Exposure 12          CPI rents  0.116 0.056  0.063  4.465 0.024 154
+no Sydney        Exposure 12 Prices - new-lease  0.053 0.120  0.240  4.465 0.711 154
+no Sydney        Exposure 12    New-lease - CPI  0.454 0.200  0.108  4.465 0.000 154
+-- event
+bin                                pre -8..-5  pre -4..-2  post 0..3  post 4..7  post 8..11
+event  outcome                                                                             
+2014Q4 Investor commitments            -0.165      -0.044      0.098      0.192       0.376
+       Dwelling prices                 -0.078      -0.033      0.060      0.105       0.180
+       New-lease rents                 -0.017      -0.003      0.005      0.023       0.031
+       CPI rents                       -0.005      -0.005      0.009      0.035       0.073
+       Dwelling prices (4 cities)      -0.081      -0.031      0.054      0.073       0.125
+       CPI rents (4 cities)            -0.011      -0.005      0.003      0.013       0.026
+2017Q1 Investor commitments            -0.234      -0.133      0.022     -0.016      -0.070
+       Dwelling prices                 -0.077      -0.048      0.028     -0.006      -0.013
+       New-lease rents                 -0.012       0.007      0.017      0.000      -0.028
+       CPI rents                       -0.045      -0.019      0.024      0.055       0.062
+       Dwelling prices (4 cities)      -0.041      -0.036      0.014     -0.032      -0.046
+       CPI rents (4 cities)            -0.015      -0.007      0.009      0.019       0.013
+bin                                pre -8..-5  pre -4..-2  post 0..3  post 4..7  post 8..11
+event  outcome                                                                             
+2014Q4 Investor commitments             -10.6        -7.8        8.0        6.7        47.5
+       Dwelling prices                  -16.7        -7.0        4.0       16.3        33.0
+       New-lease rents                   -8.0        -1.3       10.8        7.7         8.1
+       CPI rents                         -6.7        -9.0        4.8        9.3        16.5
+       Dwelling prices (4 cities)       -12.5        -6.8        4.1       19.5        41.5
+       CPI rents (4 cities)              -9.9        -6.6        4.7       10.2        15.5
+2017Q1 Investor commitments             -72.9        -5.5        3.2       -1.5       -23.9
+       Dwelling prices                   -7.8        -7.1       13.6       -0.9        -1.1
+       New-lease rents                   -8.0         3.4        7.7        0.1        -6.7
+       CPI rents                        -18.1        -8.0        5.6       19.0       106.6
+       Dwelling prices (4 cities)        -5.8        -7.2        3.8       -3.8        -4.3
+       CPI rents (4 cities)             -14.1        -7.5        4.4       41.6        11.1
+-- ext
+                                 spec              outcome  h     fs       F     iv  iv_se    ols  ar_p   J_p   n
+                  Three APRA measures Investor commitments  0 -0.024   4.378    NaN    NaN    NaN 0.004   NaN 365
+                  Three APRA measures Investor commitments  4 -0.222   8.747    NaN    NaN    NaN 0.000   NaN 345
+                  Three APRA measures Investor commitments  8 -0.459  15.675    NaN    NaN    NaN 0.000   NaN 325
+                  Three APRA measures Investor commitments 12 -0.761 122.463    NaN    NaN    NaN 0.000   NaN 305
+                  Three APRA measures               Prices  0 -0.030   5.514  0.034  0.044  0.083 0.039 0.269 365
+                  Three APRA measures               Prices  4 -0.216   9.177  0.106  0.058  0.174 0.000 0.194 345
+                  Three APRA measures               Prices  8 -0.431  16.136  0.130  0.048  0.193 0.000 0.171 325
+                  Three APRA measures               Prices 12 -0.719 127.027  0.125  0.034  0.194 0.008 0.571 305
+                  Three APRA measures      New-lease rents  0 -0.023   8.103  0.043  0.032  0.015 0.436 0.275 263
+                  Three APRA measures      New-lease rents  4 -0.234   8.953  0.043  0.018  0.038 0.015 0.166 247
+                  Three APRA measures      New-lease rents  8 -0.461  21.346  0.091  0.028  0.093 0.000 0.033 231
+                  Three APRA measures      New-lease rents 12 -0.736  87.500  0.131  0.039  0.144 0.000 0.046 215
+                  Three APRA measures            CPI rents  0 -0.031   4.009  0.019  0.015  0.006 0.001 0.166 365
+                  Three APRA measures            CPI rents  4 -0.260   5.925  0.035  0.013  0.019 0.000 0.173 345
+                  Three APRA measures            CPI rents  8 -0.512  17.215  0.061  0.018  0.057 0.000 0.106 325
+                  Three APRA measures            CPI rents 12 -0.804  72.339  0.099  0.021  0.105 0.000 0.159 305
+                      National timing Investor commitments  0 -0.047   5.231    NaN    NaN    NaN 0.022   NaN 365
+                      National timing Investor commitments  4 -0.303   9.885    NaN    NaN    NaN 0.002   NaN 345
+                      National timing Investor commitments  8 -0.530  20.390    NaN    NaN    NaN 0.000   NaN 325
+                      National timing Investor commitments 12 -0.586  16.817    NaN    NaN    NaN 0.000   NaN 305
+                      National timing               Prices  0 -0.050   5.709  0.006  0.067  0.083 0.925   NaN 365
+                      National timing               Prices  4 -0.300   9.577  0.072  0.074  0.174 0.439   NaN 345
+                      National timing               Prices  8 -0.509  19.142  0.114  0.059  0.193 0.159   NaN 325
+                      National timing               Prices 12 -0.540  14.927  0.103  0.053  0.194 0.130   NaN 305
+                      National timing      New-lease rents  0 -0.052   8.073  0.013  0.023  0.015 0.598   NaN 263
+                      National timing      New-lease rents  4 -0.355  11.110  0.034  0.018  0.038 0.139   NaN 247
+                      National timing      New-lease rents  8 -0.604  29.335  0.077  0.029  0.093 0.028   NaN 231
+                      National timing      New-lease rents 12 -0.626  29.754  0.155  0.050  0.144 0.005   NaN 215
+                      National timing            CPI rents  0 -0.056   6.357  0.033  0.016  0.006 0.004   NaN 365
+                      National timing            CPI rents  4 -0.364   9.165  0.043  0.017  0.019 0.002   NaN 345
+                      National timing            CPI rents  8 -0.623  22.243  0.066  0.020  0.057 0.000   NaN 325
+                      National timing            CPI rents 12 -0.689  29.709  0.110  0.025  0.105 0.000   NaN 305
+         Exposure x interest-only cap Investor commitments  0 -0.329  17.543    NaN    NaN    NaN 0.000   NaN 365
+         Exposure x interest-only cap Investor commitments  4 -1.704  42.816    NaN    NaN    NaN 0.000   NaN 345
+         Exposure x interest-only cap Investor commitments  8 -2.502  31.036    NaN    NaN    NaN 0.000   NaN 325
+         Exposure x interest-only cap Investor commitments 12 -3.354  32.357    NaN    NaN    NaN 0.000   NaN 305
+         Exposure x interest-only cap               Prices  0 -0.267  11.617  0.477  0.108  0.047 0.000   NaN 365
+         Exposure x interest-only cap               Prices  4 -1.718  50.481  0.454  0.111  0.174 0.000   NaN 345
+         Exposure x interest-only cap               Prices  8 -2.503  29.612  0.307  0.071  0.233 0.002   NaN 325
+         Exposure x interest-only cap               Prices 12 -3.360  35.192  0.200  0.073  0.253 0.021   NaN 305
+         Exposure x interest-only cap      New-lease rents  0 -0.270   9.346  0.114  0.102 -0.002 0.327   NaN 263
+         Exposure x interest-only cap      New-lease rents  4 -1.539  40.982  0.201  0.036  0.070 0.000   NaN 247
+         Exposure x interest-only cap      New-lease rents  8 -2.177  21.051  0.307  0.055  0.145 0.000   NaN 231
+         Exposure x interest-only cap      New-lease rents 12 -2.617  29.527  0.386  0.050  0.211 0.000   NaN 215
+         Exposure x interest-only cap            CPI rents  0 -0.300   8.966 -0.005  0.023 -0.002 0.840   NaN 365
+         Exposure x interest-only cap            CPI rents  4 -1.573  21.823  0.021  0.029  0.033 0.491   NaN 345
+         Exposure x interest-only cap            CPI rents  8 -2.075  10.403  0.097  0.048  0.093 0.058   NaN 325
+         Exposure x interest-only cap            CPI rents 12 -2.498   9.060  0.192  0.061  0.136 0.002   NaN 305
+Exposure x all three measures, summed Investor commitments  0 -0.128   5.206    NaN    NaN    NaN 0.023   NaN 365
+Exposure x all three measures, summed Investor commitments  4 -0.704   7.068    NaN    NaN    NaN 0.008   NaN 345
+Exposure x all three measures, summed Investor commitments  8 -1.205   9.541    NaN    NaN    NaN 0.002   NaN 325
+Exposure x all three measures, summed Investor commitments 12 -1.895  16.413    NaN    NaN    NaN 0.000   NaN 305
+Exposure x all three measures, summed               Prices  0 -0.093   2.656  0.739  0.464  0.047 0.000   NaN 365
+Exposure x all three measures, summed               Prices  4 -0.717   7.603  0.725  0.227  0.174 0.000   NaN 345
+Exposure x all three measures, summed               Prices  8 -1.209   9.068  0.568  0.166  0.233 0.000   NaN 325
+Exposure x all three measures, summed               Prices 12 -1.886  17.480  0.420  0.112  0.253 0.001   NaN 305
+Exposure x all three measures, summed      New-lease rents  0 -0.142   5.249 -0.070  0.132 -0.002 0.567   NaN 263
+Exposure x all three measures, summed      New-lease rents  4 -0.743   9.401  0.069  0.080  0.070 0.456   NaN 247
+Exposure x all three measures, summed      New-lease rents  8 -1.177  10.025  0.170  0.066  0.145 0.063   NaN 231
+Exposure x all three measures, summed      New-lease rents 12 -1.719  20.939  0.263  0.055  0.211 0.000   NaN 215
+Exposure x all three measures, summed            CPI rents  0 -0.133   4.337 -0.094  0.052 -0.002 0.010   NaN 365
+Exposure x all three measures, summed            CPI rents  4 -0.722   6.449 -0.119  0.084  0.033 0.027   NaN 345
+Exposure x all three measures, summed            CPI rents  8 -1.219   7.016 -0.074  0.084  0.093 0.289   NaN 325
+Exposure x all three measures, summed            CPI rents 12 -1.750   9.235  0.003  0.067  0.136 0.968   NaN 305
+  Exposure x three measures, separate Investor commitments  0  0.093   8.021    NaN    NaN    NaN 0.000   NaN 365
+  Exposure x three measures, separate Investor commitments  4  0.275  20.464    NaN    NaN    NaN 0.000   NaN 345
+  Exposure x three measures, separate Investor commitments  8  0.006  13.254    NaN    NaN    NaN 0.000   NaN 325
+  Exposure x three measures, separate Investor commitments 12 -0.893  12.281    NaN    NaN    NaN 0.000   NaN 305
+  Exposure x three measures, separate               Prices  0  0.091   5.072  0.598  0.185  0.047 0.000 0.424 365
+  Exposure x three measures, separate               Prices  4  0.294  19.777  0.514  0.095  0.174 0.000 0.239 345
+  Exposure x three measures, separate               Prices  8  0.091  12.233  0.448  0.092  0.233 0.000 0.108 325
+  Exposure x three measures, separate               Prices 12 -0.662  11.676  0.374  0.101  0.253 0.000 0.130 305
+  Exposure x three measures, separate      New-lease rents  0 -0.035   3.374 -0.034  0.129 -0.002 0.321 0.259 263
+  Exposure x three measures, separate      New-lease rents  4 -0.203  17.014  0.133  0.052  0.070 0.000 0.121 247
+  Exposure x three measures, separate      New-lease rents  8 -0.789  16.078  0.223  0.054  0.145 0.000 0.072 231
+  Exposure x three measures, separate      New-lease rents 12 -1.990  20.687  0.275  0.051  0.211 0.000 0.069 215
+  Exposure x three measures, separate            CPI rents  0  0.081   4.410 -0.032  0.022 -0.002 0.001 0.090 365
+  Exposure x three measures, separate            CPI rents  4  0.213  11.010 -0.026  0.040  0.033 0.000 0.062 345
+  Exposure x three measures, separate            CPI rents  8 -0.053   6.895 -0.009  0.049  0.093 0.000 0.086 325
+  Exposure x three measures, separate            CPI rents 12 -0.846   4.836  0.024  0.046  0.136 0.000 0.117 305
+  Exposure x 2015-18 measures, summed Investor commitments  0 -0.093   2.406    NaN    NaN    NaN 0.121   NaN 365
+  Exposure x 2015-18 measures, summed Investor commitments  4 -0.571   3.701    NaN    NaN    NaN 0.054   NaN 345
+  Exposure x 2015-18 measures, summed Investor commitments  8 -1.001   7.599    NaN    NaN    NaN 0.006   NaN 325
+  Exposure x 2015-18 measures, summed Investor commitments 12 -1.718  20.090    NaN    NaN    NaN 0.000   NaN 305
+  Exposure x 2015-18 measures, summed               Prices  0 -0.077   1.838  0.480  0.300  0.047 0.059   NaN 365
+  Exposure x 2015-18 measures, summed               Prices  4 -0.607   4.956  0.657  0.217  0.174 0.000   NaN 345
+  Exposure x 2015-18 measures, summed               Prices  8 -1.031   8.603  0.455  0.142  0.233 0.001   NaN 325
+  Exposure x 2015-18 measures, summed               Prices 12 -1.665  20.774  0.317  0.087  0.253 0.000   NaN 305
+  Exposure x 2015-18 measures, summed      New-lease rents  0 -0.111   2.918  0.115  0.104 -0.002 0.362   NaN 263
+  Exposure x 2015-18 measures, summed      New-lease rents  4 -0.661   7.164  0.152  0.052  0.070 0.054   NaN 247
+  Exposure x 2015-18 measures, summed      New-lease rents  8 -1.149  13.699  0.238  0.052  0.145 0.000   NaN 231
+  Exposure x 2015-18 measures, summed      New-lease rents 12 -1.813  25.158  0.291  0.050  0.211 0.000   NaN 215
+  Exposure x 2015-18 measures, summed            CPI rents  0 -0.079   1.725 -0.084  0.085 -0.002 0.099   NaN 365
+  Exposure x 2015-18 measures, summed            CPI rents  4 -0.511   2.970 -0.098  0.115  0.033 0.137   NaN 345
+  Exposure x 2015-18 measures, summed            CPI rents  8 -0.808   3.355 -0.062  0.139  0.093 0.579   NaN 325
+  Exposure x 2015-18 measures, summed            CPI rents 12 -1.345   7.726  0.019  0.097  0.136 0.852   NaN 305
+-- ext2
+city
+Sydney       0.521
+Melbourne    0.412
+Brisbane     0.387
+Adelaide     0.363
+Perth        0.350
+                                   spec         outcome  h       F     iv  iv_se   ols  ar_p   J_p   n
+                         Three measures          Prices  4   9.177  0.106  0.058 0.174 0.000 0.194 345
+                         Three measures          Prices  8  16.136  0.130  0.048 0.193 0.000 0.171 325
+                         Three measures          Prices 12 127.027  0.125  0.034 0.194 0.008 0.571 305
+                         Three measures New-lease rents  4   8.953  0.043  0.018 0.038 0.015 0.166 247
+                         Three measures New-lease rents  8  21.346  0.091  0.028 0.093 0.000 0.033 231
+                         Three measures New-lease rents 12  87.500  0.131  0.039 0.144 0.000 0.046 215
+                         Three measures       CPI rents  4   5.925  0.035  0.013 0.019 0.000 0.173 345
+                         Three measures       CPI rents  8  17.215  0.061  0.018 0.057 0.000 0.106 325
+                         Three measures       CPI rents 12  72.339  0.099  0.021 0.105 0.000 0.159 305
+                Without the 2021 buffer          Prices  4  10.314  0.106  0.058 0.174 0.000 0.070 345
+                Without the 2021 buffer          Prices  8  13.681  0.125  0.054 0.193 0.000 0.075 325
+                Without the 2021 buffer          Prices 12 115.996  0.119  0.038 0.194 0.023 0.712 305
+                Without the 2021 buffer New-lease rents  4  12.782  0.034  0.016 0.038 0.200 0.738 247
+                Without the 2021 buffer New-lease rents  8  24.568  0.075  0.027 0.093 0.028 0.625 231
+                Without the 2021 buffer New-lease rents 12  83.852  0.122  0.039 0.144 0.009 0.113 215
+                Without the 2021 buffer       CPI rents  4   8.772  0.036  0.014 0.019 0.000 0.082 345
+                Without the 2021 buffer       CPI rents  8  17.258  0.060  0.018 0.057 0.001 0.206 325
+                Without the 2021 buffer       CPI rents 12  89.543  0.093  0.019 0.105 0.000 0.192 305
+              Three measures, no Sydney          Prices  4   8.608  0.058  0.063 0.164 0.000 0.196 276
+              Three measures, no Sydney          Prices  8  13.751  0.107  0.048 0.189 0.000 0.083 260
+              Three measures, no Sydney          Prices 12  57.651  0.125  0.032 0.198 0.004 0.189 244
+              Three measures, no Sydney New-lease rents  4   7.851  0.034  0.023 0.044 0.003 0.105 178
+              Three measures, no Sydney New-lease rents  8  14.474  0.081  0.034 0.105 0.000 0.027 166
+              Three measures, no Sydney New-lease rents 12  69.627  0.122  0.040 0.162 0.000 0.057 154
+              Three measures, no Sydney       CPI rents  4   4.485  0.038  0.014 0.024 0.000 0.132 276
+              Three measures, no Sydney       CPI rents  8  12.901  0.062  0.018 0.069 0.000 0.069 260
+              Three measures, no Sydney       CPI rents 12  57.592  0.106  0.019 0.120 0.000 0.306 244
+                      2021 buffer alone          Prices  4   0.445  0.146  0.372 0.174 0.761   NaN 345
+                      2021 buffer alone          Prices  8   8.337  0.225  0.145 0.193 0.189   NaN 325
+                      2021 buffer alone          Prices 12   3.854  0.206  0.099 0.194 0.048   NaN 305
+                      2021 buffer alone New-lease rents  4   1.274  0.384  0.409 0.038 0.011   NaN 247
+                      2021 buffer alone New-lease rents  8   5.580  0.405  0.131 0.093 0.000   NaN 231
+                      2021 buffer alone New-lease rents 12   3.274  0.477  0.187 0.144 0.002   NaN 215
+                      2021 buffer alone       CPI rents  4   0.115  0.326  1.303 0.019 0.488   NaN 345
+                      2021 buffer alone       CPI rents  8   2.494  0.347  0.219 0.057 0.005   NaN 325
+                      2021 buffer alone       CPI rents 12   4.325  0.268  0.091 0.105 0.000   NaN 305
+Exposure x interest-only cap, no Sydney          Prices  4   8.658  0.646  0.181 0.150 0.000   NaN 276
+Exposure x interest-only cap, no Sydney          Prices  8   6.403  0.533  0.165 0.215 0.000   NaN 260
+Exposure x interest-only cap, no Sydney          Prices 12   5.720  0.423  0.107 0.245 0.000   NaN 244
+Exposure x interest-only cap, no Sydney New-lease rents  4  19.579  0.090  0.060 0.061 0.138   NaN 178
+Exposure x interest-only cap, no Sydney New-lease rents  8  26.339  0.209  0.068 0.152 0.013   NaN 166
+Exposure x interest-only cap, no Sydney New-lease rents 12  24.976  0.454  0.085 0.233 0.000   NaN 154
+Exposure x interest-only cap, no Sydney       CPI rents  4   4.899 -0.009  0.072 0.034 0.899   NaN 276
+Exposure x interest-only cap, no Sydney       CPI rents  8   3.161  0.029  0.119 0.105 0.823   NaN 260
+Exposure x interest-only cap, no Sydney       CPI rents 12   2.736  0.130  0.118 0.157 0.451   NaN 244
+
+Placebo: pre-period change l(t-1)-l(t-5) on episode dummies at t; controls lags 5-8, tightness and cash-rate change at t-5
+  d['tight_l5']=g.tightness.shift(5); d['dc_l5']=g.dc.shift(5)
+['nat'] Investor commitments coef [-0.132] p 0.126
+['nat'] Prices coef [0.01] p 0.558
+['nat'] New-lease rents coef [-0.013] p 0.034
+['nat'] CPI rents coef [-0.013] p 0.0
+['lim', 'ioc', 'buf'] Investor commitments coef [-0.025 -0.095  0.24 ] p 0.082
+['lim', 'ioc', 'buf'] Prices coef [ 0.029 -0.004  0.06 ] p 0.0
+['lim', 'ioc', 'buf'] New-lease rents coef [-0.006  0.004  0.033] p 0.012
+['lim', 'ioc', 'buf'] CPI rents coef [-0.01  -0.001  0.007] p 0.0
+-- common3
+   sample  h            outcome     iv  iv_se   ols      F  ar_p   J_p   n
+ 4 cities  0             Prices  0.068  0.035 0.100  6.695 0.026 0.297 263
+ 4 cities  0          New-lease  0.069  0.042 0.016  6.695 0.107 0.434 263
+ 4 cities  0          CPI rents  0.001  0.009 0.003  6.695 0.240 0.241 263
+ 4 cities  0 Prices - new-lease -0.002  0.065 0.084  6.695 0.108 0.287 263
+ 4 cities  0    New-lease - CPI  0.068  0.037 0.014  6.695 0.015 0.214 263
+ 4 cities  4             Prices  0.188  0.036 0.195  8.029 0.000 0.130 247
+ 4 cities  4          New-lease  0.059  0.021 0.037  8.029 0.001 0.210 247
+ 4 cities  4          CPI rents  0.020  0.008 0.010  8.029 0.084 0.581 247
+ 4 cities  4 Prices - new-lease  0.129  0.042 0.158  8.029 0.000 0.083 247
+ 4 cities  4    New-lease - CPI  0.040  0.014 0.027  8.029 0.000 0.067 247
+ 4 cities  8             Prices  0.186  0.035 0.213 33.480 0.000 0.151 231
+ 4 cities  8          New-lease  0.115  0.022 0.099 33.480 0.000 0.025 231
+ 4 cities  8          CPI rents  0.045  0.011 0.032 33.480 0.000 0.208 231
+ 4 cities  8 Prices - new-lease  0.071  0.044 0.114 33.480 0.000 0.037 231
+ 4 cities  8    New-lease - CPI  0.071  0.013 0.067 33.480 0.000 0.024 231
+ 4 cities 12             Prices  0.156  0.039 0.205 50.295 0.005 0.241 215
+ 4 cities 12          New-lease  0.161  0.033 0.150 50.295 0.000 0.051 215
+ 4 cities 12          CPI rents  0.077  0.016 0.070 50.295 0.000 0.054 215
+ 4 cities 12 Prices - new-lease -0.006  0.035 0.056 50.295 0.016 0.044 215
+ 4 cities 12    New-lease - CPI  0.084  0.020 0.080 50.295 0.000 0.073 215
+no Sydney  0             Prices  0.054  0.033 0.095  6.154 0.122 0.251 190
+no Sydney  0          New-lease  0.080  0.047 0.024  6.154 0.037 0.289 190
+no Sydney  0          CPI rents  0.012  0.009 0.004  6.154 0.152 0.282 190
+no Sydney  0 Prices - new-lease -0.026  0.071 0.071  6.154 0.466 0.512 190
+no Sydney  0    New-lease - CPI  0.067  0.041 0.020  6.154 0.029 0.170 190
+no Sydney  4             Prices  0.154  0.035 0.194  5.165 0.000 0.178 178
+no Sydney  4          New-lease  0.067  0.024 0.045  5.165 0.000 0.091 178
+no Sydney  4          CPI rents  0.027  0.010 0.013  5.165 0.000 0.194 178
+no Sydney  4 Prices - new-lease  0.087  0.046 0.149  5.165 0.000 0.092 178
+no Sydney  4    New-lease - CPI  0.040  0.015 0.031  5.165 0.000 0.051 178
+no Sydney  8             Prices  0.176  0.037 0.215 18.725 0.000 0.139 166
+no Sydney  8          New-lease  0.117  0.026 0.111 18.725 0.000 0.019 166
+no Sydney  8          CPI rents  0.047  0.012 0.037 18.725 0.000 0.050 166
+no Sydney  8 Prices - new-lease  0.059  0.044 0.104 18.725 0.000 0.025 166
+no Sydney  8    New-lease - CPI  0.070  0.016 0.074 18.725 0.000 0.013 166
+no Sydney 12             Prices  0.160  0.042 0.203 42.620 0.000 0.133 154
+no Sydney 12          New-lease  0.158  0.035 0.156 42.620 0.000 0.047 154
+no Sydney 12          CPI rents  0.077  0.016 0.075 42.620 0.000 0.052 154
+no Sydney 12 Prices - new-lease  0.002  0.037 0.047 42.620 0.011 0.088 154
+no Sydney 12    New-lease - CPI  0.080  0.022 0.081 42.620 0.000 0.056 154
+-- ar_sets
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+/home/claude/final/analysis/apra/ar_sets.py:28: Pandas4Warning: Series.values returning an object-dtype ndarray for PeriodDtype dtype is deprecated. In a future version, this will return the underlying ExtensionArray instead. Use 'Series.to_numpy()' to get a NumPy array, or 'Series.array' to get the ExtensionArray.
+  return pd.DataFrame(S).groupby(t.values).sum().sort_index().values
+                      design instruments                         outcome  h       F     iv  set_lo  set_hi  empty  at_edge  pieces   n
+Four cities, common controls         ioc                          Prices  0  15.338  0.134   0.049   0.251  False    False       1 263
+Four cities, common controls         ioc Price lead over new-lease rents  0  15.338  0.089  -0.041   0.236  False    False       1 263
+Four cities, common controls         ioc                          Prices  4  17.545  0.255   0.206   0.339  False    False       1 247
+Four cities, common controls         ioc Price lead over new-lease rents  4  17.545  0.205   0.147   0.291  False    False       1 247
+Four cities, common controls         ioc                          Prices  8  21.703  0.258   0.215   0.336  False    False       1 231
+Four cities, common controls         ioc Price lead over new-lease rents  8  21.703  0.145   0.095   0.223  False    False       1 231
+Four cities, common controls         ioc                          Prices 12   0.902  0.331  -1.000   1.000  False     True       2 215
+Four cities, common controls         ioc Price lead over new-lease rents 12   0.902 -0.237  -1.000   1.000  False     True       2 215
+Four cities, common controls         lim                          Prices  0   6.357 -0.009  -0.246   0.065  False    False       1 263
+Four cities, common controls         lim Price lead over new-lease rents  0   6.357 -0.063  -0.408   0.036  False    False       1 263
+Four cities, common controls         lim                          Prices  4   9.236  0.129  -0.024   0.190  False    False       1 247
+Four cities, common controls         lim Price lead over new-lease rents  4   9.236  0.069  -0.115   0.138  False    False       1 247
+Four cities, common controls         lim                          Prices  8  20.013  0.152   0.031   0.217  False    False       1 231
+Four cities, common controls         lim Price lead over new-lease rents  8  20.013  0.045  -0.087   0.118  False    False       1 231
+Four cities, common controls         lim                          Prices 12  74.710  0.160   0.089   0.219  False    False       1 215
+Four cities, common controls         lim Price lead over new-lease rents 12  74.710 -0.007  -0.067   0.046  False    False       1 215
+Four cities, common controls         buf                          Prices  0   4.994  0.053  -0.202   0.157  False    False       1 263
+Four cities, common controls         buf Price lead over new-lease rents  0   4.994 -0.130  -1.000   0.069  False     True       1 263
+Four cities, common controls         buf                          Prices  4   1.078  0.101  -1.000   1.000  False     True       1 247
+Four cities, common controls         buf Price lead over new-lease rents  4   1.078 -0.274  -1.000   0.097  False     True       1 247
+Four cities, common controls         buf                          Prices  8   4.352  0.126  -0.710   0.298  False    False       1 231
+Four cities, common controls         buf Price lead over new-lease rents  8   4.352 -0.241  -1.000  -0.016  False     True       1 231
+Four cities, common controls         buf                          Prices 12   1.807  0.028  -1.000   1.000  False     True       2 215
+Four cities, common controls         buf Price lead over new-lease rents 12   1.807 -0.429  -1.000  -0.121  False     True       1 215
+Four cities, common controls     lim+ioc                          Prices  0   8.971  0.069     NaN     NaN   True    False       0 263
+Four cities, common controls     lim+ioc Price lead over new-lease rents  0   8.971  0.019     NaN     NaN   True    False       0 263
+Four cities, common controls     lim+ioc                          Prices  4  11.367  0.189     NaN     NaN   True    False       0 247
+Four cities, common controls     lim+ioc Price lead over new-lease rents  4  11.367  0.134     NaN     NaN   True    False       0 247
+Four cities, common controls     lim+ioc                          Prices  8  30.310  0.187     NaN     NaN   True    False       0 231
+Four cities, common controls     lim+ioc Price lead over new-lease rents  8  30.310  0.078     NaN     NaN   True    False       0 231
+Four cities, common controls     lim+ioc                          Prices 12  59.354  0.157   0.125   0.202  False    False       1 215
+Four cities, common controls     lim+ioc Price lead over new-lease rents 12  59.354 -0.003  -0.063   0.046  False    False       1 215
+Four cities, common controls lim+ioc+buf                          Prices  0   6.695  0.068     NaN     NaN   True    False       0 263
+Four cities, common controls lim+ioc+buf Price lead over new-lease rents  0   6.695 -0.002  -0.060   0.011  False    False       1 263
+Four cities, common controls lim+ioc+buf                          Prices  4   8.029  0.188     NaN     NaN   True    False       0 247
+Four cities, common controls lim+ioc+buf Price lead over new-lease rents  4   8.029  0.129     NaN     NaN   True    False       0 247
+Four cities, common controls lim+ioc+buf                          Prices  8  33.480  0.186     NaN     NaN   True    False       0 231
+Four cities, common controls lim+ioc+buf Price lead over new-lease rents  8  33.480  0.071     NaN     NaN   True    False       0 231
+Four cities, common controls lim+ioc+buf                          Prices 12  50.295  0.156   0.093   0.217  False    False       1 215
+Four cities, common controls lim+ioc+buf Price lead over new-lease rents 12  50.295 -0.006     NaN     NaN   True    False       0 215
+                 Five cities lim+ioc+buf                          Prices  0   5.514  0.034     NaN     NaN   True    False       0 365
+                 Five cities lim+ioc+buf                          Prices  4   9.177  0.106     NaN     NaN   True    False       0 345
+                 Five cities lim+ioc+buf                          Prices  8  16.136  0.130     NaN     NaN   True    False       0 325
+                 Five cities lim+ioc+buf                          Prices 12 127.027  0.125   0.046   0.197  False    False       1 305
+                 Five cities lim+ioc+buf                 New-lease rents  0   8.103  0.043  -0.020   0.073  False    False       1 263
+                 Five cities lim+ioc+buf                 New-lease rents  4   8.953  0.043   0.018   0.046  False    False       1 247
+                 Five cities lim+ioc+buf                 New-lease rents  8  21.346  0.091     NaN     NaN   True    False       0 231
+                 Five cities lim+ioc+buf                 New-lease rents 12  87.500  0.131     NaN     NaN   True    False       0 215
+                 Five cities lim+ioc+buf                       CPI rents  0   4.009  0.019   0.048   0.053  False    False       1 365
+                 Five cities lim+ioc+buf                       CPI rents  4   5.925  0.035     NaN     NaN   True    False       0 345
+                 Five cities lim+ioc+buf                       CPI rents  8  17.215  0.061     NaN     NaN   True    False       0 325
+                 Five cities lim+ioc+buf                       CPI rents 12  72.339  0.099     NaN     NaN   True    False       0 305
+-- event2
+               events              outcome  pre_p     pre -8..-5     pre -4..-2      post 0..3      post 4..7     post 8..11
+ all 4 events, signed Investor commitments  0.557 -0.061 (0.083) -0.046 (0.044)  0.010 (0.045)  0.010 (0.055)  0.031 (0.081)
+ all 4 events, signed               Prices  0.247 -0.041 (0.034) -0.030 (0.019)  0.018 (0.021) -0.001 (0.027) -0.001 (0.042)
+ all 4 events, signed      New-lease rents  0.942  0.004 (0.011) -0.000 (0.007)  0.008 (0.006)  0.021 (0.005)  0.025 (0.013)
+ all 4 events, signed            CPI rents  0.787  0.011 (0.019)  0.005 (0.010) -0.001 (0.007)  0.011 (0.012)  0.027 (0.015)
+          2014Q4 only Investor commitments  0.000 -0.165 (0.016) -0.044 (0.006)  0.098 (0.012)  0.192 (0.029)  0.376 (0.008)
+          2014Q4 only               Prices  0.000 -0.078 (0.005) -0.033 (0.005)  0.060 (0.015)  0.105 (0.006)  0.180 (0.005)
+          2014Q4 only      New-lease rents  0.000 -0.017 (0.002) -0.003 (0.002)  0.005 (0.000)  0.023 (0.003)  0.031 (0.004)
+          2014Q4 only            CPI rents  0.000 -0.005 (0.001) -0.005 (0.001)  0.009 (0.002)  0.035 (0.004)  0.073 (0.004)
+          2017Q1 only Investor commitments  0.000 -0.234 (0.003) -0.133 (0.024)  0.022 (0.007) -0.016 (0.011) -0.070 (0.003)
+          2017Q1 only               Prices  0.000 -0.077 (0.010) -0.048 (0.007)  0.028 (0.002) -0.006 (0.007) -0.013 (0.012)
+          2017Q1 only      New-lease rents  0.000 -0.012 (0.002)  0.007 (0.002)  0.017 (0.002)  0.000 (0.002) -0.028 (0.004)
+          2017Q1 only            CPI rents  0.000 -0.045 (0.002) -0.019 (0.002)  0.024 (0.004)  0.055 (0.003)  0.062 (0.001)
+2018Q2 loosening only Investor commitments  0.007  0.058 (0.025) -0.014 (0.010)  0.048 (0.011)  0.088 (0.003)  0.131 (0.023)
+2018Q2 loosening only               Prices  0.000  0.029 (0.012) -0.013 (0.003)  0.037 (0.008)  0.007 (0.012) -0.012 (0.003)
+2018Q2 loosening only      New-lease rents  0.000 -0.004 (0.002) -0.018 (0.001)  0.008 (0.003)  0.039 (0.004)  0.069 (0.006)
+2018Q2 loosening only            CPI rents  0.000  0.050 (0.005)  0.016 (0.003) -0.014 (0.002) -0.016 (0.001)  0.003 (0.002)
+          2021Q4 only Investor commitments  0.000  0.098 (0.010)  0.007 (0.001) -0.130 (0.025) -0.223 (0.008) -0.314 (0.014)
+          2021Q4 only               Prices  0.000 -0.037 (0.002) -0.026 (0.006) -0.054 (0.013) -0.111 (0.003) -0.158 (0.008)
+          2021Q4 only      New-lease rents  0.000  0.047 (0.004)  0.012 (0.003)  0.001 (0.001)  0.023 (0.004)  0.028 (0.000)
+          2021Q4 only            CPI rents  0.000  0.045 (0.003)  0.026 (0.003) -0.021 (0.003) -0.030 (0.000) -0.029 (0.001)
+-- placebo
+  for v in ['di','dp','dr','dn']: d[f'{v}_l{j}']=g[v].shift(j)
+  d['tight_l5']=g.tightness.shift(5); d['dc_l5']=g.dc.shift(5)
+Pre-period change l(t-1)-l(t-5) on policy switches at t (onset +1, removal -1); joint p
+['p_nat'] Investor commitments coef [0.17] se [0.088] p 0.052
+['p_nat'] Prices coef [0.018] se [0.028] p 0.522
+['p_nat'] New-lease rents coef [-0.011] se [0.008] p 0.156
+['p_nat'] CPI rents coef [-0.002] se [0.004] p 0.694
+['p_lim', 'p_ioc', 'p_buf'] Investor commitments coef [0.14  0.272 0.804] se [0.049 0.024 0.131] p 0.0
+['p_lim', 'p_ioc', 'p_buf'] Prices coef [-0.     0.065  0.169] se [0.012 0.009 0.025] p 0.0
+['p_lim', 'p_ioc', 'p_buf'] New-lease rents coef [-0.006  0.003  0.022] se [0.01  0.004 0.011] p 0.153
+['p_lim', 'p_ioc', 'p_buf'] CPI rents coef [0.002 0.004 0.037] se [0.005 0.002 0.007] p 0.0
+2014Q4 mean di t-4..t-1 0.041  t..t+3 -0.021  dp pre 0.017 post 0.015
+2015Q1 mean di t-4..t-1 0.025  t..t+3 -0.079  dp pre 0.013 post 0.013
+2017Q2 mean di t-4..t-1 0.051  t..t+3 -0.072  dp pre 0.016 post 0.004
+2018Q3 mean di t-4..t-1 -0.058  t..t+3 -0.069  dp pre 0.0 post -0.012
+2019Q1 mean di t-4..t-1 -0.069  t..t+3 -0.008  dp pre -0.008 post 0.005
+2021Q4 mean di t-4..t-1 0.167  t..t+3 0.003  dp pre 0.046 post 0.01
+-- pc_event skipped: output/sydney_bond/bonds_clean.rds not found (01c_sydney_bond_index.R needs the NSW bond records)
+exit status: 0
+2026-12-22 20:16:12 AEDT

@@ -14,6 +14,9 @@ logs/
 !clean_rev/new_lease_rents_syd_hedonic.csv
 !clean_rev/README.md
 
+# --- the paper's LaTeX files, which verification/check_tables.ipynb reads -------
+/manuscript/
+
 # --- Python cache --------------------------------------------------------------
 __pycache__/
 *.pyc
