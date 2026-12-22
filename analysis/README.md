@@ -44,7 +44,9 @@ about ten minutes on two cores.
 ## Figures 2 and S2.2
 
 `figures_2_and_S2_2.ipynb` draws both figures from saved results and writes them
-to `output/`.
+to `output/`. In Figure 2, filled markers show the quarters at which the band
+excludes zero in every run of `bootstrap_precision_gaps.csv` as well. An open marker
+shows a quarter at which some of those runs include zero.
 
 ## Table 2: forecasts of CPI rent growth
 
@@ -110,7 +112,7 @@ Table S2.4, Figure S2.2 (`figures_2_and_S2_2.ipynb`) and the bootstrap interval
 for ω in Table S2.2. It imports `run_matched_validation.py` and reuses its
 bootstrap seed, so the resampled quarters match.
 
-The last column of Table 5 and Table S2.8 repeat the test with 1,999 draws, and
+Tables 5 and S2.8 repeat the test with 1,999 draws, and
 Table S2.8 also with twelve-quarter blocks and at a rate of 0.19. Write these runs
 to folders of their own, because `results/` holds 399 draws of eight-quarter
 blocks:
@@ -138,7 +140,7 @@ Two notebooks go further. Run them from this folder, after the R stages.
   `run_matched_validation.py`, and then repeats the test at every rate with 1,999 and
   99,999 draws of eight- and twelve-quarter blocks (`bootstrap_precision_heldout.csv`,
   Table S2.8). It repeats 1,999 draws with 12 other seeds at four rates
-  (`bootstrap_precision_seeds.csv`) and gives the bands for the two gaps of Section 5
+  (`bootstrap_precision_seeds.csv`, the last column of each panel of Table S2.8) and gives the bands for the two gaps of Section 5
   (`bootstrap_precision_gaps.csv`). It takes about an hour on two cores.
 
 In every script and notebook, an interval or a band needs at least 95 percent of its
@@ -204,8 +206,8 @@ wages and new-lease rents quoted in the Introduction, from
 | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` | Section 8.4 and the estimated-ω row of Table 5 |
 | `*_omega_*.csv` | Table 5; for `est`, 0.35 and 0.16 also Table S2.4, Figure S2.2 and Table S2.2 |
 | `omega_fit_counts.csv` | Table S9.1, four-city columns |
-| `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4 |
-| `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws |
+| `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4, and the conditional test result in Table 5 |
+| `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws; the open marker in Figure 2 |
 | `first_year_split.csv`, `first_year_split_paths.csv` | Table S3.4, the percentile intervals of Table S3.5, and the bands with the current-quarter changes held fixed in Section 5 and Online Appendix S3 |
 | `terminal_date_check.csv`, `terminal_date_intervals.csv` | Online Appendix S9.1, terminal date |
 | `outcome_specific_pandemic.csv` | Table S3.1 |

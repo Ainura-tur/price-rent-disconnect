@@ -249,3 +249,40 @@ were Table 1 until version 70, are now Table 2.
   is 0.20 to 0.25, not 0.22 to 0.24, which held the supply response at zero for one set
   of targets only. In S3, 12 of 1,999 draws are rank deficient, not 17, which came from
   another random sequence.
+- 22 December 2026, version 74 of the paper: the final check of the tables against the
+  outputs, in fresh clones of this branch on Linux.
+  - **Table 1.** Every cell matches `first_year_components.csv`; the p-values now have three
+    decimals. All six rows use 99,999 draws of eight-quarter blocks, of which 99,998 are usable
+    in the full sample and 99,203 in windows ending by 2019. The four rows at quarter four have
+    the same share, interval and p-value as in Table S3.5. `first_year_split.ipynb` prints the
+    table as the paper does. It ran again, and its results changed by at most 2e-8.
+  - **Table 4.** The bootstrap of the model ran again, with 399 draws of eight-quarter blocks and
+    120 each of four- and twelve-quarter blocks. To save time, `solve_path()` in
+    `05_bootstrap.R` was replaced by the same algebra in C, which is not in the repository. Over
+    300 random sets of parameters the two agree to 2e-15. The first 60 draws also ran with the
+    script unchanged: θ agrees to 3e-8, and in one draw κ and η stop at another point on their
+    ridge. Every interval in Table 4 and every count in the five-city column of Table S9.1 is the
+    same. The bounds in the table are those in 04 and 05. `05d_bootstrap_diagnostics.R` ran
+    unchanged and `05c_small_sample.R` with the same replacement (unchanged for its first 25
+    samples, to 1e-9); both confirm S9.3.
+  - **Table 5.** The conditional test result follows from every run in Table S2.8. The
+    simultaneous band excludes zero in 22 of 29 runs at 0.07, 26 of 29 at 0.25, all 29 at 0.29,
+    all 5 at 0.35 and at the estimated rate, and none of 5 at 0.10 and 0.16. The runs with 1,999
+    draws, the 12 other seeds included, ran again from the code of `bootstrap_precision.ipynb`
+    and exclude zero at the same quarters. The runs with 99,999 draws are those of 21 December.
+  - **Terminal date.** `terminal_date_check.py` ran again on the new draws. From 200 to 400
+    quarters, no bound in Table 4 moves by more than 0.0005, except the lower bound for κ, which
+    moves from 0.029 to 0.026. The R search gives 0.025, and the earlier file had 0.027 and
+    0.028. In 22 of the 399 draws η is close to zero. κ then has little or no effect, and where
+    the search leaves it depends on the computer. `terminal_date_check.csv` and
+    `terminal_date_intervals.csv` hold the new run.
+  - **Figure 2.** `figures_2_and_S2_2.ipynb` fills the markers at quarters zero to four and leaves
+    the one at quarter nine open, because there the band includes zero in 5 of the 14 runs in
+    `bootstrap_precision_gaps.csv`.
+  - **What changed in the paper.** The note to Table 4 and S9.3 say that the interval for ρ_d ends
+    at its upper bound, which 23 of the 399 draws reach. S9.1 describes the lower bound for κ as
+    above. Table S2.8 shows the 12 other seeds, without which 0.25 looked rejected in every
+    setting. Three p-values that rounded to 0.05 have three decimals: 0.048 in Table 1, 0.051 in
+    S2 and 0.046 in Table S5.1. S5.1 says that Hansen's test rejects for new-lease rents at eight
+    and twelve quarters.
+  In `verification/register.csv`, `B-2026-12-22` stands for the bootstrap runs of this day.
