@@ -1,7 +1,7 @@
 # Scripts in `analysis/`
 
 These scripts produce Table 1, Figure 2 and the four-city results of
-Section 5, Table 2, Table S2.3 and Section 6, the terminal-date check of Section 8.2, the
+Section 5, Table 2, Table S2.3 and Section 6, the terminal-date check of Online Appendix S9.1, the
 held-out test of Section 8.4 and Table 5, parts of Online Appendices S2 and
 S3, the APRA instruments of Online Appendix S5, and the growth figures in the
 Introduction. They read the analysis panel, the indices of rents on new leases
@@ -124,8 +124,8 @@ python analysis/run_omega_variants.py . output/draws399 --omega 0.19 --workers 4
 python analysis/run_matched_validation.py . output/draws1999 --draws 1999 --workers 4
 ```
 
-The last command gives the common-control bands with 1,999 draws that Section 5
-and Online Appendix S3 report. A run with 1,999 draws takes about five times as
+The last command repeats the common-control bands with 1,999 draws. The paper takes
+those from `bootstrap_precision_gaps.csv`, which uses another part of the random sequence. A run with 1,999 draws takes about five times as
 long as one with 399.
 
 Two notebooks go further. Run them from this folder, after the R stages.
@@ -179,7 +179,10 @@ constrained to (0, 1] and reaches one in 16 draws.
 `run_sensitivity.py` re-estimates the outcome-specific projections on
 subsets of the lending innovations, adds controls for tightness, migration
 and the cash rate over the projection window in both designs, and repeats
-the projections with Sydney's hedonic index of new-lease rents.
+the projections with Sydney's hedonic index of new-lease rents. It also
+re-estimates windows ending by 2019 and the full sample on the same 99,999
+draws, which gives intervals for the earlier responses and for the difference
+between the two (`pre2020_comparison.csv`).
 
 `intro_growth_figures.py` prints the growth of dwelling prices, CPI rents,
 wages and new-lease rents quoted in the Introduction, from
@@ -204,8 +207,9 @@ wages and new-lease rents quoted in the Introduction, from
 | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4 |
 | `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws |
 | `first_year_split.csv`, `first_year_split_paths.csv` | Table S3.4, the percentile intervals of Table S3.5, and the bands with the current-quarter changes held fixed in Section 5 and Online Appendix S3 |
-| `terminal_date_check.csv`, `terminal_date_intervals.csv` | Section 8.2, terminal date |
+| `terminal_date_check.csv`, `terminal_date_intervals.csv` | Online Appendix S9.1, terminal date |
 | `outcome_specific_pandemic.csv` | Table S3.1 |
+| `pre2020_comparison.csv` | Online Appendix S3, windows ending by 2019 against the full sample |
 | `own_window.csv`, `own_window_changes.csv` | Table S3.2, upper panel, and the text of Online Appendix S3 |
 | `common_window.csv`, `common_window_changes.csv` | Table S3.3 and Section 5, controls over the window with common controls |
 | `own_hedonic.csv`, `common_hedonic.csv` | Table S2.5, lower panel |
@@ -225,7 +229,7 @@ Driscoll–Kraay errors with four lags. `data.py` builds the panel from
 |---|---|---|
 | `lpiv.py` | `results/apra/lpiv_results.csv` | Reproduces `output/lpiv_apra.csv` from `03f_apra_instruments.R` and adds new-lease rents (Table S5.3) |
 | `ext.py` | `results/apra_variants/ext_lpiv.csv` | The three measures as separate instruments (Table S5.1); national timing and exposure × interest-only cap (Table S5.3, Panels A and B); and the exploratory exposure pairings cited in S5 |
-| `ext2.py` | `results/apra_variants/ext_variants.csv` | Checks of the three-measure set: without the 2021 buffer, without Sydney, the buffer alone |
+| `ext2.py` | `results/apra_variants/ext_variants.csv` | Checks of the three-measure set: without the 2021 buffer, without Sydney, the buffer alone. The exposure instrument without Sydney, and each city's investor share in 2014 (`investor_share_2014.csv`) |
 | `common3.py` | `results/apra_variants/common3.csv` | The three measures on the four-city common-control rows, with Hansen's J: the two gaps in S5.1 |
 | `ar_sets.py` | `results/apra_variants/ar_sets.csv` | Anderson–Rubin sets: Table S5.2, its notes, and the notes to Table S5.1 |
 | `placebo.py` | printed | Do changes in the measures predict lending and price growth over the previous year? |
@@ -249,7 +253,7 @@ paired with the interest-only cap. For prices, F is 1.8–7.6 at h0 and h4 (19.8
 for the separate measures at h4) and 11.7–20.8 at h12, against 11.6–50.5 with
 the cap. The price IVs are 0.32–0.72 at h4–h12, against OLS of 0.17–0.25.
 
-## Terminal-date check (Section 8.2)
+## Terminal-date check (Online Appendix S9.1)
 
 `terminal_date_check.py` solves the model to quarter 400 instead of 200 and
 reports three things. First, at each point estimate the paper reports, it gives

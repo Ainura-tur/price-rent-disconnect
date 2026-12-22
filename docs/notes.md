@@ -42,8 +42,12 @@ optional packages, and the record of reproduction checks.
 
 - Some stages also write results that the paper does not report, such as
   `04c_inflation.R` (credit conditions and measured inflation), the
-  shift-share IV in `02_estimate.R`, and the four-city responses with national
-  timing and exposure in `analysis/apra/common.py`.
+  shift-share IV and the mechanism, spline and threshold checks in `02_estimate.R`
+  (`mech_*.txt`, `nlin_*.txt`, `alt_*`), `02a_migration_granularity.R`, the
+  seasonal, Sydney, cash-rate and reclassification checks in `02d_sa_tables.R`
+  (`sa2_S4` to `sa2_S7`), the model's state dependence in `04_model_matching.R`
+  (`model_state_dependence.csv`), and the four-city responses with national timing
+  and exposure in `analysis/apra/common.py`.
 - `03_figures.R` and `06_paper_figures.R` draw a version of the transmission
   diagram, `output/fig_transmission.pdf`. The paper's Figure A1 is TikZ code
   in its LaTeX source. The header of `06_paper_figures.R` lists the other
@@ -68,6 +72,10 @@ optional packages, and the record of reproduction checks.
 - Credit. Every estimate in the paper uses seasonally adjusted investor loan
   commitments (`inv_commit_sa`, ABS Lending Indicators). The original series
   (`inv_commit`) is kept for the checks that compare the two.
+- Scale of the innovation. The four-city projections use 0.1013, the standard
+  deviation of lending growth over all 385 city-quarters of the five-city panel. The
+  five-city projections and the model use 0.1006, over the 370 city-quarters of the
+  estimation sample. The paper prints both as 0.101.
 - Dating. Net migration, dwelling completions and the wage price index are
   dated by the quarter they describe. The file `raw/panel_main.csv` holds all
   three one quarter early, so `01_build_panel.R` replaces them with the ABS
@@ -104,6 +112,10 @@ optional packages, and the record of reproduction checks.
   locale (Windows R 4.2 or later, and most macOS and Linux set-ups).
 
 ## Reproduction checks
+
+Each entry uses the table numbers of its date. Version 71 of the paper added a new
+Table 1 (the two parts of the first-year gap), so the forecasts of CPI rents, which
+were Table 1 until version 70, are now Table 2.
 
 - 6 November 2026. A full run with R 4.5.3 on Linux, bootstrap included,
   reproduced the results first computed with R 4.5.2 on Windows 11, with one
@@ -196,3 +208,44 @@ optional packages, and the record of reproduction checks.
   share equal those from `bootstrap_precision.ipynb`. With the current-quarter
   changes held fixed, 394 of 399 draws are usable in windows that end by 2019, the
   lowest share in the paper (98.7 percent).
+- 22 December 2026, version 71 of the paper: the rerun. In a fresh clone with R 4.3.3
+  on Linux, `Rscript run_all.R` ran the 20 stages that need neither the bootstrap nor
+  the bond data without errors, in 76 minutes on two cores (44 of them in 03g). In a
+  new Python environment built from `analysis/requirements.txt` (Python 3.13, NumPy
+  2.5.5, SciPy 1.18.1, pandas 3.1.2), `sh analysis/run_all.sh` then ran every script
+  and two notebooks in 23 minutes, except the terminal-date check, which needs the
+  bootstrap draws, and `pc_event.py`, which needs the bond records. Every file in
+  `results/` came back to rounding error. In the bootstrap files of the held-out test,
+  15 to 18 of the 399 refits stopped at another point on the κ–η ridge; θ moved by at
+  most 0.0002, and the bands exclude zero at the same quarters. Every number that the
+  paper takes from these files is the same.
+  After the last changes to 02c, 02d, 04b, 06, `run_sensitivity.py`, `ext2.py` and
+  `intro_growth_figures.py`, those stages and 06b ran again. Apart from the new files,
+  the new lines of `model_ident.txt` and the redrawn figures, their outputs did not
+  change. The R figures match those in the paper byte for byte, except Figure 4, whose
+  error bars need the bootstrap draws. `verification/register.csv` calls these runs
+  `R-2026-12-22` and `A-2026-12-22`.
+  `B-2026-12-21` stands for the runs of 21 December that were not repeated: the
+  bootstrap (05, 05b, 05c, 05d), `bootstrap_precision.ipynb` and
+  `run_omega_variants.ipynb`. No change since then affects them.
+- 22 December 2026, version 71: tracing the numbers. The numbers in the text and tables
+  of the paper and its online appendix were looked up in the files their scripts write,
+  except those that need the bond records or the bootstrap draws.
+  `verification/register.csv` gives the file and column for each result. Nothing wrote
+  the following numbers, so scripts now do:
+  - Table 3, last row, and the test of a unit wage response (`sa_B_longrun.csv`); the
+    fit in Tables 3 and S7.1 (`sa_fit.csv`); Table S1.1 at full precision
+    (`sa2_S8_city_means.csv`);
+  - S3, windows ending by 2019 against the full sample (`pre2020_comparison.csv`). The
+    paper had intervals from 399 draws and now has them from 99,999; the p-values, 0.06
+    and 0.07, are the same;
+  - S9.1, a slower decay of the rental stock (`model_decay.csv`), and S5.1, the exposure
+    instrument without Sydney and the investor shares (`ext_variants.csv`,
+    `investor_share_2014.csv`). They confirm the text;
+  - the gap between the two price-to-rent ratios in the Introduction, 25.6 percent
+    (`intro_growth_figures.py`), and the postcode numbers in S2 (`01d`).
+  Three numbers in the paper changed. Long-run pass-through is 0.63, not 0.62: 0.6253
+  had been rounded twice. With controls over the window, the price-adjustment rate in S3
+  is 0.20 to 0.25, not 0.22 to 0.24, which held the supply response at zero for one set
+  of targets only. In S3, 12 of 1,999 draws are rank deficient, not 17, which came from
+  another random sequence.

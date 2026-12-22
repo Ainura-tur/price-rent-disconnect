@@ -31,7 +31,7 @@ for o in est 0.35 0.29 0.25 0.16 0.10 0.07; do
   $PY analysis/run_omega_variants.py . results --omega "$o" --workers "$W"
 done
 
-echo "== Section 8.2: terminal-date check (re-estimates the 399 five-city draws twice, about 3 minutes)"
+echo "== Online Appendix S9.1: terminal-date check (re-estimates the 399 five-city draws twice, about 3 minutes)"
 if ls output/boot_b8_*.rds >/dev/null 2>&1; then
   $PY analysis/terminal_date_check.py . results --workers "$W"
 else
