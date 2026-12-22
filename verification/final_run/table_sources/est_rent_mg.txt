@@ -1,0 +1,24 @@
+Mean Groups model
+
+Call:
+pmg(formula = diff(l_rent) ~ dplyr::lag(l_pr_gap, 1) + dplyr::lag(tightness, 
+    1) + diff(l_wpi) + diff(l_emp), data = P, model = "mg")
+
+Balanced Panel: n = 5, T = 74, N = 370
+
+Residuals:
+         Min.       1st Qu.        Median       3rd Qu.          Max. 
+-0.0183460266 -0.0032478851 -0.0003166371  0.0030479224  0.0245010224 
+
+Coefficients:
+                            Estimate  Std. Error z-value  Pr(>|z|)    
+(Intercept)              -0.00611296  0.00239036 -2.5573   0.01055 *  
+dplyr::lag(l_pr_gap, 1)   0.01007929  0.00690167  1.4604   0.14418    
+dplyr::lag(tightness, 1)  0.00470009  0.00060592  7.7569 8.702e-15 ***
+diff(l_wpi)               0.71836841  0.14257560  5.0385 4.692e-07 ***
+diff(l_emp)               0.11083121  0.02345391  4.7255 2.296e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Total Sum of Squares: 0.032198
+Residual Sum of Squares: 0.012715
+Multiple R-squared: 0.60509

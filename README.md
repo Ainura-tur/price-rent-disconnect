@@ -23,7 +23,8 @@ sh analysis/run_all.sh          # every script in analysis/, after the R stages
 
 The R stages write to `output/`. The scripts in `analysis/` write over the
 files in `results/` that the paper uses, so `git diff` shows any change.
-Without the bootstrap, the R stages take about 40 minutes on two cores.
+Without the bootstrap, the R stages take about 40 minutes on two cores, or about 80
+with stage 3g, which needs the package `ivcrtest`.
 [`docs/notes.md`](docs/notes.md) gives run times, the order of the stages and
 how to add later data.
 
@@ -39,7 +40,8 @@ raw/           input data from the ABS, the RBA and the BIS
 clean_rev/     indices of rents on new leases
 results/       outputs of the scripts in analysis/, as used in the paper
 docs/          notes on running the stages, data and checks
-verification/  the register of outputs
+verification/  the register of outputs, two checks of the tables, and the logs of the
+               final run
 ```
 
 The pipeline rebuilds `clean/`, `output/` and `logs/`, which are not in the
@@ -50,7 +52,7 @@ repository.
 R stages are in `code/` and write to `output/`. The scripts in `analysis/`
 write to `results/`. "Then 06" means that `06_paper_figures.R` redraws the
 figure last. Comments inside the R stages cite the section and table numbers
-of an earlier draft; this map uses the numbering of version 74 of the paper and
+of an earlier draft; this map uses the numbering of version 75 of the paper and
 of its online appendix. [`verification/register.csv`](verification/register.csv)
 gives the same map by output: for each table, figure and quoted result, the script,
 the file and column it comes from, the rounding, and the run that last checked it.
@@ -180,7 +182,7 @@ Jupyter, and `bootstrap_precision.ipynb` needs Numba.
 
 This section records what produced the numbers in the submitted paper.
 
-**Version.** This record describes version 74 of the paper and of the online
+**Version.** This record describes version 75 of the paper and of the online
 appendix. The manuscript is not in the repository. The hashes below identify its
 source files (`sha256sum FILE`, or `certutil -hashfile FILE SHA256` on Windows), so
 the tag fixes the code and the manuscript together. If a file changes before
@@ -188,11 +190,19 @@ submission, update its hash before tagging.
 
 | Manuscript file | SHA-256 |
 |---|---|
-| `Rental_disconnect74.tex` | `ca726776e13fcba44ee1e36e480031d94568b3126fcf36e417cbc792d2ac43bb` |
-| `Rental_disconnect74_online.tex` | `f67190f9e587cf2013d1442d83daa708144887eb6c9c98351160dc0d9744209f` |
+| `Rental_disconnect75.tex` | `3941f03ddd99ac176e9909ecdb4cefb8581329ee7063edb5c0ee44d2dc361d86` |
+| `Rental_disconnect75_online.tex` | `84c2ee5bca9b5456a08dc4ac3b7e635dcbe79931db516ba5336ec26019e5e606` |
 | `rent_disconnect_references.bib` | `cd515df6ae84eab80992906a3069d735f1279a3c3e84943cc6482f4a0c671458` |
 | `main_crossrefs.tex` | `be6cd1d4847f9121a35437fe50cd8da14d4d7761610e3374e36e46d47bc63fe4` |
 | `online_crossrefs.tex` | `33a96e79f09e2289a35d5e2b67c22e54da65e31e27bb0daa18433268552932a1` |
+
+**Final run.** On 22 December 2026, all the code that does not need the bond data
+ran from commit `979c87e` in a fresh clone.
+[`verification/final_run/`](verification/final_run/README.md) holds the logs, the
+software versions and the R outputs behind Tables 3 and 4. Every number in Tables 1
+to 5, S2.8 and S3.5 matches the outputs of that run
+([`verification/check_tables.ipynb`](verification/check_tables.ipynb)). Later commits
+change no code and no input data.
 
 **Commit.** The tag `submission-1` marks the submitted version. A commit
 cannot contain its own hash, so read it from the tag:
@@ -200,17 +210,19 @@ cannot contain its own hash, so read it from the tag:
 ```sh
 git rev-parse "submission-1^{commit}"                 # the commit
 git ls-tree -r submission-1 results clean_rev         # each archived output, with its hash
+git diff --stat 979c87e submission-1                  # what changed after the final run (no code)
 ```
 
 `output/` and `logs/` are not in the repository. The release for the tag holds
-both as an archive, with `sessionInfo()` from the run.
+both, as the final run wrote them. `verification/final_run/SHA256SUMS.txt` lists the
+files of that archive with their hashes.
 
 **Software.** The R results in the paper were first computed with R 4.5.2 on
 Windows 11, and the files in `results/` with the Python packages in the second
 column. The third column lists the versions that reproduced them on Linux on
-21 December 2026. On 22 December, a new Python environment built from
-`analysis/requirements.txt` had the versions of the second column and gave the
-same results. [`docs/notes.md`](docs/notes.md) says what each check covered.
+21 December 2026. The final run used the R versions of the third column and, for
+Python, the versions of the second; `verification/final_run/environment.txt` lists
+every package. [`docs/notes.md`](docs/notes.md) says what each check covered.
 The results of the notebooks, `table1_settings.csv`, `pre2020_comparison.csv` and
 `investor_share_2014.csv` come from the versions in the third column.
 
@@ -262,20 +274,31 @@ the last digits, so compare reruns with `git diff`, not by hash.
 
 ## Checks
 
-In fresh clones on Linux (R 4.3.3, Python 3.13), every R stage and every
-script in `analysis/` ran without errors and reproduced the files in
-`results/` to rounding error. Bootstrap refits of the model can stop at
-different points on the κ–η ridge on different machines. The percentiles that the
-paper reports do not change, but the lower bound for κ rests partly on draws in
-which κ has no effect, so it can move in the third decimal (Online Appendix S9.1).
-The checks of 22 December 2026, for versions 71 and 74 of the paper, covered every
-stage and script except those that need the bond data. The runs with 99,999 draws in
-`bootstrap_precision.ipynb`, and `run_omega_variants.ipynb`, last ran on 21 December.
-Stages 5 and 5c ran with a faster equivalent of the model's solver, which the notes
-describe. Stages 1c and 1d need the NSW bond records, which the repository does not
-hold, and 1b rebuilds the index from the committed file when the bond reports are
-absent. [`docs/notes.md`](docs/notes.md)
-records each check and the tables it compared with the paper.
+The final run (see above) covered every R stage, script and notebook that does not
+need the bond data, with the model's bootstrap and the runs with 99,999 draws in full.
+Every number in Tables 1 to 5, S2.8 and S3.5 came back at the printed precision. One
+count in Table S9.1 differs by one: 171 draws, against 172 in the table.
+
+Such small changes come from bootstrap refits of the model, which can stop at different
+points on the κ–η ridge on different machines. The percentiles that the paper reports do
+not change, but the lower bound for κ rests partly on draws in which κ has no effect, so
+it can move in the third decimal (Online Appendix S9.1).
+
+Stages 1c and 1d need the NSW bond records, which the repository does not hold, so they
+did not run. Without the bond reports, 1b rebuilds the index from the quarterly changes
+in the committed file.
+
+Two checks can be repeated in a few minutes:
+
+- [`verification/check_tables.ipynb`](verification/check_tables.ipynb) reads the
+  LaTeX files of the paper and compares every number in Tables 1 to 5, S2.8 and S3.5
+  with the outputs. It also lists the files in `results/` that a rerun has changed.
+- [`verification/independent_table1.R`](verification/independent_table1.R) computes
+  Table 1 a second time. It shares no code with the notebook that makes the table, and
+  it draws its own resamples. `verification/independent_table1.csv` holds its results.
+
+[`docs/notes.md`](docs/notes.md) records each earlier check and the tables it
+compared with the paper.
 
 ## Citation
 

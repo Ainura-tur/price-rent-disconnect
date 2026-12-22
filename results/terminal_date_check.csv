@@ -16,4 +16,4 @@ draws,share with rho_d >= 0.98 among those > 1 percent,0.8645833333333334
 refit,"failed fits, terminal date 200",0.0
 refit,"failed fits, terminal date 400",0.0
 refit,"largest shift in any interval bound, 200 to 400",0.0034358309430538962
-refit,largest gap between a terminal-date-200 bound and the archived R bound,0.004609308216181364
+refit,largest gap between a terminal-date-200 bound and the archived R bound,0.004055572994881341

@@ -15,8 +15,9 @@ optional packages, and the record of reproduction checks.
   writes.
 - `output/` is not in the repository; a full run rebuilds it.
 - Run times. Without the bootstrap, the R stages take about 40 minutes on two
-  cores, and stage 3g, which runs only with `ivcrtest`, about 20 minutes more. The bootstrap and the Monte Carlo add about 40 minutes on a six-core
-  laptop. Most of the time in `sh analysis/run_all.sh` goes to bootstrap
+  cores, and stage 3g, which runs only with `ivcrtest`, about 40 minutes more.
+  The bootstrap and the Monte Carlo add about 40 minutes on a six-core laptop and
+  more than two hours on two cores. Most of the time in `sh analysis/run_all.sh` goes to bootstrap
   refits of the model; each repricing rate in Table 5 takes about a minute
   and a half on two cores. Stage 4d re-estimates the model under 13
   assumptions about investor purchases, which takes about five minutes.
@@ -227,7 +228,7 @@ were Table 1 until version 70, are now Table 2.
   `R-2026-12-22` and `A-2026-12-22`.
   `B-2026-12-21` stands for the runs of 21 December that were not repeated: the
   bootstrap (05, 05b, 05c, 05d), `bootstrap_precision.ipynb` and
-  `run_omega_variants.ipynb`. No change since then affects them.
+  `run_omega_variants.ipynb`. The final run (last entry) replaces these runs.
 - 22 December 2026, version 71: tracing the numbers. The numbers in the text and tables
   of the paper and its online appendix were looked up in the files their scripts write,
   except those that need the bond records or the bootstrap draws.
@@ -285,4 +286,18 @@ were Table 1 until version 70, are now Table 2.
     setting. Three p-values that rounded to 0.05 have three decimals: 0.048 in Table 1, 0.051 in
     S2 and 0.046 in Table S5.1. S5.1 says that Hansen's test rejects for new-lease rents at eight
     and twelve quarters.
-  In `verification/register.csv`, `B-2026-12-22` stands for the bootstrap runs of this day.
+  The final run below replaces the runs of this entry.
+- 22 December 2026, version 75 of the paper: the final run. Version 75 corrects a cross-reference in Table A1 and says in
+  the notes of Table S2.2 why 2SLS has four city-quarters fewer than OLS. No estimate changed.
+  `02f_new_lease_tests.R` now also prints the size of the unrestricted 2SLS sample and names those four city-quarters:
+  lagged tightness starts in 2007:Q3, so Sydney and Melbourne lose 2007:Q1 and 2007:Q2.
+  After that change (commit `979c87e`), all the code that does not need the bond data ran in a fresh clone, with R 4.3.3
+  and the Python versions of `analysis/requirements.txt`: `Rscript run_all.R --bootstrap` with every script unchanged,
+  `sh analysis/run_all.sh 2`, `bootstrap_precision.ipynb` and `run_omega_variants.ipynb`. Every stage ended without an
+  error, and 155 files in `output/` equal those of the morning's run byte for byte.
+  `verification/final_run/README.md` gives the times and the comparison with the paper. `verification/register.csv` calls
+  this run `F-2026-12-22`; `earlier` marks the parts that need the bond data.
+  New in `verification/`: `check_tables.ipynb` compares the printed tables with the outputs, `independent_table1.R`
+  computes Table 1 with a second program, and `final_run/` holds the logs, the software versions and the R outputs behind
+  Tables 3 and 4. `terminal_date_check.csv` and `terminal_date_intervals.csv` now come from the draws of the unchanged
+  `05_bootstrap.R`.
