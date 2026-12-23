@@ -42,6 +42,7 @@ results/       outputs of the scripts in analysis/, as used in the paper
 docs/          notes on running the stages, data and checks
 verification/  the register of outputs, two checks of the tables, and the logs of the
                final run
+CITATION.cff   authors and title, for citing this repository
 ```
 
 The pipeline rebuilds `clean/`, `output/` and `logs/`, which are not in the
@@ -205,9 +206,9 @@ ran from commit `979c87e` in a fresh clone.
 software versions and the R outputs behind Tables 3 and 4. Every number in Tables 1
 to 5, S2.8 and S3.5 matches the outputs of that run
 ([`verification/check_tables.ipynb`](verification/check_tables.ipynb)). Later commits
-change no input data and no estimate. The only later change to the code is that the two
-figure scripts also save vector files. On the outputs of the final run they give the
-same `.png` files, byte for byte.
+change no input data and no estimate. The only scripts that changed later are the two
+figure scripts, which now also save vector files. On the outputs of the final run they
+give the same `.png` files, byte for byte.
 
 **Commit.** The tag `submission-1` marks the submitted version. A commit
 cannot contain its own hash, so read it from the tag:
@@ -307,8 +308,9 @@ compared with the paper.
 
 ## Citation
 
-Please cite the paper (citation to be added on publication) and attribute the
-data sources as `raw/README.md` and `clean_rev/README.md` set out.
+Please cite the paper (citation to be added on publication) and this repository
+([`CITATION.cff`](CITATION.cff)), and attribute the data sources as `raw/README.md`
+and `clean_rev/README.md` set out.
 
 ## Licence
 

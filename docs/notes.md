@@ -81,6 +81,17 @@ optional packages, and the record of reproduction checks.
   dated by the quarter they describe. The file `raw/panel_main.csv` holds all
   three one quarter early, so `01_build_panel.R` replaces them with the ABS
   releases (3101.0, 8752.0 and 6345.0), matched by series ID.
+- Cash rate. To 2024:Q3 it is the quarterly mean of the RBA's monthly averages of the
+  cash-rate target (table F1.1). `01_build_panel.R` holds the later quarters as typed
+  values. For 2025:Q1 to Q3 these are the targets at the end of the quarter (4.10, 3.85
+  and 3.60), not the averages (4.23, 3.99 and 3.72). A test on 23 December 2026 used the
+  averages instead. Tables 1 to 3 stay the same. So do the predictions in Table 5 and,
+  with 1,999 draws, the quarters at which the simultaneous band excludes zero. In
+  Table 4, θ stays at 0.233, ρ_g goes from 0.381 to 0.382, κ from 0.219 to 0.218, η from
+  0.621 to 0.622, and the distance with θ = 1 from 93.53 to 93.73. The test did not
+  recompute the intervals in Table 4, most of the runs with 399 draws behind Table 5, or
+  most tables of the online appendix. The next update of the data should take every
+  quarter from F1.1.
 - Provisional values. Net overseas migration for 2025:Q4 is a chained value,
   because no source has published it yet; the next ABS release of quarterly
   migration replaces it. The visa shares (`nom_temp_share`,

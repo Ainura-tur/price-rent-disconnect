@@ -1,7 +1,9 @@
 # The final run, 22 December 2026
 
 All the code that does not need the bond data ran from commit `979c87e`, in a fresh clone on Linux with
-two cores. The commits after it change no code and no input data, so this command prints nothing:
+two cores. Later commits change no estimate and no input data. This command lists the four files that they change in the
+code and data folders. The two figure scripts now also save vector files, `analysis/requirements.txt` sets upper limits on
+the package versions, and `raw/README.md` says more about the sources.
 
 ```sh
 git diff --stat 979c87e submission-1 -- run_all.R code analysis raw clean_rev

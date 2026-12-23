@@ -46,7 +46,24 @@ DSD-encoded names are the volatile part on a data refresh.
 | `ABS_ANA_SFD_1_0_0_C_GFC_PSS_GSS_..._Q.csv` | ABS | State Final Demand — gross fixed capital formation (Private / Public) | CC BY 4.0 |
 | `d02hist.xlsx` (`F_D2`) | RBA | Statistical Table D2 — Lending and Credit Aggregates (investor `DLCACIHN`, owner-occupier `DLCACOHN`, net switching `DLCANS`) | RBA Financial Data terms |
 | `bis_dp_search_export_20260615-045639.csv` | BIS | Residential Property Prices — Australia (Sydney series), BIS Data Portal export | BIS terms of permitted use |
-| `panel_main.csv` | own construction | base paper panel into which reconstructed series are swapped | this repository (MIT) |
+| `panel_main.csv` | compiled by the authors | first version of the panel, 2006:Q3 to 2024:Q3; the next section gives the sources of the columns still in use | terms of those sources (ABS: CC BY 4.0; RBA: Financial Data terms) |
+
+## What the scripts take from `panel_main.csv`
+
+`01_build_panel.R` replaces the dwelling prices, migration, completions and wages in
+this file with series from the files above. It still takes the columns below from this
+file, up to 2024:Q3. For later quarters, it extends the cash rate with values typed into
+the script (see "Data notes" in `docs/notes.md`) and the other columns with the growth of
+the series in the files above.
+
+| Column | Source | Compared with the source |
+|---|---|---|
+| `rents` | ABS 6401.0, CPI rents by capital city, original, 2011–12 = 100: the quarterly index to 2022:Q3, then quarterly means of the monthly index | Equal in all 325 city-quarters to 2022:Q3 (ABS Data API, dataflow `CPI`, version 1.1.0, index 30014; 23 December 2026). After that, quarterly log growth is within 0.0001 of `6401010.xlsx`, which starts in 2022:Q3 |
+| `cash_rate` | RBA table F1.1, cash-rate target: quarterly means of the monthly averages | Equal in all 73 quarters, to four decimals (27 October 2026) |
+| `employment` | ABS 6202.0 | Within 0.14 percent of `62020010.xlsx` |
+| `housing_services`, `gfcf_private`, `gfcf_public` | ABS State Final Demand | Within 0.5 percent of the two `ABS_ANA_SFD` files |
+
+No script uses `labor_income` or `prop_price_8cities`.
 
 ## Rents on new leases (`raw_rev/`, not committed)
 
