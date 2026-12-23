@@ -42,6 +42,7 @@ results/       outputs of the scripts in analysis/, as used in the paper
 docs/          notes on running the stages, data and checks
 verification/  the register of outputs, two checks of the tables, and the logs of the
                final run
+CITATION.cff   authors and title, for citing this repository
 ```
 
 The pipeline rebuilds `clean/`, `output/` and `logs/`, which are not in the
@@ -51,8 +52,10 @@ repository.
 
 R stages are in `code/` and write to `output/`. The scripts in `analysis/`
 write to `results/`. "Then 06" means that `06_paper_figures.R` redraws the
-figure last. Comments inside the R stages cite the section and table numbers
-of an earlier draft; this map uses the numbering of version 75 of the paper and
+figure last. `06_paper_figures.R` and `06b_new_lease_index_figure.R` save each
+figure twice, as a `.png` and as a vector `.pdf`; the paper uses the `.pdf`, and
+its online appendix the `.png`. Comments inside the R stages cite the section and table numbers
+of an earlier draft; this map uses the numbering of version 77 of the paper and
 of its online appendix. [`verification/register.csv`](verification/register.csv)
 gives the same map by output: for each table, figure and quoted result, the script,
 the file and column it comes from, the rounding, and the run that last checked it.
@@ -81,9 +84,10 @@ Files that begin with `table1_` hold Table 2, which was Table 1 until version 70
 | Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv`; the column with 1,999 draws and the conditional test result: see Table S2.8 |
 | Section 8.4, lease-repricing rate from tenancy data | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
 | Sections 8.1, 8.4 and 9, long-run pass-through | `02f_new_lease_tests.R` | `new_lease_tests.txt` (N1: instrumented; N6 and N7: fitted to the responses) |
-| Figure A1 | TikZ code in the paper's LaTeX source | |
+| Figure A.1 | TikZ code in the paper's LaTeX source | |
+| Appendix B, the extended price series against Sydney's index | `01_build_panel.R` | printed; line 118 of `verification/final_run/log_r_stages.txt` |
 
-Tables A1 and B1 describe the model and the data and need no code. Section 4.2
+Tables A.1 and B.1 describe the model and the data and need no code. Section 4.2
 summarises the APRA instruments of Online Appendix S5.
 
 ### Online appendix
@@ -182,7 +186,7 @@ Jupyter, and `bootstrap_precision.ipynb` needs Numba.
 
 This section records what produced the numbers in the submitted paper.
 
-**Version.** This record describes version 75 of the paper and of the online
+**Version.** This record describes version 77 of the paper and of the online
 appendix. The manuscript is not in the repository. The hashes below identify its
 source files (`sha256sum FILE`, or `certutil -hashfile FILE SHA256` on Windows), so
 the tag fixes the code and the manuscript together. If a file changes before
@@ -190,9 +194,9 @@ submission, update its hash before tagging.
 
 | Manuscript file | SHA-256 |
 |---|---|
-| `Rental_disconnect75.tex` | `3941f03ddd99ac176e9909ecdb4cefb8581329ee7063edb5c0ee44d2dc361d86` |
-| `Rental_disconnect75_online.tex` | `84c2ee5bca9b5456a08dc4ac3b7e635dcbe79931db516ba5336ec26019e5e606` |
-| `rent_disconnect_references.bib` | `cd515df6ae84eab80992906a3069d735f1279a3c3e84943cc6482f4a0c671458` |
+| `Rental_disconnect77.tex` | `af8817cb9469839d029749c77360174a1439ddd32df448edfd5a66f9d5bc88c9` |
+| `Rental_disconnect77_online.tex` | `db8f99a5319eaf6e3777c59082782c70d8288b2729491055ad4b597f3cd2dd58` |
+| `rent_disconnect_references.bib` | `3e93d170dad7932d22c008a4c4e8db40e9a3a6088b103d77517cb0300be9a812` |
 | `main_crossrefs.tex` | `be6cd1d4847f9121a35437fe50cd8da14d4d7761610e3374e36e46d47bc63fe4` |
 | `online_crossrefs.tex` | `33a96e79f09e2289a35d5e2b67c22e54da65e31e27bb0daa18433268552932a1` |
 
@@ -202,7 +206,9 @@ ran from commit `979c87e` in a fresh clone.
 software versions and the R outputs behind Tables 3 and 4. Every number in Tables 1
 to 5, S2.8 and S3.5 matches the outputs of that run
 ([`verification/check_tables.ipynb`](verification/check_tables.ipynb)). Later commits
-change no code and no input data.
+change no input data and no estimate. The only scripts that changed later are the two
+figure scripts, which now also save vector files. On the outputs of the final run they
+give the same `.png` files, byte for byte.
 
 **Commit.** The tag `submission-1` marks the submitted version. A commit
 cannot contain its own hash, so read it from the tag:
@@ -210,7 +216,7 @@ cannot contain its own hash, so read it from the tag:
 ```sh
 git rev-parse "submission-1^{commit}"                 # the commit
 git ls-tree -r submission-1 results clean_rev         # each archived output, with its hash
-git diff --stat 979c87e submission-1                  # what changed after the final run (no code)
+git diff --stat 979c87e submission-1                  # what changed after the final run (no estimate)
 ```
 
 `output/` and `logs/` are not in the repository. The release for the tag holds
@@ -302,8 +308,9 @@ compared with the paper.
 
 ## Citation
 
-Please cite the paper (citation to be added on publication) and attribute the
-data sources as `raw/README.md` and `clean_rev/README.md` set out.
+Please cite the paper (citation to be added on publication) and this repository
+([`CITATION.cff`](CITATION.cff)), and attribute the data sources as `raw/README.md`
+and `clean_rev/README.md` set out.
 
 ## Licence
 

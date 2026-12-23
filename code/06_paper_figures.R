@@ -16,7 +16,7 @@
 #   Figure S9.1  fig_model_profile.png                 1.0
 #
 # Figure 1 comes from 06b_new_lease_index_figure.R, and Figures 2 and S2.2 from
-# the Python scripts in analysis/. Figure A1 is TikZ code in the paper's LaTeX
+# the Python scripts in analysis/. Figure A.1 is TikZ code in the paper's LaTeX
 # source. This script also draws figures that the paper does not include:
 # fig_transmission, fig_rental_trajectories, fig_price_rent_gap, fig_real_rent,
 # fig_model_counterfactual, fig_model_inflation, fig_lpiv_main,
@@ -37,7 +37,7 @@
 #         output/model_counterfactual_window_mig.csv and
 #         output/model_counterfactual_window_tight_chi0.csv (04e_window_matching.R)
 #         output/boot_b8_*.rds (05_bootstrap.R), for the bands of the model figures
-# Writes: the files above, in output/
+# Writes: the files above, in output/, each as a .png and a .pdf
 #
 # A figure whose inputs are missing is skipped, with a note of the script that
 # writes them, and the other figures are still drawn; the list at the end says
@@ -77,10 +77,15 @@ theme_paper <- theme_minimal(base_size = 11) +
 TXT <- 0.8 * 11 / .pt          # geom_text size that matches the axis numbers
 
 # share: the figure's width in the paper as a share of \textwidth.
+# Each figure is saved twice, as a .png and as a .pdf. The .pdf is a vector file,
+# as journals ask for line figures; cairo_pdf embeds its fonts.
 save_fig <- function(g, file, share, height) {
   ggplot2::ggsave(file.path(OUTDIR, file), g, width = share * LINE, height = height,
                   dpi = DPI, bg = "white")
-  cat(sprintf("Wrote %-37s %.2f x %.2f in, %d dpi\n", file, share * LINE, height, DPI))
+  ggplot2::ggsave(file.path(OUTDIR, sub("[.]png$", ".pdf", file)), g, width = share * LINE,
+                  height = height, bg = "white",
+                  device = if (isTRUE(capabilities("cairo"))) grDevices::cairo_pdf else "pdf")
+  cat(sprintf("Wrote %-37s %.2f x %.2f in, %d dpi, and a .pdf\n", file, share * LINE, height, DPI))
 }
 rd <- function(f) read_csv(file.path(OUTDIR, f), show_col_types = FALSE)
 

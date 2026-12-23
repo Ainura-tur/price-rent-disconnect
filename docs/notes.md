@@ -50,7 +50,7 @@ optional packages, and the record of reproduction checks.
   (`model_state_dependence.csv`), and the four-city responses with national timing
   and exposure in `analysis/apra/common.py`.
 - `03_figures.R` and `06_paper_figures.R` draw a version of the transmission
-  diagram, `output/fig_transmission.pdf`. The paper's Figure A1 is TikZ code
+  diagram, `output/fig_transmission.pdf`. The paper's Figure A.1 is TikZ code
   in its LaTeX source. The header of `06_paper_figures.R` lists the other
   figures that the paper does not include.
 
@@ -81,6 +81,17 @@ optional packages, and the record of reproduction checks.
   dated by the quarter they describe. The file `raw/panel_main.csv` holds all
   three one quarter early, so `01_build_panel.R` replaces them with the ABS
   releases (3101.0, 8752.0 and 6345.0), matched by series ID.
+- Cash rate. To 2024:Q3 it is the quarterly mean of the RBA's monthly averages of the
+  cash-rate target (table F1.1). `01_build_panel.R` holds the later quarters as typed
+  values. For 2025:Q1 to Q3 these are the targets at the end of the quarter (4.10, 3.85
+  and 3.60), not the averages (4.23, 3.99 and 3.72). A test on 23 December 2026 used the
+  averages instead. Tables 1 to 3 stay the same. So do the predictions in Table 5 and,
+  with 1,999 draws, the quarters at which the simultaneous band excludes zero. In
+  Table 4, θ stays at 0.233, ρ_g goes from 0.381 to 0.382, κ from 0.219 to 0.218, η from
+  0.621 to 0.622, and the distance with θ = 1 from 93.53 to 93.73. The test did not
+  recompute the intervals in Table 4, most of the runs with 399 draws behind Table 5, or
+  most tables of the online appendix. The next update of the data should take every
+  quarter from F1.1.
 - Provisional values. Net overseas migration for 2025:Q4 is a chained value,
   because no source has published it yet; the next ABS release of quarterly
   migration replaces it. The visa shares (`nom_temp_share`,
@@ -301,3 +312,11 @@ were Table 1 until version 70, are now Table 2.
   computes Table 1 with a second program, and `final_run/` holds the logs, the software versions and the R outputs behind
   Tables 3 and 4. `terminal_date_check.csv` and `terminal_date_intervals.csv` now come from the draws of the unchanged
   `05_bootstrap.R`.
+- 22 December 2026, version 77 of the paper, after the final run. No estimate changed. Versions 76 and 77 set the paper up
+  for the Journal of Housing Economics, number the tables and figures of its appendices A.1 and B.1, and say that prices
+  outside Sydney follow the mean dwelling price of the state after 2021:Q4. Appendix B now quotes the check that
+  `01_build_panel.R` prints for Sydney: 1.76 percent on average and 5.76 percent at most
+  (`verification/final_run/log_r_stages.txt`, line 118).
+  `06_paper_figures.R` and `06b_new_lease_index_figure.R` now also save each figure as a vector file (.pdf), which the
+  journal asks for. Run on the outputs of the final run, they give the same six .png files as before, byte for byte.
+  `check_tables.ipynb` ran again on version 77, with the outputs of the final run: all 391 cells match.

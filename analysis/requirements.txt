@@ -1,9 +1,11 @@
-# Python 3.10 or later. Versions used for the archived results in results/:
-numpy>=2.0        # 2.5.5
-scipy>=1.13       # 1.18.1
-pandas>=2.2       # 3.1.2
-matplotlib>=3.8   # 3.11.2
-pyreadr>=0.5      # 0.5.9, only for terminal_date_check.py (reads output/boot_b8_*.rds)
-                  # and apra/pc_event.py (reads output/sydney_bond/bonds_clean.rds)
-numba>=0.60       # 0.68.1, only for bootstrap_precision.ipynb
-jupyter           # only for the four notebooks; run_all.sh runs two of them
+# Python 3.10 or later. The upper limits stop before the next major versions, which can
+# change results or fail. The comments give the versions behind the files in results/;
+# verification/final_run/environment.txt lists every package of the final run.
+numpy>=2.0,<3        # 2.5.5
+scipy>=1.13,<2       # 1.18.1
+pandas>=2.2,<4       # 3.1.2
+matplotlib>=3.8,<4   # 3.11.2
+pyreadr>=0.5,<0.6    # 0.5.9, only for terminal_date_check.py (reads output/boot_b8_*.rds)
+                     # and apra/pc_event.py (reads output/sydney_bond/bonds_clean.rds)
+numba>=0.60,<1       # 0.68.1, only for bootstrap_precision.ipynb
+jupyter              # only for the four notebooks; run_all.sh runs two of them

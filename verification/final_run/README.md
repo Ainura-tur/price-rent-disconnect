@@ -1,7 +1,9 @@
 # The final run, 22 December 2026
 
 All the code that does not need the bond data ran from commit `979c87e`, in a fresh clone on Linux with
-two cores. The commits after it change no code and no input data, so this command prints nothing:
+two cores. Later commits change no estimate and no input data. This command lists the four files that they change in the
+code and data folders. The two figure scripts now also save vector files, `analysis/requirements.txt` sets upper limits on
+the package versions, and `raw/README.md` says more about the sources.
 
 ```sh
 git diff --stat 979c87e submission-1 -- run_all.R code analysis raw clean_rev
@@ -39,7 +41,8 @@ gave the committed file back to 1e-12.
 - **Every stage and script finished without an error.** `run_all.R` reports 25 stages as OK, and every other step ended
   with exit status 0.
 - **The printed tables match.** `check_tables.ipynb` compared 391 cells: Tables 1 to 5, S2.8 and S3.5 of version 75, and
-  the sample sizes in Table S2.2. All equal the outputs of this run at the printed precision.
+  the sample sizes in Table S2.2. All equal the outputs of this run at the printed precision, and so do
+  those of version 77.
 - **Table 1.** The run with 99,999 draws moved no saved number by more than 3e-8. The second program gives the same
   estimates to rounding error. Its interval limits differ by at most 0.2 percentage points and its p-values by at most
   0.002, which is simulation error (`verification/independent_table1.csv`).
