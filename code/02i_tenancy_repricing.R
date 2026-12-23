@@ -15,7 +15,8 @@
 #   3. Do rent falls count? Equation 5 resets a repriced lease to the market
 #      rent, up or down. The paper counts increases only.
 #   4. Does the answer still favour slow adjustment? The script compares each
-#      reading with the rates that the held-out test (Table 5) rejects.
+#      reading with the rates at which the band of the held-out test (Table 5,
+#      399 draws) excludes zero.
 #
 # The rounded midpoint of the first reading is the model's baseline repricing rate,
 # OMEGA_BASE in 00_setup.R. The script checks that the two agree.
@@ -170,13 +171,16 @@ cat(sprintf(paste0("  3. Falls: %s percent of existing tenants had a fall. Count
 cat(sprintf("     Across all five readings the rate runs from %s to %s percent.\n",
             pct(min(b$rate_low)), pct(max(b$rate_high))))
 if (nrow(test)) {
+  words <- function(w) { v <- pct(sort(w), 0); if (length(v) > 1) paste(paste(head(v, -1), collapse = ", "), "and", tail(v, 1)) else v }
   top <- max(test$omega[!test$rejected])
   low <- min(test$omega[test$rejected & test$omega > top])
   above <- which(round(b$rate_high, 3) > top)
-  cat(sprintf(paste0("  4. Slow adjustment: in Table 5, %s percent is the highest tested rate that is not rejected,\n",
-                     "     and %s percent the lowest above it that is. Every reading lies below %s percent%s.\n"),
-              pct(top, 0), pct(low, 0), pct(low, 0),
-              if (length(above)) sprintf(";\n     reading %s lies between the two", paste(above, collapse = " and "))
+  cat(sprintf(paste0("  4. Slow adjustment: with the 399 draws of Table 5, the simultaneous band includes zero at\n",
+                     "     %s percent and excludes it at %s percent. Every reading lies below\n",
+                     "     %s percent%s. Table S2.8 adds a rate of 19\n",
+                     "     percent and runs with more draws.\n"),
+              words(test$omega[!test$rejected]), words(test$omega[test$rejected]), pct(low, 0),
+              if (length(above)) sprintf("; reading %s lies above %s percent", paste(above, collapse = " and "), pct(top, 0))
               else ""))
   if (max(b$rate_high) >= low) warning("A reading reaches a rejected rate: check the text of Section 8.4.")
 } else cat("  4. Slow adjustment: results/ not found here, so the comparison with Table 5 was skipped.\n")
