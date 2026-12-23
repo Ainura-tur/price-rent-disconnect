@@ -89,9 +89,10 @@ KE <- bind_rows(lapply(c(0.15, unname(th["kappa"]), 0.4, 1), function(k) {
 cat("\n== Holding kappa*eta at its estimate ==\n"); print(KE, digits = 3)
 
 # ---- I3. Profile over omega ------------------------------------------------------
-# The impulse responses say little about omega, which is why it is fixed at the
-# estimate from the dynamic rent equation. Same warm starts as in I1.
-gw <- sort(unique(c(0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, OMEGA, 0.4, 0.5, 0.65, 0.8, 1)))
+# The impulse responses say little about omega, which is why it is set from tenancy
+# data. The grid holds the rates of the held-out test that lie below one. Same warm
+# starts as in I1.
+gw <- sort(unique(c(0.05, 0.07, 0.1, OMEGA, 0.16, 0.2, 0.25, 0.29, OMEGA_RE, 0.4, 0.5, 0.65, 0.8, 1)))
 nw <- length(gw)
 resw <- lapply(gw, function(w) fit_best(basins(th), J0, omega = w))
 for (pass in 1:2) {

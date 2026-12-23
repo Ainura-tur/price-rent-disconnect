@@ -4,9 +4,11 @@
 # Each draw resamples quarters in blocks of BLOCK consecutive quarters, keeping
 # the five cities in each quarter together (as for Table D.1), then:
 #   1. re-estimates the price, rent and credit local projections (38 moments);
-#   2. re-estimates the dynamic rent equation, giving omega for the draw;
-#   3. re-estimates the model by impulse-response matching, with the full-sample
-#      weights, from the full-sample estimates and the other starts in fit_draw();
+#   2. re-estimates the dynamic rent equation, for the interval of its effective
+#      rate; the model does not use this rate;
+#   3. re-estimates the model by impulse-response matching at the baseline
+#      repricing rate (OMEGA_BASE in 00_setup.R), with the full-sample weights,
+#      from the full-sample estimates and the other starts in fit_draw();
 #   4. recomputes the model impulse responses, the decomposition of the
 #      twelve-quarter wedge, and the counterfactual tightening.
 #
@@ -66,6 +68,7 @@ if (length(args) == 3) {
 
 L <- function(x, k = 1) dplyr::lag(x, k)
 H <- 12; TT <- 200; VARPI <- 0.99; DELTA_K <- 0.01; SIGMA <- 0.1006; J0 <- 8
+OMEGA <- OMEGA_BASE   # repricing rate from tenancy data, as in 04_model_matching.R
 
 # ---- Panel with all leads and lags (built once, cached) ------------------------
 cache <- file.path(OUTDIR, "boot_panel.rds")
@@ -119,7 +122,7 @@ moments <- function(rows) {
   r <- sapply(0:H, function(h) lp1("yr", "dr", h))
   cr <- sapply(1:H, function(h) lp1("yc", "dp", h))
   b <- within_coef(dd$dr, as.matrix(dd[, c("dr_l1", "gap_l1", "tight_l1", "dw", "dn")]), g)
-  list(m = c(p, r, cr), omega = 1 - b[1])
+  list(m = c(p, r, cr), omega_rent_equation = 1 - unname(b[1]))
 }
 
 # ---- Model (as in 04_model_matching.R) -----------------------------------------
@@ -211,17 +214,17 @@ one_draw <- function(b) {
   qsel <- unlist(lapply(starts, function(a) qs[a:(a + BLOCK - 1)]))[1:nq]
   rows <- unlist(lapply(qsel, function(q) which(d$qid == q)))
   mo <- moments(rows)
-  f <- fit_draw(mo$m, mo$omega)
+  f <- fit_draw(mo$m, OMEGA)
   th <- f$par
-  mi <- model_irf(th, mo$omega)
+  mi <- model_irf(th, OMEGA)
   wedge <- function(mm) mm$p[13] - mm$r[13]
   w0 <- wedge(mi)
-  w_om <- wedge(model_irf(th, 1)); w_ka <- wedge(model_irf(th, mo$omega, kappa = 1))
-  c(setNames(th, pn), omega = mo$omega, objective = f$value,
+  w_om <- wedge(model_irf(th, 1)); w_ka <- wedge(model_irf(th, OMEGA, kappa = 1))
+  c(setNames(th, pn), omega_rent_equation = mo$omega_rent_equation, objective = f$value,
     share_tenure = 1 - w_ka / w0, share_lease = 1 - w_om / w0, wedge12 = w0,
     rent_price_12 = mi$r[13] / mi$p[13],
     setNames(mi$p, paste0("mp", 0:H)), setNames(mi$r, paste0("mr", 0:H)),
-    setNames(counterfactual(th, mo$omega), c(paste0("cfp", 0:28), paste0("cfr", 0:28))),
+    setNames(counterfactual(th, OMEGA), c(paste0("cfp", 0:28), paste0("cfr", 0:28))),
     setNames(mo$m, paste0("data", seq_along(mo$m))))
 }
 

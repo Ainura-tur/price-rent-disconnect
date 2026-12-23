@@ -22,15 +22,15 @@
 #          at zero anyway.
 # The base reproduces output/sa_C_lp.csv. Each variant is written in that
 # file's format and passed to 04_model_matching.R (LP_FILE, OUT_TAG), which
-# re-estimates all seven parameters with omega fixed at the dynamic rent
-# equation's estimate, as in the paper.
+# re-estimates all seven parameters at the baseline repricing rate, as in the
+# paper.
 #
 # A fourth run, tight_chi0, fits the tightness targets with the supply response
-# chi held at 0 (FIX_CHI in 04). With chi free, the fit pushes chi to 0.044,
-# near its bound of 0.05, to bend rents down after h = 8. In these targets that
+# chi held at 0 (FIX_CHI in 04). With chi free, the fit pushes chi to its
+# bound of 0.05, to bend rents down after h = 8. In these targets that
 # fall should not reflect extra completions, because the control holds the
 # ratio of migration to completions fixed over the window. The free chi barely
-# improves the fit (distance 7.78 against 8.52) but makes the counterfactual
+# improves the fit (distance 10.89 against 12.39) but makes the counterfactual
 # tightening raise rents above baseline for decades (04e_chi_check.R).
 # No bootstrap here: the intervals in Table 8 come from 05_bootstrap.R.
 #
@@ -252,8 +252,7 @@ wide <- function(x) x |> mutate(across(where(is.numeric), ~ round(.x, 4))) |>
 sink(file.path(OUTDIR, "window_matching_summary.txt"), split = TRUE)
 cat("04e_window_matching.R, run", format(Sys.time(), "%Y-%m-%d %H:%M"), "\n")
 cat(chk_txt, "\n")
-cat(sprintf("Shock %.4f log points; omega fixed at %.3f (output/sa_B_omega.csv)\n", sd_sh,
-            read.csv(file.path(OUTDIR, "sa_B_omega.csv"))$omega))
+cat(sprintf("Shock %.4f log points; omega fixed at %.3f (OMEGA_BASE in 00_setup.R)\n", sd_sh, OMEGA_BASE))
 cat("\n== Targets at h = 0, 4, 8, 12 (log points; Driscoll-Kraay s.e.) ==\n")
 print(lp_all |> filter(h %in% c(0, 4, 8, 12)) |>
         transmute(variant, outcome = sub(", baseline", "", spec), h, beta = round(beta, 4), se = round(se, 4)) |>

@@ -6,9 +6,10 @@
 # Equation 5, r_t = (1 - omega) r_{t-1} + omega r*_t. For the four cities with
 # bond data (Sydney, Melbourne, Brisbane, Adelaide; Perth publishes none) this
 # script asks whether CPI rents follow new-lease rents as Equation 5 says, and
-# how fast. The paper keeps omega = 0.35 from the dynamic rent equation
-# (Table 5, 90 percent interval [0.244, 0.658]); these tests report the direct
-# estimate beside it.
+# how fast. The dynamic rent equation (02c) gives an effective rate of
+# omega = 0.35 from CPI rents alone, with a 90 percent interval of
+# [0.244, 0.658]; these tests report the direct estimate beside it. The model's
+# baseline is 0.14, from tenancy data (OMEGA_BASE in 00_setup.R).
 #
 #   N1  Equation 17, Delta r_t = (1 - omega) Delta r_{t-1} + omega Delta r*_t,
 #       with observed new-lease growth: pooled within OLS, unrestricted and
@@ -59,8 +60,8 @@ lag       <- dplyr::lag
 
 CLEAN_REV <- "clean_rev"                  # where 01b_new_lease_rents.R writes
 NL_CITIES <- c("Sydney", "Melbourne", "Brisbane", "Adelaide")
-OMEGA_T5  <- 0.35                          # Table 5 (fixed in estimation)
-OMEGA_CI  <- c(0.244, 0.658)               # Table 5, 90 percent bootstrap interval
+OMEGA_T5  <- 0.35                          # effective rate from the dynamic rent equation (02c)
+OMEGA_CI  <- c(0.244, 0.658)               # its 90 percent bootstrap interval (05b)
 LP_H      <- 12                            # Equation 22 horizons 0..LP_H
 LP_LAGS   <- 4                             # Equation 22 control lags
 BOOT_B     <- 399                          # bootstrap draws for N7 (0 skips N7)

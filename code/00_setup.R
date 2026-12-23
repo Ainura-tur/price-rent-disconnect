@@ -47,6 +47,16 @@ IDMAP_6416 <- c(A83728383L="Sydney", A83728392R="Melbourne", A83728401F="Brisban
 CITY_COLS <- c(Sydney="#c0392b", Melbourne="#2c3e50", Brisbane="#16a085",
                Adelaide="#8e44ad", Perth="#e67e22")
 
+# ---- The model's repricing rate ---------------------------------------------
+# omega: the share of leases that reprice to the market rent in a quarter. The
+# baseline comes from tenancy data. Hanmer and Marquardt (2023) imply a rate of
+# 12.4 to 15.1 percent before the pandemic (02i_tenancy_repricing.R, first
+# reading), and the midpoint rounds to 14 percent; 02i stops if it no longer
+# does. The dynamic rent equation gives a faster effective rate, 0.35
+# (output/sa_B_omega.csv, from 02c_sa_additions.R). 04_model_matching.R also fits
+# the model at that rate, for comparison.
+OMEGA_BASE <- 0.14
+
 # ---- Modern-API source files (centralised for the quarterly refresh) --------
 # The three API-dataflow CSVs added after the original nine-script pipeline.
 # Kept here so a data refresh updates filenames in one place. All are read in

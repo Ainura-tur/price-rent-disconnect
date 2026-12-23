@@ -17,6 +17,9 @@
 #   4. Does the answer still favour slow adjustment? The script compares each
 #      reading with the rates that the held-out test (Table 5) rejects.
 #
+# The rounded midpoint of the first reading is the model's baseline repricing rate,
+# OMEGA_BASE in 00_setup.R. The script checks that the two agree.
+#
 # Method. With a constant probability in every quarter,
 #   turnover  = 1 - (1 - monthly turnover)^3
 #   changes   = 1 - (1 - share of rents that changed over the year)^(1/4)
@@ -180,7 +183,19 @@ if (nrow(test)) {
 cat(sprintf(paste0("  5. Early 2023: %s for every property and %s for\n",
                    "     existing tenants, the paper's \"around one-third\".\n"),
             pick(1, "Early 2023"), pick(2, "Early 2023")))
+mid <- mean(c(b$rate_low[1], b$rate_high[1]))
+cat(sprintf(paste0("  6. The model's baseline: the midpoint of the first reading is %s percent, which rounds to\n",
+                   "     %s percent (OMEGA_BASE in 00_setup.R).\n"), pct(mid), pct(round(mid, 2), 0)))
 sink()
+
+# The baseline in 00_setup.R must be this rounded midpoint.
+if (file.exists(file.path("code", "00_setup.R"))) {
+  setup <- new.env()
+  source(file.path("code", "00_setup.R"), local = setup)
+  if (abs(round(mid, 2) - setup$OMEGA_BASE) > 1e-9)
+    stop(sprintf("OMEGA_BASE in 00_setup.R is %.2f, but the midpoint of the first reading rounds to %.2f",
+                 setup$OMEGA_BASE, round(mid, 2)), call. = FALSE)
+}
 
 # Checks on the typed values. They stop the script if an edit breaks them.
 stopifnot(

@@ -8,8 +8,8 @@
 #       kappa only where eta is above zero: without a tenure response, kappa has
 #       no effect, and where the search leaves it depends on the computer.
 #   D3  Convergence. Restarts the search from each draw's solution, with that
-#       draw's targets and omega, and reports how far the distance falls. A
-#       converged fit cannot improve.
+#       draw's targets, and reports how far the distance falls. A converged fit
+#       cannot improve.
 #   D4  Starting values. Fits the full sample from the ten fixed starting points
 #       that every bootstrap draw uses and from N_RANDOM random points within the
 #       bounds. Then starts every draw from the full-sample estimates alone and
@@ -52,7 +52,6 @@ first <- range_of(f, 1); last <- range_of(f, 2)
 if (first[1] != 1 || any(first[-1] != last[-length(last)] + 1))
   stop("The boot_b8 files overlap or leave a gap: ", paste(basename(f), collapse = ", "), call. = FALSE)
 B <- do.call(rbind, lapply(f, readRDS))
-colnames(B)[colnames(B) == "omega.dr_l1"] <- "omega"
 
 # ---- D1. Fits --------------------------------------------------------------------
 requested <- max(last); fits <- nrow(B); needed <- ceiling(MIN_SHARE * requested)
@@ -82,7 +81,7 @@ M_FULL <- m_data
 refit <- function(i, start) {
   on.exit(m_data <<- M_FULL)
   m_data <<- B[i, paste0("data", seq_along(M_FULL))]
-  g <- tryCatch(fit_ls(start, J0, omega = B[i, "omega"]), error = function(e) NULL)
+  g <- tryCatch(fit_ls(start, J0), error = function(e) NULL)
   if (is.null(g)) rep(NA_real_, 8) else c(g$value, g$par)
 }
 again <- do.call(rbind, mclapply(seq_len(fits), function(i) refit(i, B[i, pn]), mc.cores = CORES))

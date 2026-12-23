@@ -8,7 +8,12 @@
 #   M4  State dependence: the model's predicted credit x cash-rate interaction
 #       against the estimate and its confidence interval.
 #
-# Reads:  output/sa_C_lp.csv (from 02c_sa_additions.R), panel, lending
+# The repricing rate omega is not estimated here. It is OMEGA_BASE in 00_setup.R,
+# from tenancy data. model_omega.csv sets the fit at that rate beside the fit at the
+# faster effective rate that the dynamic rent equation gives.
+#
+# Reads:  output/sa_C_lp.csv and output/sa_B_omega.csv (from 02c_sa_additions.R),
+#         panel, lending
 # Writes: output/model_*.csv, output/model_*.txt, output/fig_model_fit.png,
 #         output/fig_model_counterfactual.png
 #
@@ -46,7 +51,8 @@ if (length(missing_in)) stop("Cannot find ", paste(missing_in, collapse = " and 
 set.seed(20261030)
 H  <- 12
 TT <- 200            # simulation length for the forward-looking price
-OMEGA  <- read_csv(file.path(OUTDIR, "sa_B_omega.csv"), show_col_types = FALSE)$omega   # repricing rate from the dynamic rent equation (02c)
+OMEGA  <- OMEGA_BASE # repricing rate from tenancy data (00_setup.R)
+OMEGA_RE <- read_csv(file.path(OUTDIR, "sa_B_omega.csv"), show_col_types = FALSE)$omega   # effective rate from the dynamic rent equation (02c), for comparison
 VARPI  <- 0.99       # weight on next quarter's price (gross yield ~1% a quarter)
 DELTA_K <- 0.01      # decay of a deviation in the rental stock, per quarter
 SIGMA  <- 0.1006     # one standard deviation of SA investor-credit growth
@@ -260,6 +266,14 @@ f_t1 <- {
   free <- setdiff(FREE, 4)
   fit_best(fix_starts(lapply(c(basins(th), lapply(1:8, function(i) rand_start())), replace, 4, 1)), J0, free = free) }
 cat(sprintf("Re-estimated with theta = 1: objective %.2f (against %.2f)\n", f_t1$value, f0$value))
+# The same targets at the effective rate from the dynamic rent equation. The starts
+# are the fixed points of basins(), so this fit does not use up random numbers.
+f_re <- fit_best(fix_starts(basins(th)), J0, omega = OMEGA_RE, free = FREE)
+rates <- data.frame(source = c("tenancy data (baseline)", "dynamic rent equation"),
+                    omega = c(OMEGA, OMEGA_RE), distance = c(f0$value, f_re$value),
+                    rbind(th, setNames(f_re$par, pn)), row.names = NULL)
+cat("\n== The fit at the baseline rate and at the rent equation's rate ==\n"); print(rates, digits = 3, row.names = FALSE)
+write_csv(rates, outf("model_omega.csv"))
 cat("\n== M2 decomposition (rent responses and wedge) ==\n"); print(M2, digits = 3)
 write_csv(M2, outf("model_decomposition.csv"))
 

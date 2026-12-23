@@ -3,9 +3,9 @@
 #
 # 04e_window_matching.R fits the model to projections that control for tightness
 # or migration over the outcome window. With tightness, the supply response chi
-# goes to 0.044, close to its bound of 0.05. With the rental stock decaying at
+# goes to its bound of 0.05. With the rental stock decaying at
 # DELTA_K = 0.01 a quarter, that implies a long-run rent elasticity to a
-# permanent price rise of eta - chi/DELTA_K, about -4, and the counterfactual
+# permanent price rise of eta - chi/DELTA_K, about -4.5, and the counterfactual
 # tightening then lifts rents above baseline for decades.
 #
 # This script refits each window version with chi fixed at 0 and compares the

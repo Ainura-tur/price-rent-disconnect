@@ -226,7 +226,8 @@ def archive_check(root, panel, shock, official):
     expected_se = archive[['price_se','nl_se','cpi_se']].to_numpy()
     np.testing.assert_allclose(p[:, :, 0], expected, atol=2e-9, rtol=0)
     np.testing.assert_allclose(p[:, :, 1], expected_se, atol=2e-9, rtol=0)
-    omega = pd.read_csv(root/'output/sa_B_omega.csv').omega.iloc[0]
+    baseline = pd.read_csv(root/'output/model_omega.csv').iloc[0]   # the baseline repricing rate and its distance
+    omega = baseline.omega
     expected = pd.read_csv(root/'output/model_fit.csv').model.to_numpy()
     calculated = moment(model(official, omega, .1006))
     np.testing.assert_allclose(calculated, expected, atol=2e-9, rtol=0)
@@ -241,8 +242,8 @@ def archive_check(root, panel, shock, official):
     se = np.r_[rows[0].se, rows[1].se, rows[2].loc[rows[2].h >= 1,'se']]
     benchmark, distance = estimate(target, se, omega, .1006, official)
     np.testing.assert_allclose(benchmark, official, atol=1e-4, rtol=0)
-    np.testing.assert_allclose(distance, 11.3946980374, atol=1e-6, rtol=0)
-    print(f'Archive verified: all 39 response estimates and DK errors, fitted paths, and distance {distance:.8f}. Shock {shock:.9f}.', flush=True)
+    np.testing.assert_allclose(distance, baseline.distance, atol=1e-6, rtol=0)
+    print(f'Archive verified: all 39 response estimates and DK errors, fitted paths at omega = {omega}, and distance {distance:.8f}. Shock {shock:.9f}.', flush=True)
 
 
 def run(root, output, workers, draws):

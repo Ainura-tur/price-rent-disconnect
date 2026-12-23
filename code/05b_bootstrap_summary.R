@@ -48,10 +48,12 @@ cfact <- read_csv(file.path(OUTDIR, "model_counterfactual.csv"), show_col_types 
 dec   <- read_csv(file.path(OUTDIR, "model_decomposition.csv"), show_col_types = FALSE)
 
 pn <- c("eps", "rho_g", "rho_d", "theta", "kappa", "eta", "chi")
-derived <- c("omega", "share_tenure", "share_lease", "wedge12", "rent_price_12", "mr4", "mr8", "mr12")
+# omega_rent_equation is the effective rate from the dynamic rent equation. The model
+# uses the baseline repricing rate, which has no interval.
+derived <- c("omega_rent_equation", "share_tenure", "share_lease", "wedge12", "rent_price_12", "mr4", "mr8", "mr12")
 rent_at <- function(h) fit$model[fit$outcome == "Rent" & fit$h == h]
 point <- c(setNames(est$estimate, pn),
-           omega = read_csv(file.path(OUTDIR, "sa_B_omega.csv"), show_col_types = FALSE)$omega,
+           omega_rent_equation = read_csv(file.path(OUTDIR, "sa_B_omega.csv"), show_col_types = FALSE)$omega,
            share_tenure = 1 - dec$wedge12[grepl("Tenure", dec$case)] / dec$wedge12[dec$case == "Estimated model"],
            share_lease  = 1 - dec$wedge12[grepl("Leases", dec$case)] / dec$wedge12[dec$case == "Estimated model"],
            wedge12 = dec$wedge12[dec$case == "Estimated model"],
@@ -60,7 +62,6 @@ point <- c(setNames(est$estimate, pn),
 
 summ <- bind_rows(lapply(c(4, 8, 12), function(bl) {
   B <- load_block(bl); if (is.null(B)) return(NULL)
-  colnames(B)[colnames(B) == "omega.dr_l1"] <- "omega"
   bind_rows(lapply(c(pn, derived), function(v) {
     x <- B[, v]; qq <- q90(x)
     data.frame(block = bl, draws = nrow(B), quantity = v, point = unname(point[v]),

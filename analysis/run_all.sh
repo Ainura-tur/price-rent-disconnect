@@ -27,7 +27,7 @@ echo "== Section 5, Section 8.4, Table 5"
 $PY analysis/run_matched_validation.py . results --draws 399 --workers "$W"
 
 echo "== Table 5, Table S2.4 and the interval for omega in Table S2.2: the held-out test at each repricing rate"
-for o in est 0.35 0.29 0.25 0.16 0.10 0.07; do
+for o in est 0.35 0.29 0.25 0.16 0.14 0.10 0.07; do
   $PY analysis/run_omega_variants.py . results --omega "$o" --workers "$W"
 done
 
