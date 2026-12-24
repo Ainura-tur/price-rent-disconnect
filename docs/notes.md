@@ -373,7 +373,12 @@ were Table 1 until version 70, are now Table 2.
     `S-2026-12-24`.
   - Table S2.7 gains April 2025, and Tables 5 and S2.4 call the response of new-lease rents "estimated", not
     "observed". `check_tables.ipynb` reads both.
-  - `reproduce.sh` is new. It runs every step of the final run with one command.
+  - `reproduce.sh` is new. It runs every step of the final run with one command. Its test started from a fresh clone of commit
+    `f1aa4c3`. To save time, the outputs of the R stages and the saved draws of `bootstrap_precision.ipynb` came from the
+    final run; every other step ran in full. The command ended without an error, and all 561 numbers in the tables matched.
+    Of the 68 files in `results/`, 61 came back identical and seven within 2e-13.
+  - From an unpacked copy of the archive for the release, stages 01, 04 and 05b and the second program for Table 1 gave the
+    files of the final run again, byte for byte.
   - Versions 82 and 83 change words only. Section 9.1 says that the authors chose the 14 percent rate after they had run the
     held-out test at other rates, and the text states the condition of complete pass-through wherever it reads that test.
     Section 9 says that the forecasting gains are historical and concentrated in 2020–2025.
