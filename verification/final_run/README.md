@@ -63,8 +63,8 @@ indices in Section 3 and S2, the upper panel of Table S2.5, and the postcode res
 | `log_02i_2026-12-24.txt` | the later run of `02i_tenancy_repricing.R` |
 | `environment.txt` | computer, R packages and Python packages |
 | `table_sources/` | copies of the files in `output/` behind Tables 3, 4 and S2.7, the sample sizes in Table S2.2, the row for 0.19 in Table S2.8, the five-city column of Table S9.1, the lines of Figures 3 and 4, and the growth since 2012 in the Introduction |
-| `SHA256SUMS.txt` | hash of every file in the archive `final_run_2026-12-24.zip` |
+| `SHA256SUMS.txt` | hash of every file that the run wrote to `output/`, `logs/` and `results/`, with the later files of `02i` |
 
 The sources of Tables 1, 2, 5 and S2.4 are in `results/`, as this run wrote them. The archive in the release for the tag
-`submission-1` holds everything the run wrote to `output/`, `logs/` and `results/`, with the later files of `02i`. The main
-README gives its hash. To check its files, unpack it in an empty folder and run `sha256sum -c SHA256SUMS.txt`.
+`submission-1` holds this repository with the folders `output/` and `logs/` of the run. To check the 507 files that the run
+wrote, unpack the archive and run `sha256sum -c verification/final_run/SHA256SUMS.txt` in its folder.
