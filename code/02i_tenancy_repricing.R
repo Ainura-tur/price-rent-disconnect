@@ -2,13 +2,14 @@
 # 02i_tenancy_repricing.R -- the lease-repricing rate implied by tenancy data
 #
 # Section 8.4 says that tenancy data imply a quarterly lease-repricing rate of
-# about 12 to 15 percent before the pandemic and around one-third in early 2023.
-# This script rebuilds both figures and asks four questions:
+# about 12 to 15 percent before the pandemic, around one-third in early 2023, and
+# 31 to 41 percent from February 2023 to April 2025. This script rebuilds these
+# figures and asks four questions:
 #
-#   1. Whose rent increases? The article's text gives "around one-quarter" a
-#      year before the pandemic for every property, with new or existing
-#      tenants. Figure 11 gives existing tenants. Does the choice matter?
-#   2. Is a reset at a change of tenant counted twice? The article does not
+#   1. Whose rent increases? The text of the 2023 article gives "around
+#      one-quarter" a year before the pandemic for every property, with new or
+#      existing tenants. Figure 11 gives existing tenants. Does the choice matter?
+#   2. Is a reset at a change of tenant counted twice? The articles do not
 #      define "existing tenants". If it means no change of tenant in that month,
 #      some of them moved in earlier in the year, and turnover already counts
 #      that reset. Readings 3 and 5 take those tenants out.
@@ -26,17 +27,24 @@
 #   changes   = 1 - (1 - share of rents that changed over the year)^(1/4)
 #   repricing = 1 - (1 - turnover) * (1 - changes)
 #
-# Source: Hanmer and Marquardt (2023), "New insights into the rental market".
+# Sources: Hanmer and Marquardt (2023), "New insights into the rental market".
 #         The RBA published it in the Bulletin of June 2023. The ABS published
 #         it on 24 April 2023 with the data behind Figures 5, 10 and 11:
 #         https://www.abs.gov.au/statistics/detailed-methodology-information/
 #         information-papers/new-insights-rental-market
+#         ABS (2025), "Latest insights into the rental market", 28 May 2025,
+#         extends Figures 10 and 11 to April 2025 (its tables "Annual rent
+#         changes", new and existing tenants). In every month used here that both
+#         articles cover, the two give the same values:
+#         https://www.abs.gov.au/articles/latest-insights-rental-market
 #         The values below are typed from those tables, so no data file is
 #         needed. Figures 10 and 11 cover private rentals in the capital
-#         cities, weighted by expenditure; turnover is national.
+#         cities, weighted by expenditure; turnover is national. The 2025 article
+#         again puts turnover at "around 2-3 per cent" a month.
 #         Question 4 reads results/matched_prediction_omega_*.csv when present.
-# Writes: tenancy_repricing.csv and tenancy_repricing.txt, in output/ when that
-#         folder exists and otherwise in the working folder.
+# Writes: tenancy_repricing.csv, tenancy_repricing_monthly.csv and
+#         tenancy_repricing.txt, in output/ when that folder exists and otherwise
+#         in the working folder.
 # Usage:  Rscript code/02i_tenancy_repricing.R      (from the repository root)
 #         Rscript 02i_tenancy_repricing.R           (on its own, anywhere)
 # =============================================================================
@@ -78,13 +86,28 @@ g <- data.frame(
   nw_rise = c(33.2, 32.6, 34.7, 35.2, 36.1, 37.4, 37.1, 39.5, 44.0))
 before <- as.list(colMeans(g[, -1]) / 100)
 
-# Existing tenants in February 2023. For tenants who moved in earlier in that
-# year, the mean of Figure 10 over March 2022 to January 2023.
-nw23 <- data.frame(
+# Existing tenants, February 2023 to April 2025 (ABS 2025).
+later <- data.frame(
+  month   = format(seq(as.Date("2023-02-01"), as.Date("2025-04-01"), by = "month"), "%Y-%m"),
+  ex_fall = c(1.6, 1.3, 1.2, 1.2, 1.1, 0.9, 0.9, 0.9, 1.0, 0.9, 0.9, 1.0, 1.0, 1.1,
+              1.2, 1.2, 1.2, 1.3, 1.3, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.3, 2.5),
+  ex_none = c(26.8, 24.8, 22.7, 21.0, 20.0, 18.9, 18.5, 17.7, 17.0, 16.7, 17.1, 17.3, 17.2, 17.4,
+              17.4, 17.4, 17.8, 18.1, 18.5, 18.9, 19.0, 19.4, 20.0, 21.1, 22.1, 23.4, 24.9),
+  ex_rise = c(71.6, 73.8, 76.1, 77.9, 78.9, 80.1, 80.5, 81.4, 82.1, 82.3, 82.0, 81.7, 81.7, 81.5,
+              81.4, 81.4, 80.9, 80.6, 80.3, 79.8, 79.5, 79.2, 78.4, 77.1, 75.9, 74.3, 72.6))
+
+# New tenants in the 11 months before February 2023 and before April 2025. Their
+# means stand for tenants who moved in earlier in the year.
+nw23 <- data.frame(                                     # March 2022 to January 2023
+  fall = c(9.9, 8.2, 7.3, 5.6, 5.3, 5.1, 4.3, 3.7, 2.9, 2.6, 2.1),
   none = c(14.3, 21.1, 11.3, 10.6, 10.0, 7.5, 11.0, 6.8, 6.3, 4.7, 5.7),
   rise = c(75.7, 70.7, 81.4, 83.9, 84.7, 87.4, 84.7, 89.5, 90.8, 92.7, 92.2))
-early2023 <- list(ex_fall = 0.016, ex_none = 0.268, ex_rise = 0.716,
-                  nw_none = mean(nw23$none) / 100, nw_rise = mean(nw23$rise) / 100)
+nw25 <- data.frame(                                     # May 2024 to March 2025
+  fall = c(3.3, 3.8, 4.0, 4.6, 4.8, 5.6, 6.1, 7.5, 6.4, 6.0, 6.4),
+  none = c(6.5, 7.2, 7.9, 7.0, 6.8, 7.8, 9.2, 10.1, 10.4, 10.7, 9.9),
+  rise = c(90.2, 88.9, 88.0, 88.4, 88.4, 86.6, 84.7, 82.5, 83.2, 83.3, 83.7))
+one_month <- function(when, movers) c(as.list(later[later$month == when, -1] / 100),
+                                      nw_none = mean(movers$none) / 100, nw_rise = mean(movers$rise) / 100)
 
 # ---- Rates -------------------------------------------------------------------
 
@@ -100,7 +123,8 @@ stayers <- function(share_existing, share_new, m) {
   (share_existing - moved * share_new) / (1 - moved)
 }
 
-rows <- function(period, x, all_share) {
+# The 2025 article gives no share for every property, so April 2025 has no first reading.
+rows <- function(period, x, all_share = NULL) {
   one <- function(reading, share, note) {
     r <- repricing(m, share)
     data.frame(period, reading, share = share[["mean"]], rate_low = r[["low"]],
@@ -108,8 +132,8 @@ rows <- function(period, x, all_share) {
   }
   same <- function(s) c(low = s, mean = s, high = s)
   bind_rows(
-    one("1. Rises, every property (article's text)", same(all_share),
-        "the paper's figures"),
+    if (!is.null(all_share)) one("1. Rises, every property (article's text)", same(all_share),
+                                 "the paper's figures"),
     one("2. Rises, existing tenants (Figure 11)", same(x$ex_rise),
         "\"continuing tenants\""),
     one("3. Rises, tenants who stayed all year", stayers(x$ex_rise, x$nw_rise, m),
@@ -121,8 +145,15 @@ rows <- function(period, x, all_share) {
         "falls too, each reset once"))
 }
 tab <- bind_rows(rows("Before the pandemic", before, text_all[["before"]]),
-                 rows("Early 2023", early2023, text_all[["early2023"]]))
+                 rows("February 2023", one_month("2023-02", nw23), text_all[["early2023"]]),
+                 rows("April 2025", one_month("2025-04", nw25)))
 b <- tab |> filter(period == "Before the pandemic")
+
+# Reading 2 in every month from February 2023 to April 2025
+monthly <- later |> mutate(share = ex_rise / 100, rate_low = repricing(m[["low"]], share),
+                           rate_high = repricing(m[["high"]], share)) |>
+  select(month, share, rate_low, rate_high)
+peak <- monthly |> slice(which.max(share))
 
 # ---- The held-out test (Table 5) ---------------------------------------------
 
@@ -142,7 +173,7 @@ pick <- function(k, p = "Before the pandemic") {
 }
 
 sink(file.path(OUT, "tenancy_repricing.txt"), split = TRUE)
-cat("02i_tenancy_repricing.R: quarterly lease-repricing rate implied by Hanmer and Marquardt (2023)\n\n")
+cat("02i_tenancy_repricing.R: quarterly lease-repricing rate implied by Hanmer and Marquardt (2023) and ABS (2025)\n\n")
 cat(sprintf(paste0("Turnover of %s to %s percent a month is %s to %s percent a quarter. The mean before the\n",
                    "pandemic, %s percent a month, is %s percent a quarter.\n\n"),
             pct(m[["low"]], 0), pct(m[["high"]], 0), pct(quarterly_turnover(m[["low"]])),
@@ -184,9 +215,14 @@ if (nrow(test)) {
               else ""))
   if (max(b$rate_high) >= low) warning("A reading reaches a rejected rate: check the text of Section 8.4.")
 } else cat("  4. Slow adjustment: results/ not found here, so the comparison with Table 5 was skipped.\n")
-cat(sprintf(paste0("  5. Early 2023: %s for every property and %s for\n",
+cat(sprintf(paste0("  5. February 2023: %s for every property and %s for\n",
                    "     existing tenants, the paper's \"around one-third\".\n"),
-            pick(1, "Early 2023"), pick(2, "Early 2023")))
+            pick(1, "February 2023"), pick(2, "February 2023")))
+cat(sprintf(paste0("     February 2023 to April 2025, existing tenants with a rise: %s to %s percent of tenants, or\n",
+                   "     %s to %s percent of leases a quarter. The share is highest in %s, at %s percent,\n",
+                   "     which gives %s to %s percent. April 2025 gives %s.\n"),
+            pct(min(monthly$share)), pct(max(monthly$share)), pct(min(monthly$rate_low)), pct(max(monthly$rate_high)),
+            peak$month, pct(peak$share), pct(peak$rate_low), pct(peak$rate_high), pick(2, "April 2025")))
 mid <- mean(c(b$rate_low[1], b$rate_high[1]))
 cat(sprintf(paste0("  6. The model's baseline: the midpoint of the first reading is %s percent, which rounds to\n",
                    "     %s percent (OMEGA_BASE in 00_setup.R).\n"), pct(mid), pct(round(mid, 2), 0)))
@@ -205,8 +241,12 @@ if (file.exists(file.path("code", "00_setup.R"))) {
 stopifnot(
   abs(g$ex_fall + g$ex_none + g$ex_rise - 100) < 0.25,
   abs(g$nw_fall + g$nw_none + g$nw_rise - 100) < 0.25,
+  nrow(later) == 27, abs(later$ex_fall + later$ex_none + later$ex_rise - 100) < 0.25,
+  nrow(nw23) == 11, abs(nw23$fall + nw23$none + nw23$rise - 100) < 0.25,
+  nrow(nw25) == 11, abs(nw25$fall + nw25$none + nw25$rise - 100) < 0.25,
   # The two groups should average to the text's "around one-quarter".
   abs(m[["mean"]] * before$nw_rise + (1 - m[["mean"]]) * before$ex_rise - text_all[["before"]]) < 0.03)
 
 write.csv(tab, file.path(OUT, "tenancy_repricing.csv"), row.names = FALSE)
-cat("\nWrote", file.path(OUT, "tenancy_repricing.txt"), "and tenancy_repricing.csv\n")
+write.csv(monthly, file.path(OUT, "tenancy_repricing_monthly.csv"), row.names = FALSE)
+cat("\nWrote", file.path(OUT, "tenancy_repricing.txt"), "tenancy_repricing.csv and tenancy_repricing_monthly.csv\n")
