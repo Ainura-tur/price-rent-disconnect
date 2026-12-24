@@ -1,30 +1,24 @@
-== analysis/first_year_split.ipynb
-2026-12-22 14:34:53 AEDT
-979c87e0c6e49d30b87b629de09b58a7bda09a7e
-exit status: 0
-2026-12-22 14:44:41 AEDT
-
-== analysis/bootstrap_precision.ipynb, first part
-2026-12-22 15:19:17 AEDT
-979c87e0c6e49d30b87b629de09b58a7bda09a7e
-2026-12-22 15:19:17 AEDT
+2026-12-23 14:55:08 AEDT
+36981f27b8c38fe0292a873076b855407f0ad3b3
 == analysis/bootstrap_precision.ipynb
--- stopped by a two-hour time limit; 30 of 170 results saved in output/bootstrap_precision/
--- 17:30 to 17:57: the other 140 results, computed with the notebook's own functions and saved in the same folder
 
-2026-12-22 17:57:29 AEDT
-== analysis/bootstrap_precision.ipynb, from the parts saved in output/bootstrap_precision/
+2026-12-23 16:29:47 AEDT
+36981f27b8c38fe0292a873076b855407f0ad3b3
+== analysis/bootstrap_precision.ipynb
+
+2026-12-24 11:42:36 AEDT
+36981f27b8c38fe0292a873076b855407f0ad3b3
+== analysis/bootstrap_precision.ipynb
 exit status: 0
-2026-12-22 18:00:24 AEDT
+2026-12-24 11:46:07 AEDT
 
-== the two remaining steps
-2026-12-22 18:00:38 AEDT
-979c87e0c6e49d30b87b629de09b58a7bda09a7e
+2026-12-24 11:46:07 AEDT
+36981f27b8c38fe0292a873076b855407f0ad3b3
 == analysis/run_omega_variants.py . output/draws399 --omega 0.19 --workers 2
-0.19 omega 0.19 theta {'eps': np.float64(0.026086875644697954), 'rho_g': np.float64(0.4873074178177795), 'rho_d': np.float64(0.927562088058555), 'theta': np.float64(0.19807703340775), 'kappa': np.float64(0.11259532521120712), 'eta': np.float64(0.9999999999882272), 'chi': np.float64(0.006095103362068764)} distance 13.702033298773875
+0.19 omega 0.19 theta {'eps': np.float64(0.026086798527660267), 'rho_g': np.float64(0.48730731364943314), 'rho_d': np.float64(0.9275621402085005), 'theta': np.float64(0.19807736480643587), 'kappa': np.float64(0.11259532118910748), 'eta': np.float64(0.9999999999800409), 'chi': np.float64(0.006094958789933269)} distance 13.702033298792433
 0.19 fits 399 zero-prediction share at h8 0.05513784461152882
 exit status: 0
-2026-12-22 18:06:15 AEDT
+2026-12-24 11:48:12 AEDT
 == analysis/run_omega_variants.ipynb
 exit status: 0
-2026-12-22 18:45:01 AEDT
+2026-12-24 12:08:25 AEDT

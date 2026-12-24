@@ -1,0 +1,58 @@
+02i_tenancy_repricing.R, run again on its own after the final run
+2026-12-24 13:09:59 AEDT
+commit 5497fec6bd54d86b53202da4da32927e9a481ad6
+
+02i_tenancy_repricing.R: quarterly lease-repricing rate implied by Hanmer and Marquardt (2023) and ABS (2025)
+
+Turnover of 2 to 3 percent a month is 5.9 to 8.7 percent a quarter. The mean before the
+pandemic, 2.6 percent a month, is 7.7 percent a quarter.
+
+Before the pandemic
+                                                   Changed in  Repriced in     At mean
+  Reading                                          the year    a quarter       turnover  Note
+  1. Rises, every property (article's text)        25.0        12.4 to 15.1    14.1      the paper's figures
+  2. Rises, existing tenants (Figure 11)           26.6        12.9 to 15.5    14.5      "continuing tenants"
+  3. Rises, tenants who stayed all year            23.1        12.1 to 14.4    13.5      each reset counted once
+  4. Rises and falls, existing tenants             39.3        16.9 to 19.4    18.5      counts falls as well
+  5. Rises and falls, tenants who stayed all year  28.4        14.3 to 15.5    15.1      falls too, each reset once
+
+February 2023
+                                                   Changed in  Repriced in     At mean
+  Reading                                          the year    a quarter       turnover  Note
+  1. Rises, every property (article's text)        75.0        33.4 to 35.5    34.7      the paper's figures
+  2. Rises, existing tenants (Figure 11)           71.6        31.3 to 33.4    32.6      "continuing tenants"
+  3. Rises, tenants who stayed all year            67.1        29.4 to 30.5    30.1      each reset counted once
+  4. Rises and falls, existing tenants             73.2        32.3 to 34.3    33.6      counts falls as well
+  5. Rises and falls, tenants who stayed all year  67.5        29.8 to 30.6    30.3      falls too, each reset once
+
+April 2025
+                                                   Changed in  Repriced in     At mean
+  Reading                                          the year    a quarter       turnover  Note
+  2. Rises, existing tenants (Figure 11)           72.6        31.9 to 34.0    33.2      "continuing tenants"
+  3. Rises, tenants who stayed all year            68.0        29.9 to 30.9    30.6      each reset counted once
+  4. Rises and falls, existing tenants             75.1        33.5 to 35.5    34.8      counts falls as well
+  5. Rises and falls, tenants who stayed all year  69.5        30.9 to 31.7    31.4      falls too, each reset once
+
+Answers (before the pandemic unless stated)
+  1. Whose increases: 26.6 percent of existing tenants had a rise, against one-quarter of
+     every property. The rate is 12.9 to 15.5 percent against 12.4 to 15.1 percent, so the
+     choice hardly matters. The paper's 12 to 15 percent matches the figure for every property.
+  2. Counted twice: taking out tenants who moved in during the year gives 12.1 to 14.4 percent.
+  3. Falls: 12.7 percent of existing tenants had a fall. Counting falls gives 16.9 to 19.4 percent,
+     or 14.3 to 15.5 percent once movers are taken out.
+     Across all five readings the rate runs from 12.1 to 19.4 percent.
+  4. Slow adjustment: with the 399 draws of Table 5, the simultaneous band includes zero at
+     7, 10, 14 and 16 percent and excludes it at 25, 29 and 35 percent. Every reading lies below
+     25 percent; reading 4 lies above 16 percent. Table S2.8 adds a rate of 19
+     percent and runs with more draws.
+  5. February 2023: 33.4 to 35.5 percent for every property and 31.3 to 33.4 percent for
+     existing tenants, the paper's "around one-third".
+     February 2023 to April 2025, existing tenants with a rise: 71.6 to 82.3 percent of tenants, or
+     31.3 to 40.8 percent of leases a quarter. The share is highest in 2023-11, at 82.3 percent,
+     which gives 39.0 to 40.8 percent. April 2025 gives 31.9 to 34.0 percent.
+  6. The model's baseline: the midpoint of the first reading is 13.7 percent, which rounds to
+     14 percent (OMEGA_BASE in 00_setup.R).
+
+Wrote output/tenancy_repricing.txt tenancy_repricing.csv and tenancy_repricing_monthly.csv
+exit status: 0
+2026-12-24 13:10:00 AEDT

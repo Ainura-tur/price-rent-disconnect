@@ -12,25 +12,40 @@ rents.
 
 ## Quick start
 
-From the repository root:
+One command, from the repository root, repeats everything that does not need the bond
+data:
+
+```sh
+pip install -r analysis/requirements.txt   # once; Requirements, below, lists the R packages
+sh reproduce.sh                            # about four and a half hours on two cores with OpenBLAS
+```
+
+[`reproduce.sh`](reproduce.sh) runs every R stage with the bootstrap, every script and
+notebook in `analysis/`, and a second program for Table 1. It stops at the first step that
+fails; run it again to resume, because the long bootstraps save their draws.
+`sh reproduce.sh --quick` leaves out the bootstrap of the five-city model and the runs with
+1,999 or 99,999 draws, and takes about an hour and a half.
+
+The R stages write to `output/`. The scripts in `analysis/` write over the files in
+`results/` that the paper uses, so `git diff results` shows any change. If a folder
+`manuscript/` holds the paper's two LaTeX files, the last step compares its tables with the
+outputs.
+
+To run one part alone:
 
 ```sh
 Rscript run_all.R               # every R stage except the bootstrap
 Rscript run_all.R --bootstrap   # also the bootstrap and the Monte Carlo
-pip install -r analysis/requirements.txt
 sh analysis/run_all.sh          # every script in analysis/, after the R stages
 ```
 
-The R stages write to `output/`. The scripts in `analysis/` write over the
-files in `results/` that the paper uses, so `git diff` shows any change.
-Without the bootstrap, the R stages take about 40 minutes on two cores, or about 80
-with stage 3g, which needs the package `ivcrtest`.
 [`docs/notes.md`](docs/notes.md) gives run times, the order of the stages and
 how to add later data.
 
 ## Layout
 
 ```
+reproduce.sh   runs everything, in order
 run_all.R      runs every R stage, in order
 code/          the R stages, 00_setup.R to 06b_new_lease_index_figure.R
 code/extras/   download of the bond reports, two diagnostic plots
@@ -55,7 +70,7 @@ write to `results/`. "Then 06" means that `06_paper_figures.R` redraws the
 figure last. `06_paper_figures.R` and `06b_new_lease_index_figure.R` save each
 figure twice, as a `.png` and as a vector `.pdf`; the paper uses the `.pdf`, and
 its online appendix the `.png`. Comments inside the R stages cite the section and table numbers
-of an earlier draft; this map uses the numbering of version 77 of the paper and
+of an earlier draft; this map uses the numbering of version 82 of the paper and
 of its online appendix. [`verification/register.csv`](verification/register.csv)
 gives the same map by output: for each table, figure and quoted result, the script,
 the file and column it comes from, the rounding, and the run that last checked it.
@@ -79,10 +94,12 @@ Files that begin with `table1_` hold Table 2, which was Table 1 until version 70
 | Section 6, lead correlations | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
 | Table 3, and the test of a unit wage response in Section 8.1 | `02_estimate.R` (columns 1 and 2), `02c_sa_additions.R` (column 3 and Panel B) | `est_rent.txt`, `est_rent_mg.txt`, `sa_B_rent.txt`, `sa_B_omega.csv`; Panel B `sa_B_longrun.csv`; fit `sa_fit.csv` |
 | Figure 3 | `02c_sa_additions.R`, then 06 | `sa_C_lp.csv`, `fig_lp_irf_adjusted.png` |
-| Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
+| Section 8, the model's baseline repricing rate of 14 percent | `00_setup.R` (`OMEGA_BASE`), checked by `02i_tenancy_repricing.R` | `tenancy_repricing.csv`, first row |
+| Table 4, Figure 4 | `04_model_matching.R`; intervals and bands `05_bootstrap.R`, `05b_bootstrap_summary.R`; then 06 | `model_estimates.csv`, `model_omega.csv` (with the fit at the effective rate, in the notes), `model_fit.csv`, `boot_summary.csv`, `fig_model_fit.png` |
+| Section 8, the price-adjustment rate at other repricing rates | `04b_identification.R` | `model_profile_omega.csv` |
 | Section 8.1, fixed-effects bias in the rent equation | `02j_rent_equation_bias.R` | `rent_equation_bias.txt` |
-| Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv`; the column with 1,999 draws and the conditional test result: see Table S2.8 |
-| Section 8.4, lease-repricing rate from tenancy data | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
+| Section 8.4, Table 5 | `analysis/run_matched_validation.py` (estimated ω), `analysis/run_omega_variants.py` (each fixed ω) | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv`, `*_omega_*.csv`; the parameters of the four-city fits are printed; the column with 1,999 draws and the conditional test result: see Table S2.8 |
+| Sections 8, 8.4 and 9.1, lease-repricing rate from tenancy data | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv`; from February 2023, `tenancy_repricing_monthly.csv` |
 | Sections 8.1, 8.4 and 9, long-run pass-through | `02f_new_lease_tests.R` | `new_lease_tests.txt` (N1: instrumented; N6 and N7: fitted to the responses) |
 | Figure A.1 | TikZ code in the paper's LaTeX source | |
 | Appendix B, the extended price series against Sydney's index | `01_build_panel.R` | printed; line 118 of `verification/final_run/log_r_stages.txt` |
@@ -99,11 +116,11 @@ summarises the APRA instruments of Online Appendix S5.
 | Table S2.2 | `02f_new_lease_tests.R` (growth forms, responses); `05b_bootstrap_summary.R` (five cities); `analysis/run_omega_variants.py --omega est` (projection sample) | `new_lease_tests.txt`, `new_lease_boot.csv`, `boot_summary.csv`, `benchmark_bootstrap_omega_est.csv` |
 | Table S2.3 | `analysis/run_lead_correlations.R` | `lead_correlations.csv`, `lead_correlations_filtered.csv` |
 | Figure S2.1 | `02f_new_lease_tests.R`, then 06 | `new_lease_lp.csv`, `fig_new_lease_lp.png` |
-| Figure S2.2, Table S2.4 | `analysis/run_omega_variants.py`, `analysis/figures_2_and_S2_2.ipynb` | `*_omega_est.csv`, `*_omega_0.35.csv`, `*_omega_0.16.csv`, `fig_heldout_omega.png` |
+| Figure S2.2, Table S2.4 | `analysis/run_omega_variants.py`, `analysis/figures_2_and_S2_2.ipynb` | `*_omega_0.14.csv`, `*_omega_0.35.csv` (figure only), `*_omega_est.csv`, `fig_heldout_omega.png` |
 | Table S2.5, upper panel | `01c_sydney_bond_index.R` (needs the NSW bond records) | `sydney_bond/sydney_bond_checks.txt` |
 | Table S2.5, lower panel | `analysis/run_sensitivity.py` | `own_hedonic.csv`, `common_hedonic.csv` |
 | Table S2.6 | `02f_new_lease_tests.R` (N6 and N7) | `new_lease_tests.txt`, `new_lease_boot.csv` |
-| Table S2.7 | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv` |
+| Table S2.7, and the 31 to 41 percent in S2 | `02i_tenancy_repricing.R` | `tenancy_repricing.txt`, `tenancy_repricing.csv`, `tenancy_repricing_monthly.csv` |
 | Table S2.8, the other seeds included | `analysis/bootstrap_precision.ipynb`; also `analysis/run_omega_variants.py` for the columns with 399 and 1,999 draws ([`analysis/README.md`](analysis/README.md) gives the commands) | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` |
 | S2, postcode comparison | `01d_sydney_bond_plots.R` (needs the records) | `sydney_bond/postcode_summary.txt`, `sydney_bond/postcode_changes.csv` |
 | Table S3.1 | `analysis/run_sensitivity.py`; also `02g_pandemic_window_tests.R` | `outcome_specific_pandemic.csv`; `pandemic_tests.txt` |
@@ -186,7 +203,7 @@ Jupyter, and `bootstrap_precision.ipynb` needs Numba.
 
 This section records what produced the numbers in the submitted paper.
 
-**Version.** This record describes version 77 of the paper and of the online
+**Version.** This record describes version 82 of the paper and of the online
 appendix. The manuscript is not in the repository. The hashes below identify its
 source files (`sha256sum FILE`, or `certutil -hashfile FILE SHA256` on Windows), so
 the tag fixes the code and the manuscript together. If a file changes before
@@ -194,21 +211,24 @@ submission, update its hash before tagging.
 
 | Manuscript file | SHA-256 |
 |---|---|
-| `Rental_disconnect77.tex` | `af8817cb9469839d029749c77360174a1439ddd32df448edfd5a66f9d5bc88c9` |
-| `Rental_disconnect77_online.tex` | `db8f99a5319eaf6e3777c59082782c70d8288b2729491055ad4b597f3cd2dd58` |
-| `rent_disconnect_references.bib` | `3e93d170dad7932d22c008a4c4e8db40e9a3a6088b103d77517cb0300be9a812` |
-| `main_crossrefs.tex` | `be6cd1d4847f9121a35437fe50cd8da14d4d7761610e3374e36e46d47bc63fe4` |
-| `online_crossrefs.tex` | `33a96e79f09e2289a35d5e2b67c22e54da65e31e27bb0daa18433268552932a1` |
+| `Rental_disconnect82.tex` | `452311c92a8c94bf242212c23a121ed264c3874e6ea321ba61c42268ad4856df` |
+| `Rental_disconnect82_online.tex` | `52e144981dfea141074b76bf59d29602136fda7338f4c6794dd7623c531471f8` |
+| `rent_disconnect_references.bib` | `5a205586348368f6d3a0e0288ef03a55b588ce508a665e97a16020f6ff471c85` |
+| `main_crossrefs.tex` | `50ab9068fd518d2ba5d4175ca860086a06887a18d8e63caf80a43b22335f32a7` |
+| `online_crossrefs.tex` | `6deb4ba049cb95d40de47886091e2a0f8d1c2f699a00704ccd605441e11bc5b3` |
 
-**Final run.** On 22 December 2026, all the code that does not need the bond data
-ran from commit `979c87e` in a fresh clone.
+**Final run.** On 23 December 2026, all the code that does not need the bond data
+ran from commit `36981f2` in a fresh clone.
 [`verification/final_run/`](verification/final_run/README.md) holds the logs, the
 software versions and the R outputs behind Tables 3 and 4. Every number in Tables 1
-to 5, S2.8 and S3.5 matches the outputs of that run
-([`verification/check_tables.ipynb`](verification/check_tables.ipynb)). Later commits
-change no input data and no estimate. The only scripts that changed later are the two
-figure scripts, which now also save vector files. On the outputs of the final run they
-give the same `.png` files, byte for byte.
+to 5, S2.4, S2.7, S2.8, S3.5 and S9.1 matches the outputs
+([`verification/check_tables.ipynb`](verification/check_tables.ipynb)).
+
+One script ran again after the final run. `02i_tenancy_repricing.R`, which turns published
+tenancy data into repricing rates, now also covers February 2023 to April 2025 and gives the
+last columns of Table S2.7. It ran alone on 24 December. Its earlier results are the same,
+and no other stage reads its output. `reproduce.sh` is newer than the final run too, but it
+only calls the same scripts and notebooks with the same settings.
 
 **Commit.** The tag `submission-1` marks the submitted version. A commit
 cannot contain its own hash, so read it from the tag:
@@ -216,27 +236,36 @@ cannot contain its own hash, so read it from the tag:
 ```sh
 git rev-parse "submission-1^{commit}"                 # the commit
 git ls-tree -r submission-1 results clean_rev         # each archived output, with its hash
-git diff --stat 979c87e submission-1                  # what changed after the final run (no estimate)
+git diff --stat 36981f2 submission-1                  # what changed after the final run
 ```
 
-`output/` and `logs/` are not in the repository. The release for the tag holds
-both, as the final run wrote them. `verification/final_run/SHA256SUMS.txt` lists the
-files of that archive with their hashes.
+`output/` and `logs/` are not in the repository. The release for the tag holds both in one
+archive, as the final run wrote them, with the new files of `02i_tenancy_repricing.R`:
 
-**Software.** The R results in the paper were first computed with R 4.5.2 on
-Windows 11, and the files in `results/` with the Python packages in the second
-column. The third column lists the versions that reproduced them on Linux on
-21 December 2026. The final run used the R versions of the third column and, for
-Python, the versions of the second; `verification/final_run/environment.txt` lists
-every package. [`docs/notes.md`](docs/notes.md) says what each check covered.
-The results of the notebooks, `table1_settings.csv`, `pre2020_comparison.csv` and
-`investor_share_2014.csv` come from the versions in the third column.
+| Archive in the release | SHA-256 |
+|---|---|
+| `final_run_2026-12-24.zip` | `3a6a80b126b7cd4bb0f602eaca679e9526010a5224106b34d954dc5fdb015024` |
 
-| | Results in the paper | Reproduced with |
-|---|---|---|
-| R | 4.5.2 | 4.3.3 |
-| R packages | `sessionInfo()` in the log of the run | dplyr 1.1.4, tidyr 1.3.1, readr 2.1.5, readxl 1.4.3, zoo 1.8.12, purrr 1.0.2, plm 2.6.3, lmtest 0.9.40, sandwich 3.1.0, car 3.1.2, ggplot2 3.4.4 |
-| Python packages | NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, Matplotlib 3.11.2, pyreadr 0.5.9 | Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, pandas 3.0.5, Matplotlib 3.11.2, pyreadr 0.5.9, Numba 0.68.1 |
+`verification/final_run/SHA256SUMS.txt` lists every file in the archive with its hash. To
+check them, unpack the archive in an empty folder and run `sha256sum -c SHA256SUMS.txt`.
+
+**Software.** The files in `results/` and the outputs in the release come from the final
+run, on Ubuntu 24.04 with the versions below. The one exception is
+`results/apra_variants/postcode_event.csv`, which needs the NSW bond records and comes from
+an earlier run. [`verification/final_run/environment.txt`](verification/final_run/environment.txt)
+lists every package.
+
+| | Versions in the final run |
+|---|---|
+| R | 4.3.3, with OpenBLAS 0.3.26 on one thread |
+| R packages | dplyr 1.1.4, tidyr 1.3.1, readr 2.1.5, readxl 1.4.3, zoo 1.8.12, purrr 1.0.2, plm 2.6.3, lmtest 0.9.40, sandwich 3.1.0, car 3.1.2, ggplot2 3.4.4, ivcrtest 0.2.3 |
+| Python | 3.13.18, with NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, Matplotlib 3.11.2, pyreadr 0.5.9 and Numba 0.68.1 |
+
+Earlier runs also used R 4.5.2 on Windows 11, R 4.5.3 on Linux, and Python with NumPy 2.5.3
+and pandas 3.0.5. Where they cover the same results, the printed numbers agree, apart from a
+few that depend on κ, which the data identify only weakly. Those runs used the model's
+earlier baseline rate, so they do not cover the present Table 4.
+[`docs/notes.md`](docs/notes.md) says what each check covered.
 
 **Seeds and draws.** Each script sets its own seed.
 
@@ -263,9 +292,9 @@ percent of its draws, and the scripts stop if fewer give an estimate.
 
 | Results | Draws that give an estimate | File |
 |---|---|---|
-| Table 4 | 399 of 399. A second search from each solution lowers the distance by at most 2e-8. All ten fixed starting points and 144 of 200 random ones reach the minimum of 11.39; the others stop at 13.30 | `output/boot_diagnostics.txt`, `output/boot_starts.csv` |
+| Table 4 | 399 of 399. A second search from each solution lowers the distance by at most 9e-9. All ten fixed starting points and 146 of 200 random ones reach the minimum of 10.82; the others stop at 12.76 | `output/boot_diagnostics.txt`, `output/boot_starts.csv` |
 | Table 5, 399 draws | 399 of 399 at every rate | `results/omega_fit_counts.csv` |
-| Tables 5 and S2.8, 1,999 draws | 1,998 or 1,999 at every rate and block length | `results/bootstrap_precision_heldout.csv` |
+| Tables 5 and S2.8, 1,999 draws | 1,999 at every rate and block length; at least 1,998 with the 12 other seeds | `results/bootstrap_precision_heldout.csv`, `results/bootstrap_precision_seeds.csv` |
 | Table S2.8, 99,999 draws | at least 99,991 at every rate and block length | `results/bootstrap_precision_heldout.csv` |
 | Section 5 and S3, windows ending by 2019 | 395 of 399; 99,203 of 99,999 | `results/pre2020_block8.csv`, `results/bootstrap_precision_gaps.csv` |
 | Tables 1, S3.4 and S3.5, windows ending by 2019 | 394 of 399; at least 99,184 of 99,999 | `results/first_year_split.csv`, `results/first_year_components.csv` |
@@ -282,13 +311,14 @@ the last digits, so compare reruns with `git diff`, not by hash.
 
 The final run (see above) covered every R stage, script and notebook that does not
 need the bond data, with the model's bootstrap and the runs with 99,999 draws in full.
-Every number in Tables 1 to 5, S2.8 and S3.5 came back at the printed precision. One
-count in Table S9.1 differs by one: 171 draws, against 172 in the table.
+Every number in Tables 1 to 5, S2.4, S2.7, S2.8, S3.5 and S9.1, in the last two rows of
+Table S2.2 and in the notes to Table 4 came back at the printed precision.
 
-Such small changes come from bootstrap refits of the model, which can stop at different
-points on the κ–η ridge on different machines. The percentiles that the paper reports do
-not change, but the lower bound for κ rests partly on draws in which κ has no effect, so
-it can move in the third decimal (Online Appendix S9.1).
+A rerun on another computer can still give slightly different results for the model.
+Bootstrap refits can stop at different points on the κ–η ridge, which moves a few
+draws. The lower bound of the interval for κ rests partly on draws in which κ has no
+effect, so it can change in the third decimal (Online Appendix S9.1). The other bounds in
+Table 4 stay the same.
 
 Stages 1c and 1d need the NSW bond records, which the repository does not hold, so they
 did not run. Without the bond reports, 1b rebuilds the index from the quarterly changes
@@ -297,8 +327,8 @@ in the committed file.
 Two checks can be repeated in a few minutes:
 
 - [`verification/check_tables.ipynb`](verification/check_tables.ipynb) reads the
-  LaTeX files of the paper and compares every number in Tables 1 to 5, S2.8 and S3.5
-  with the outputs. It also lists the files in `results/` that a rerun has changed.
+  LaTeX files of the paper and compares every number in Tables 1 to 5, S2.4, S2.7, S2.8,
+  S3.5 and S9.1 with the outputs. It also lists the files in `results/` that a rerun has changed.
 - [`verification/independent_table1.R`](verification/independent_table1.R) computes
   Table 1 a second time. It shares no code with the notebook that makes the table, and
   it draws its own resamples. `verification/independent_table1.csv` holds its results.

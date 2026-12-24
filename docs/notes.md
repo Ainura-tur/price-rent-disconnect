@@ -6,6 +6,11 @@ optional packages, and the record of reproduction checks.
 
 ## Running the stages
 
+- `sh reproduce.sh` runs every step in order and writes a log of each to
+  `logs/reproduce_<time>/`. On two cores, with OpenBLAS for R, the steps took this long
+  in the final run: the R stages with the bootstrap 1 hour 48 minutes,
+  `bootstrap_precision.ipynb` about 1 hour 35 minutes, `analysis/run_all.sh` 33 minutes,
+  `run_omega_variants.ipynb` 20 minutes, and the others about 3 minutes in all.
 - `run_all.R` first checks the raw inputs (`code/verify_raw.R`), then runs the
   stages in the order its header lists. It writes a log of the run to `logs/`,
   with `sessionInfo()`, a checksum for every script, and each stage's output
@@ -21,6 +26,11 @@ optional packages, and the record of reproduction checks.
   refits of the model; each repricing rate in Table 5 takes about a minute
   and a half on two cores. Stage 4d re-estimates the model under 13
   assumptions about investor purchases, which takes about five minutes.
+- A faster linear-algebra library shortens the R stages that fit the model. With
+  OpenBLAS on one thread instead of the reference library, the bootstrap runs about
+  three times faster on Linux, and the estimates of a test chunk of 30 draws changed by
+  at most 6e-8. The final run of 23 December 2026 used it
+  (`verification/final_run/README.md`).
 - The bootstrap saves each chunk of 30 draws as it finishes, so an
   interrupted run resumes where it stopped. Each draw sets its own seed, so
   the number of cores does not change the results. On Windows, six chunks run
@@ -68,6 +78,23 @@ optional packages, and the record of reproduction checks.
    The visa shares end one quarter early and are missing during the border
    closures of 2020 and 2021 by design.
 
+## The model's repricing rate
+
+- The baseline is 14 percent a quarter: `OMEGA_BASE` in `code/00_setup.R`. It is the
+  rounded midpoint of the 12.4 to 15.1 percent that tenancy data imply before the
+  pandemic (Hanmer and Marquardt 2023). `02i_tenancy_repricing.R` rebuilds that range and
+  stops if the baseline no longer matches it.
+- Every stage that fits the model reads `OMEGA_BASE`: 04, 04b, 04d, 04e, 05, 05c and
+  05d. To try another rate, change that one line and delete the saved draws
+  (`output/boot_b*.rds` and `output/mc_small_*.rds`), which a new run would reuse. 02i
+  then reports an error, as it should; the other stages still run.
+- `04_model_matching.R` also fits the model at the faster effective rate from the dynamic
+  rent equation, 0.353 (`output/sa_B_omega.csv`), and writes both fits to
+  `output/model_omega.csv`. The bootstrap keeps the rate from the rent equation in each
+  draw (`omega_rent_equation`), for its interval in Table S2.2 and the notes to Table 4.
+- Until version 77 of the paper the baseline was 0.353, and each bootstrap draw
+  re-estimated it.
+
 ## Data notes
 
 - Credit. Every estimate in the paper uses seasonally adjusted investor loan
@@ -86,12 +113,13 @@ optional packages, and the record of reproduction checks.
   values. For 2025:Q1 to Q3 these are the targets at the end of the quarter (4.10, 3.85
   and 3.60), not the averages (4.23, 3.99 and 3.72). A test on 23 December 2026 used the
   averages instead. Tables 1 to 3 stay the same. So do the predictions in Table 5 and,
-  with 1,999 draws, the quarters at which the simultaneous band excludes zero. In
-  Table 4, θ stays at 0.233, ρ_g goes from 0.381 to 0.382, κ from 0.219 to 0.218, η from
-  0.621 to 0.622, and the distance with θ = 1 from 93.53 to 93.73. The test did not
+  with 1,999 draws, the quarters at which the simultaneous band excludes zero, the
+  baseline rate of 0.14 included. In Table 4, θ goes from 0.229 to 0.228, η from 0.601 to
+  0.600, the distance from 10.82 to 10.83 and the distance with θ = 1 from 94.16 to 94.35;
+  the other estimates keep their printed values. The test did not
   recompute the intervals in Table 4, most of the runs with 399 draws behind Table 5, or
-  most tables of the online appendix. The next update of the data should take every
-  quarter from F1.1.
+  most tables of the online appendix. Appendix B of the paper says how the rate is
+  measured. The next update of the data should take every quarter from F1.1.
 - Provisional values. Net overseas migration for 2025:Q4 is a chained value,
   because no source has published it yet; the next ABS release of quarterly
   migration replaces it. The visa shares (`nom_temp_share`,
@@ -320,3 +348,31 @@ were Table 1 until version 70, are now Table 2.
   `06_paper_figures.R` and `06b_new_lease_index_figure.R` now also save each figure as a vector file (.pdf), which the
   journal asks for. Run on the outputs of the final run, they give the same six .png files as before, byte for byte.
   `check_tables.ipynb` ran again on version 77, with the outputs of the final run: all 391 cells match.
+- 23 December 2026, version 78 of the paper: a new baseline for the model, and a new final run. The authors set the
+  baseline repricing rate at 14 percent a quarter, from tenancy data, in place of the 35.3 percent from the dynamic rent
+  equation (see "The model's repricing rate" above). Stages 04, 04b, 04d, 04e, 05, 05b, 05c and 05d now read the rate from
+  `00_setup.R`, 02i checks it, and the scripts and notebooks in `analysis/` add it to their rates.
+  All the code that does not need the bond data then ran from commit `36981f2` in a fresh clone
+  (`verification/final_run/README.md`). `verification/register.csv` calls this run `F-2026-12-23`.
+  - **What changed with the rate.** Table 4: θ from 0.233 to 0.229, with an interval of [0.123, 0.383] instead of
+    [0.124, 0.383]; κ from 0.219 to one, its upper bound; the distance from 11.39 to 10.82, and with θ = 1 from 93.53 to
+    94.16. The notes to Table 4 keep the fit at 0.353. Figure 4, S9 with Table S9.1 and Figure S9.1, and the re-estimates in
+    S3 with controls over the window follow. Tables 5 and S2.8 gain a row at 0.14, and Table S2.4 and Figure S2.2 now show
+    that rate.
+  - **What did not change.** Every result that leaves the model out is the same as on 22 December to rounding error, apart from
+    two wild-bootstrap p-values that the paper does not report. So is the held-out prediction at every rate that both runs cover.
+  - **The faster library.** OpenBLAS replaced the reference BLAS for the R stages. The scripts are the same. The model's
+    results with a solver in C, computed before the run, agree to 1e-7, apart from draws on the κ–η ridge.
+  - `check_tables.ipynb` now also covers Tables S2.4, S2.7 and S9.1, the last two rows of Table S2.2 and the notes to
+    Table 4.
+- 24 December 2026, versions 79 to 82 of the paper. No model result changed.
+  - `02i_tenancy_repricing.R` now covers February 2023 to April 2025, from the tables of the ABS article of 28 May 2025.
+    In every month used here that both articles cover, the two give the same values. The script ran again alone after the
+    final run: its ten earlier rows are unchanged, apart from the name of the second period, now "February 2023". It also
+    writes `tenancy_repricing_monthly.csv`. No other stage reads these files. `verification/register.csv` calls this run
+    `S-2026-12-24`.
+  - Table S2.7 gains April 2025, and Tables 5 and S2.4 call the response of new-lease rents "estimated", not
+    "observed". `check_tables.ipynb` reads both.
+  - `reproduce.sh` is new. It runs every step of the final run with one command.
+  - Version 82 changes words only. Section 9.1 says that the authors chose the 14 percent rate after they had run the held-out
+    test at other rates, and the text states the condition of complete pass-through wherever it reads that test.

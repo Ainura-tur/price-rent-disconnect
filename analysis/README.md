@@ -15,9 +15,10 @@ for `terminal_date_check.py` and `apra/pc_event.py`
 (`pip install -r analysis/requirements.txt`). The four notebooks also need Jupyter,
 and `bootstrap_precision.ipynb` needs Numba.
 
-`sh analysis/run_all.sh` runs every script below in order. It writes over the
-files in `results/`, so `git diff` shows any change. To run the main scripts
-one at a time, from the repository root:
+`sh reproduce.sh`, from the repository root, runs everything: the R stages, every script
+below and the four notebooks. `sh analysis/run_all.sh` runs the scripts and two of the
+notebooks, after the R stages. It writes over the files in `results/`, so `git diff` shows
+any change. To run the main scripts one at a time, from the repository root:
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python analysis/run_matched_validation.py . results --draws 399 --workers 4
@@ -86,7 +87,7 @@ with all nine lags available and over those before 2020:Q1. It reports the best
 lag and the 5th and 95th percentiles of the best lag across 999 moving-block
 bootstrap draws, with blocks of eight quarters and, as a check, four and
 twelve (`lead_correlations.csv`). It then filters each city's new-lease index
-through the repricing rule at ω = 0.07, 0.10, 0.16, 0.25 and 0.35 and gives the
+through the repricing rule at ω = 0.07, 0.10, 0.14, 0.16, 0.25 and 0.35 and gives the
 best lag of the filtered series (`lead_correlations_filtered.csv`), which maps
 lags to repricing rates in Online Appendix S2 and Section 6.
 
@@ -97,19 +98,20 @@ lags to repricing rates in Online Appendix S2 and Section 6.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1
-for omega in est 0.35 0.29 0.25 0.16 0.10 0.07; do
+for omega in est 0.35 0.29 0.25 0.16 0.14 0.10 0.07; do
   python analysis/run_omega_variants.py . results --omega "$omega" --draws 399 --workers 4
 done
 ```
 
+0.14 is the model's baseline, from tenancy data (`OMEGA_BASE` in `code/00_setup.R`).
 `est` re-estimates ω from the dynamic CPI rent equation in each draw and gives
 the 0.63 row. For each rate, `matched_prediction_omega_*.csv` gives
 `new_predicted` at each horizon. The `error_lo` and `error_hi` columns give the
 pointwise band, and `simultaneous_lo` and `simultaneous_hi` the simultaneous
 band across horizons. The script also writes `fit_four_city_omega_*.csv` and
-`benchmark_bootstrap_omega_*.csv`; the files for `est`, 0.35 and 0.16 give
-Table S2.4, Figure S2.2 (`figures_2_and_S2_2.ipynb`) and the bootstrap interval
-for ω in Table S2.2. It imports `run_matched_validation.py` and reuses its
+`benchmark_bootstrap_omega_*.csv`. The files for 0.14 and `est` give Table S2.4, and
+with 0.35 Figure S2.2 (`figures_2_and_S2_2.ipynb`). Those for `est` also give the
+bootstrap interval for ω in Table S2.2. It imports `run_matched_validation.py` and reuses its
 bootstrap seed, so the resampled quarters match.
 
 Tables 5 and S2.8 repeat the test with 1,999 draws, and
@@ -118,7 +120,7 @@ to folders of their own, because `results/` holds 399 draws of eight-quarter
 blocks:
 
 ```sh
-for omega in 0.07 0.10 0.16 0.19 0.25 0.29 0.35 est; do
+for omega in 0.07 0.10 0.14 0.16 0.19 0.25 0.29 0.35 est; do
   python analysis/run_omega_variants.py . output/draws1999 --omega "$omega" --draws 1999 --workers 4
   python analysis/run_omega_variants.py . output/draws1999_block12 --omega "$omega" --draws 1999 --block 12 --workers 4
 done
@@ -139,7 +141,7 @@ Two notebooks go further. Run them from this folder, after the R stages.
   random draws. It compiles the model and the search with Numba, checks both against
   `run_matched_validation.py`, and then repeats the test at every rate with 1,999 and
   99,999 draws of eight- and twelve-quarter blocks (`bootstrap_precision_heldout.csv`,
-  Table S2.8). It repeats 1,999 draws with 12 other seeds at four rates
+  Table S2.8). It repeats 1,999 draws with 12 other seeds at five rates
   (`bootstrap_precision_seeds.csv`, the last column of each panel of Table S2.8) and gives the bands for the two gaps of Section 5
   (`bootstrap_precision_gaps.csv`). It takes about an hour on two cores.
 
@@ -151,9 +153,9 @@ draws (`MIN_SHARE`); the run stops if fewer give an estimate.
 `run_matched_validation.py` first checks the R outputs. It recomputes the
 outcome-specific projections and compares them with `output/new_lease_lp.csv`
 from `02f`, all 39 estimates and their Driscoll–Kraay standard errors. It also
-recomputes the model's fitted paths and the minimum distance of 11.394698 from
-`output/model_estimates.csv`, `output/model_fit.csv`, `output/sa_B_omega.csv`
-and `output/sa_C_lp.csv`. The minimum-distance solver uses the model
+recomputes the model's fitted paths and the minimum distance of 10.819314 at the
+baseline repricing rate from `output/model_estimates.csv`, `output/model_fit.csv`,
+`output/model_omega.csv` and `output/sa_C_lp.csv`. The minimum-distance solver uses the model
 equations, calibration, parameter bounds and inverse-variance weights of
 `04_model_matching.R`, a bounded least-squares optimiser with multiple starts,
 and a fast linear-system solution that it checks against a dense solve.
@@ -171,12 +173,13 @@ resamples are rank deficient, so the pre-2020 bands use the other 395.
 
 The held-out test fits the model to the common-control responses of prices,
 CPI rents and commitments, and leaves the new-lease response out of the
-objective. The shared controls include lagged new-lease growth. The
-lease-repricing rate ω comes from the dynamic CPI rent equation on the
-horizon-zero origins. Each of the 399 paired resamples uses the same origin
-quarters for the fitted model and the observed new-lease response, with the
-full-sample inverse-variance weights held fixed. The estimate of ω is
-constrained to (0, 1] and reaches one in 16 draws.
+objective. The shared controls include lagged new-lease growth. In this script
+the effective rate ω comes from the dynamic CPI rent equation on the
+horizon-zero origins; `run_omega_variants.py` fixes it at each rate of Table 5.
+Each of the 399 paired resamples uses the same origin quarters for the fitted
+model and the observed new-lease response, with the full-sample
+inverse-variance weights held fixed. The estimate of ω is constrained to (0, 1]
+and reaches one in 16 draws.
 
 `run_sensitivity.py` re-estimates the outcome-specific projections on
 subsets of the lending innovations, adds controls for tightness, migration
@@ -204,7 +207,7 @@ wages and new-lease rents quoted in the Introduction, from
 | `full_block12.csv` | Online Appendix S3, bands with twelve-quarter blocks |
 | `pre2020_block8.csv` | Section 5 and Online Appendix S3, windows ending by 2019 |
 | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` | Section 8.4 and the estimated-ω row of Table 5 |
-| `*_omega_*.csv` | Table 5; for `est`, 0.35 and 0.16 also Table S2.4, Figure S2.2 and Table S2.2 |
+| `*_omega_*.csv` | Table 5; for 0.14 and `est` also Table S2.4; for 0.14, 0.35 and `est` Figure S2.2; for `est` Table S2.2 |
 | `omega_fit_counts.csv` | Table S9.1, four-city columns |
 | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4, and the conditional test result in Table 5 |
 | `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws; the open marker in Figure 2 |
@@ -268,14 +271,14 @@ date and compares the 5th and 95th percentiles, the intervals of Table 4.
 `--skip-refit` runs the first two parts only, in about ten seconds.
 
 The results: at the reported point estimates, the largest change is
-0.31 percent of a response's peak (the four-city fit with ω = 0.16), and the
-held-out prediction at eight quarters is 0.011679 at quarter 200 and 0.011680
-at quarter 400. The change exceeds 1 percent in 24 percent of the bootstrap
-draws, 86 percent of them with ρ_d of 0.98 or more. Re-estimation moves no
-interval bound by more than 0.0011, the lower bound of κ (0.0273 to 0.0284).
-With the terminal date at 200, the Python refits match the R intervals of
-Table 4 except the lower bound of κ (0.0273 against 0.0253), where draws stop
-at different points on the κ–η ridge.
+0.31 percent of a response's peak (the four-city fit with ω = 0.16). At the baseline
+rate, the held-out prediction at eight quarters is 0.02414 at quarter 200 and 0.02409 at
+quarter 400. The change exceeds 1 percent in 19 percent of the bootstrap draws, 91
+percent of them with ρ_d of 0.98 or more. Re-estimation moves no interval bound by more
+than 0.0007, except the lower bound of κ (0.0474 to 0.0504): in draws where η is zero, κ
+has no effect, and the search can stop at any value. With the terminal date at 200, the
+Python refits match the R intervals of Table 4 to 2e-6, except the lower bound of κ
+(0.0474 against 0.0478).
 
 ## Checks
 
