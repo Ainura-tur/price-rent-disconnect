@@ -19,7 +19,7 @@
 # 04_model_matching.R, so they cannot drift from the baseline, and
 # code/fast_solver.R must reproduce 04's solver before it replaces it.
 #
-# Reads:  output/sa_B_omega.csv, output/sa_C_lp.csv (02c),
+# Reads:  output/sa_C_lp.csv (02c),
 #         output/model_estimates.csv (04), 04_model_matching.R, code/fast_solver.R,
 #         clean/panel_combined.rds (01), and the ABS lending file F_LEND in raw/
 # Writes: output/purchase_sensitivity.csv, output/purchase_paths.csv,
@@ -43,7 +43,7 @@ set.seed(20261109)
 H <- 12; TT <- 200; VARPI <- 0.99; DELTA_K <- 0.01
 SIGMA <- 0.1006      # one standard deviation of SA investor-credit growth, as in 04
 J0    <- 8           # construction lag, as in 04
-OMEGA <- read_csv(file.path(OUTDIR, "sa_B_omega.csv"), show_col_types = FALSE)$omega
+OMEGA <- OMEGA_BASE  # repricing rate from tenancy data, as in 04
 
 # ---- Targets and weights, as in 04 ---------------------------------------------
 lp <- read_csv(file.path(OUTDIR, "sa_C_lp.csv"), show_col_types = FALSE)

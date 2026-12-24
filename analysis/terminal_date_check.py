@@ -6,9 +6,10 @@ script moves the terminal date to quarter 400 and reports:
   1. point estimates: the largest change in the price, CPI-rent and lending
      responses (and, for the four-city fits, the market rent) over horizons
      0-12, as a share of each response's peak. Five-city estimates from
-     output/model_estimates.csv; four-city held-out fits with omega estimated
-     and fixed at 0.35 and 0.16 (Section 8.4, Table S2.4), and the held-out
-     prediction at eight quarters under both terminal dates;
+     output/model_estimates.csv; four-city held-out fits at the baseline rate
+     of 0.14, at 0.16 and 0.35, and with omega estimated (Section 8.4, Table
+     S2.4), and the held-out prediction at eight quarters under both terminal
+     dates;
   2. the 399 five-city bootstrap draws: the share in which that change
      exceeds 1 and 5 percent, and the share of those with rho_d >= 0.98;
   3. re-estimation of all 399 draws with each terminal date: the 5th and 95th
@@ -17,7 +18,7 @@ script moves the terminal date to quarter 400 and reports:
 
 Usage, from the repository root, after the R pipeline (stages 01, 02c, 04 and
 the bootstrap, so that output/ holds model_estimates.csv, model_fit.csv,
-sa_B_omega.csv and boot_b8_1_30.rds ... boot_b8_391_399.rds):
+model_omega.csv and boot_b8_1_30.rds ... boot_b8_391_399.rds):
 
     OPENBLAS_NUM_THREADS=1 python analysis/terminal_date_check.py . results --workers 4
 
@@ -107,7 +108,7 @@ def main(root, out, workers, skip_refit):
 
     # 1. point estimates
     official = pd.read_csv(root / 'output/model_estimates.csv').estimate.to_numpy()
-    omega5 = pd.read_csv(root / 'output/sa_B_omega.csv').omega.iloc[0]
+    omega5 = pd.read_csv(root / 'output/model_omega.csv').omega.iloc[0]     # the baseline repricing rate
     add('point', 'five-city: max relative change (price, CPI rent, lending)',
         rel_change(official, omega5, SCALE5, [0, 2, 3], credit_col=2))
 
@@ -118,7 +119,7 @@ def main(root, out, workers, skip_refit):
     point, dpse = (np.stack(p) for p in zip(*fit))
     se4 = m.moment(dpse)
     omega_hat = 1 - m.regress(dynamic, counts, 1)[0]
-    for label, omega in [('estimated', omega_hat), ('0.35', .35), ('0.16', .16)]:
+    for label, omega in [('estimated', omega_hat), ('0.35', .35), ('0.16', .16), ('0.14', .14)]:
         set_horizon(200)
         th, _ = m.estimate(point, se4, omega, shock, official)
         add('point', f'four-city, omega {label}: max relative change (price, market rent, CPI rent, lending)',
@@ -130,8 +131,7 @@ def main(root, out, workers, skip_refit):
     # 2. bootstrap draws at their own estimates
     d = read_draws(root)
     par = d[m.PARAMETERS].to_numpy(float)
-    omegas = d['omega.dr_l1'].to_numpy(float)
-    r = np.array([rel_change(p, o, SCALE5, [0, 2, 3], credit_col=2) for p, o in zip(par, omegas)])
+    r = np.array([rel_change(p, omega5, SCALE5, [0, 2, 3], credit_col=2) for p in par])
     add('draws', 'number of draws', len(r))
     add('draws', 'share with change > 1 percent', (r > .01).mean())
     add('draws', 'share with change > 5 percent', (r > .05).mean())
@@ -144,7 +144,7 @@ def main(root, out, workers, skip_refit):
         fits = {}
         with ProcessPoolExecutor(workers, initializer=_init, initargs=(se5, official)) as pool:
             for n in HORIZONS:
-                res = list(pool.map(refit, [(y, o, n) for y, o in zip(ys, omegas)], chunksize=4))
+                res = list(pool.map(refit, [(y, omega5, n) for y in ys], chunksize=4))
                 fits[n] = pd.DataFrame(res, columns=m.PARAMETERS + ['distance'])
         q = {n: fits[n][m.PARAMETERS].quantile([.05, .95]) for n in HORIZONS}
         qr = d[m.PARAMETERS].quantile([.05, .95])

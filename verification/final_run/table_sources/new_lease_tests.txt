@@ -1,4 +1,4 @@
-02f_new_lease_tests.R, run 2026-12-22 14:37 
+02f_new_lease_tests.R, run 2026-12-23 14:09 
 Benchmark: omega = 0.35 (Table 5), 90 percent interval [0.244, 0.658] 
 
 == Sample: CPI rents (panel) joined to new-lease rents (01b), by city ==

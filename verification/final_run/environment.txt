@@ -1,19 +1,19 @@
-Computer and software of the final run, 22 December 2026
+Computer and software of the final run, 23 December 2026
 ========================================================
 
 Ubuntu 24.04.5 LTS
-Linux 6.18.44-fc-v4990 x86_64
+Linux 6.18.44-fc-v5705 x86_64
 Model name: Intel(R) Xeon(R) Processor @ 2.10GHz; 2 cores; 7.8Gi memory
 
-R
+R, with OpenBLAS 0.3.26 on one thread (Ubuntu package libopenblas0-serial)
 --------------------------------------------------------
 R version 4.3.3 (2024-02-29)
 Platform: x86_64-pc-linux-gnu (64-bit)
 Running under: Ubuntu 24.04.5 LTS
 
 Matrix products: default
-BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
-LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0
+BLAS:   openblas-serial/libblas.so.3 
+LAPACK: openblas-serial/liblapack.so.3;  LAPACK version 3.12.0
 
 locale:
 [1] C

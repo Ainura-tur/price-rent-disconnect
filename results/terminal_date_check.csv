@@ -1,19 +1,22 @@
 check,statistic,value
-point,"five-city: max relative change (price, CPI rent, lending)",0.0003723585049676889
+point,"five-city: max relative change (price, CPI rent, lending)",0.0003663136609837699
 point,"four-city, omega estimated: max relative change (price, market rent, CPI rent, lending)",7.591564731134001e-05
 point,"four-city, omega estimated: predicted market rent at h = 8, terminal date 200",0.011678952487865067
 point,"four-city, omega estimated: predicted market rent at h = 8, terminal date 400",0.011679602496089722
-point,"four-city, omega 0.35: max relative change (price, market rent, CPI rent, lending)",8.052868137417895e-06
-point,"four-city, omega 0.35: predicted market rent at h = 8, terminal date 200",0.014530740312437732
-point,"four-city, omega 0.35: predicted market rent at h = 8, terminal date 400",0.014530826662969749
+point,"four-city, omega 0.35: max relative change (price, market rent, CPI rent, lending)",8.052869153008493e-06
+point,"four-city, omega 0.35: predicted market rent at h = 8, terminal date 200",0.014530740297747001
+point,"four-city, omega 0.35: predicted market rent at h = 8, terminal date 400",0.014530826648290699
 point,"four-city, omega 0.16: max relative change (price, market rent, CPI rent, lending)",0.0031027491037351382
 point,"four-city, omega 0.16: predicted market rent at h = 8, terminal date 200",0.022221534470601656
 point,"four-city, omega 0.16: predicted market rent at h = 8, terminal date 400",0.0221708545356217
+point,"four-city, omega 0.14: max relative change (price, market rent, CPI rent, lending)",0.002610402035951653
+point,"four-city, omega 0.14: predicted market rent at h = 8, terminal date 200",0.024139477214423125
+point,"four-city, omega 0.14: predicted market rent at h = 8, terminal date 400",0.02409305063711671
 draws,number of draws,399.0
-draws,share with change > 1 percent,0.24060150375939848
-draws,share with change > 5 percent,0.13533834586466165
-draws,share with rho_d >= 0.98 among those > 1 percent,0.8645833333333334
+draws,share with change > 1 percent,0.19047619047619047
+draws,share with change > 5 percent,0.11027568922305764
+draws,share with rho_d >= 0.98 among those > 1 percent,0.9078947368421053
 refit,"failed fits, terminal date 200",0.0
 refit,"failed fits, terminal date 400",0.0
-refit,"largest shift in any interval bound, 200 to 400",0.0034358309430538962
-refit,largest gap between a terminal-date-200 bound and the archived R bound,0.004055572994881341
+refit,"largest shift in any interval bound, 200 to 400",0.0030037196248651754
+refit,largest gap between a terminal-date-200 bound and the archived R bound,0.00035177841457162407

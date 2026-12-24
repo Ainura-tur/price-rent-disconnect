@@ -5,13 +5,12 @@
 # Each pseudo-sample adds to the model's impulse responses the sampling error of
 # one block-bootstrap draw (that draw's local projections less the full-sample
 # projections), so the pseudo-samples carry the size and the cross-horizon
-# correlation of the sampling error in this 74-quarter, five-city panel. Each
-# draw's estimate of omega from the dynamic rent equation is used as is. The
-# model is then re-estimated as in 05_bootstrap.R (bounded Gauss-Newton search
-# from the true values and nine other starting points), and the estimates are
-# compared with the truth.
+# correlation of the sampling error in this 74-quarter, five-city panel. The
+# model is then re-estimated as in 05_bootstrap.R (at the baseline repricing rate,
+# by a bounded Gauss-Newton search from the true values and nine other starting
+# points), and the estimates are compared with the truth.
 #
-# Reads:  output/model_estimates.csv, output/sa_C_lp.csv, output/sa_B_omega.csv,
+# Reads:  everything 04_model_matching.R reads (it is sourced first), and
 #         output/boot_b8_*.rds (05_bootstrap.R)
 # Writes: output/model_small_sample.txt, output/model_small_sample.csv,
 #         output/mc_small_*.rds (chunks of 25 pseudo-samples)
@@ -32,20 +31,19 @@ f <- list.files(OUTDIR, pattern = "^boot_b8_\\d+_\\d+\\.rds$", full.names = TRUE
 f <- f[order(as.integer(sub(".*_b8_(\\d+)_.*", "\\1", f)))]   # by draw number, not as text
 B <- do.call(rbind, lapply(f, readRDS))
 dev <- B[, paste0("data", seq_along(m_data))] - matrix(m_data, nrow(B), length(m_data), byrow = TRUE)
-om  <- B[, "omega.dr_l1"]
 
 truth <- th
 mt <- model_irf(truth, J0)
 m_true <- c(mt$p, mt$r, mt$c)
-wedge <- function(z, omega, kappa = z["kappa"]) {
-  m <- model_irf(z, J0, omega = omega, kappa_override = kappa); m$p[13] - m$r[13]
+wedge <- function(z, kappa = z["kappa"]) {
+  m <- model_irf(z, J0, kappa_override = kappa); m$p[13] - m$r[13]
 }
-share <- function(z, omega) {
-  w0 <- wedge(z, omega)
-  c(tenure = 1 - wedge(z, omega, kappa = 1) / w0,
+share <- function(z) {
+  w0 <- wedge(z)
+  c(tenure = 1 - wedge(z, kappa = 1) / w0,
     lease  = 1 - { m1 <- model_irf(z, J0, omega = 1); m1$p[13] - m1$r[13] } / w0)
 }
-true_sh <- share(truth, OMEGA)
+true_sh <- share(truth)
 
 M_FULL <- m_data
 one <- function(i) {
@@ -54,11 +52,10 @@ one <- function(i) {
   # runs in this one process.
   on.exit(m_data <<- M_FULL)
   m_data <<- m_true + dev[i, ]
-  best <- fit_best(basins(truth), J0, omega = om[i])
+  best <- fit_best(basins(truth), J0)
   z <- best$par; names(z) <- pn
-  mi <- model_irf(z, J0, omega = om[i])
-  c(z, omega = om[i], objective = best$value, share(z, om[i]),
-    rent12 = mi$r[13], wedge12 = mi$p[13] - mi$r[13])
+  mi <- model_irf(z, J0)
+  c(z, objective = best$value, share(z), rent12 = mi$r[13], wedge12 = mi$p[13] - mi$r[13])
 }
 # The first N_MC draws, in chunks of 25 saved as they finish, so an interrupted
 # run resumes where it stopped.

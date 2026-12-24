@@ -46,7 +46,7 @@ CITIES <- c("Sydney", "Melbourne", "Brisbane", "Adelaide")
 LAGS   <- 0:8
 DRAWS  <- 999L
 BLOCKS <- c(8L, 4L, 12L)                   # the first is the one Table S2.3 reports
-OMEGAS <- c(0.07, 0.10, 0.16, 0.25, 0.35)  # repricing rates for the filtered series
+OMEGAS <- c(0.07, 0.10, 0.14, 0.16, 0.25, 0.35)  # repricing rates for the filtered series; 0.14 is the baseline
 set.seed(20261221)
 
 # Quarter number from "2006 Q3" or "2006Q3"
