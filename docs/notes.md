@@ -365,7 +365,7 @@ were Table 1 until version 70, are now Table 2.
     results with a solver in C, computed before the run, agree to 1e-7, apart from draws on the κ–η ridge.
   - `check_tables.ipynb` now also covers Tables S2.4, S2.7 and S9.1, the last two rows of Table S2.2 and the notes to
     Table 4.
-- 24 December 2026, versions 79 to 82 of the paper. No model result changed.
+- 24 December 2026, versions 79 to 83 of the paper. No model result changed.
   - `02i_tenancy_repricing.R` now covers February 2023 to April 2025, from the tables of the ABS article of 28 May 2025.
     In every month used here that both articles cover, the two give the same values. The script ran again alone after the
     final run: its ten earlier rows are unchanged, apart from the name of the second period, now "February 2023". It also
@@ -373,6 +373,12 @@ were Table 1 until version 70, are now Table 2.
     `S-2026-12-24`.
   - Table S2.7 gains April 2025, and Tables 5 and S2.4 call the response of new-lease rents "estimated", not
     "observed". `check_tables.ipynb` reads both.
-  - `reproduce.sh` is new. It runs every step of the final run with one command.
-  - Version 82 changes words only. Section 9.1 says that the authors chose the 14 percent rate after they had run the held-out
-    test at other rates, and the text states the condition of complete pass-through wherever it reads that test.
+  - `reproduce.sh` is new. It runs every step of the final run with one command. Its test started from a fresh clone of commit
+    `f1aa4c3`. To save time, the outputs of the R stages and the saved draws of `bootstrap_precision.ipynb` came from the
+    final run; every other step ran in full. The command ended without an error, and all 561 numbers in the tables matched.
+    Of the 68 files in `results/`, 61 came back identical and seven within 2e-13.
+  - From an unpacked copy of the archive for the release, stages 01, 04 and 05b and the second program for Table 1 gave the
+    files of the final run again, byte for byte.
+  - Versions 82 and 83 change words only. Section 9.1 says that the authors chose the 14 percent rate after they had run the
+    held-out test at other rates, and the text states the condition of complete pass-through wherever it reads that test.
+    Section 9 says that the forecasting gains are historical and concentrated in 2020–2025.

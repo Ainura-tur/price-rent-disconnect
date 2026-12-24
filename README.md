@@ -70,7 +70,7 @@ write to `results/`. "Then 06" means that `06_paper_figures.R` redraws the
 figure last. `06_paper_figures.R` and `06b_new_lease_index_figure.R` save each
 figure twice, as a `.png` and as a vector `.pdf`; the paper uses the `.pdf`, and
 its online appendix the `.png`. Comments inside the R stages cite the section and table numbers
-of an earlier draft; this map uses the numbering of version 82 of the paper and
+of an earlier draft; this map uses the numbering of version 83 of the paper and
 of its online appendix. [`verification/register.csv`](verification/register.csv)
 gives the same map by output: for each table, figure and quoted result, the script,
 the file and column it comes from, the rounding, and the run that last checked it.
@@ -203,7 +203,7 @@ Jupyter, and `bootstrap_precision.ipynb` needs Numba.
 
 This section records what produced the numbers in the submitted paper.
 
-**Version.** This record describes version 82 of the paper and of the online
+**Version.** This record describes version 83 of the paper and of the online
 appendix. The manuscript is not in the repository. The hashes below identify its
 source files (`sha256sum FILE`, or `certutil -hashfile FILE SHA256` on Windows), so
 the tag fixes the code and the manuscript together. If a file changes before
@@ -211,8 +211,8 @@ submission, update its hash before tagging.
 
 | Manuscript file | SHA-256 |
 |---|---|
-| `Rental_disconnect82.tex` | `452311c92a8c94bf242212c23a121ed264c3874e6ea321ba61c42268ad4856df` |
-| `Rental_disconnect82_online.tex` | `52e144981dfea141074b76bf59d29602136fda7338f4c6794dd7623c531471f8` |
+| `Rental_disconnect83.tex` | `61e73ab2b2735d013a622fc9708ba7453071f42833a788455cacc59f1fb866a1` |
+| `Rental_disconnect83_online.tex` | `52e144981dfea141074b76bf59d29602136fda7338f4c6794dd7623c531471f8` |
 | `rent_disconnect_references.bib` | `5a205586348368f6d3a0e0288ef03a55b588ce508a665e97a16020f6ff471c85` |
 | `main_crossrefs.tex` | `50ab9068fd518d2ba5d4175ca860086a06887a18d8e63caf80a43b22335f32a7` |
 | `online_crossrefs.tex` | `6deb4ba049cb95d40de47886091e2a0f8d1c2f699a00704ccd605441e11bc5b3` |
@@ -230,8 +230,8 @@ last columns of Table S2.7. It ran alone on 24 December. Its earlier results are
 and no other stage reads its output. `reproduce.sh` is newer than the final run too, but it
 only calls the same scripts and notebooks with the same settings.
 
-**Commit.** The tag `submission-1` marks the submitted version. A commit
-cannot contain its own hash, so read it from the tag:
+**Commit.** The tag `submission-1` marks the submitted version. A commit cannot contain its
+own hash, so read it from the tag, or from the text of the release:
 
 ```sh
 git rev-parse "submission-1^{commit}"                 # the commit
@@ -239,15 +239,23 @@ git ls-tree -r submission-1 results clean_rev         # each archived output, wi
 git diff --stat 36981f2 submission-1                  # what changed after the final run
 ```
 
-`output/` and `logs/` are not in the repository. The release for the tag holds both in one
-archive, as the final run wrote them, with the new files of `02i_tenancy_repricing.R`:
+**Release.** The release for the tag holds one archive, `price-rent-disconnect_submission-1.zip`.
+It contains this repository at the tag: the scripts, the inputs that we may share, the results,
+the seeds and the software versions. It also contains the two folders that Git leaves out,
+`output/` and `logs/`, as the final run wrote them, with the later files of
+`02i_tenancy_repricing.R`. It holds no bond records. The text of the release gives the SHA-256 of
+the archive; this README cannot, because it is part of the archive. To check the files, unpack
+the archive and run, in its folder:
 
-| Archive in the release | SHA-256 |
-|---|---|
-| `final_run_2026-12-24.zip` | `3a6a80b126b7cd4bb0f602eaca679e9526010a5224106b34d954dc5fdb015024` |
+```sh
+sha256sum -c --quiet SHA256SUMS.txt                         # every file
+sha256sum -c --quiet verification/final_run/SHA256SUMS.txt  # the files that the final run wrote
+```
 
-`verification/final_run/SHA256SUMS.txt` lists every file in the archive with its hash. To
-check them, unpack the archive in an empty folder and run `sha256sum -c SHA256SUMS.txt`.
+In that folder, with the paper's two LaTeX files in `manuscript/`,
+`verification/check_tables.ipynb` compares the tables with the outputs in seconds.
+`sh reproduce.sh` reuses the saved bootstrap draws there; delete `output/` first to compute them
+again.
 
 **Software.** The files in `results/` and the outputs in the release come from the final
 run, on Ubuntu 24.04 with the versions below. The one exception is
