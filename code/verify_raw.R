@@ -32,7 +32,6 @@ expected <- c(
   "ABS_ANA_SFD_1_0_0_C_GFC_PSS_GSS_20_2_3_4_5_6_1_Q.csv",
   # non-ABS
   "bis_dp_search_export_20260615-045639.csv",
-  "d02hist.xlsx",
   "panel_main.csv"
 )
 

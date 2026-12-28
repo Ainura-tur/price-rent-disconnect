@@ -65,6 +65,11 @@ def main(root, output, omega_arg, draws, workers, block=8):
         output/f'matched_prediction_omega_{tag}.csv', index_label='h')
     d = pd.DataFrame(pars, columns=m.PARAMETERS); d['omega'] = omegas[ok]; d['objective'] = losses
     d.to_csv(output/f'benchmark_bootstrap_omega_{tag}.csv', index=False)
+    # Point estimates with 90 percent percentile intervals (kappa: notes to Table 5; theta: Section 8.4)
+    low, high = d[list(m.PARAMETERS)].quantile(.05), d[list(m.PARAMETERS)].quantile(.95)
+    pd.DataFrame(dict(estimate=np.r_[th, omega, distance], p05=[*low, *np.quantile(d.omega, [.05]), np.nan],
+                      p95=[*high, *np.quantile(d.omega, [.95]), np.nan]),
+                 index=[*m.PARAMETERS, 'omega', 'distance']).to_csv(output/f'estimates_four_city_omega_{tag}.csv', index_label='param')
     print(tag, 'fits', len(fitted), 'zero-prediction share at h8', (preds[:,8] < 1e-6).mean(), flush=True)
 
 if __name__ == '__main__':

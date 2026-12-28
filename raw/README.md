@@ -6,8 +6,9 @@ reproduction **with attribution**, so the files are committed to this repository
 under their respective terms. They are *not* covered by the repository's MIT code
 licence — each file retains the licence of its source.
 
-Only `01_build_panel.R` reads `raw/`. The three modern-API filenames are
-centralised in `00_setup.R` as `F_LEND`, `F_OMAD`, `F_D2`, since the long
+Only `01_build_panel.R` reads `raw/`, apart from `F_LEND`, which `analysis/apra/data.py`
+reads too. The two modern-API filenames are
+centralised in `00_setup.R` as `F_LEND` and `F_OMAD`, since the long
 DSD-encoded names are the volatile part on a data refresh.
 
 ## Attribution (required if you reproduce these data)
@@ -16,12 +17,12 @@ DSD-encoded names are the volatile part on a data refresh.
   [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
   (CC BY 4.0). See the [ABS copyright page](https://www.abs.gov.au/) and
   [Attributing ABS material](https://www.abs.gov.au/websitedbs/d3310114.nsf/Home/Attributing+ABS+Material).
-- **RBA data** — Source: Reserve Bank of Australia. The D2 housing-credit table is
-  RBA *Financial Data* under Section 5 of the
+- **RBA data** — Source: Reserve Bank of Australia. The cash-rate target (table F1.1),
+  a column of `panel_main.csv`, is RBA *Financial Data* under Section 5 of the
   [RBA Copyright and Disclaimer Notice](https://www.rba.gov.au/copyright/),
   which permits reproduction and publication with attribution (`Source: RBA`),
-  provided no RBA endorsement is implied. Only RBA-sourced credit aggregates are
-  used here (no third-party-sourced series).
+  provided no RBA endorsement is implied. No
+  third-party-sourced series is used here.
 - **BIS data** — Source: Bank for International Settlements. Used under the
   [BIS Terms of permitted use of BIS statistics](https://data.bis.org/help/legal):
   use is unrestricted provided the BIS is cited as the source, the use is not
@@ -44,7 +45,6 @@ DSD-encoded names are the volatile part on a data refresh.
 | `ABS_OMAD_VISA_..._AUS_Q.csv` (`F_OMAD`) | ABS | Overseas Migration `OMAD_VISA` — NOM by visa-and-citizenship group, by state | CC BY 4.0 |
 | `ABS_ANA_SFD_1_0_0_C_FCE_RDSH__..._Q.csv` | ABS | State Final Demand — household final consumption, housing services | CC BY 4.0 |
 | `ABS_ANA_SFD_1_0_0_C_GFC_PSS_GSS_..._Q.csv` | ABS | State Final Demand — gross fixed capital formation (Private / Public) | CC BY 4.0 |
-| `d02hist.xlsx` (`F_D2`) | RBA | Statistical Table D2 — Lending and Credit Aggregates (investor `DLCACIHN`, owner-occupier `DLCACOHN`, net switching `DLCANS`) | RBA Financial Data terms |
 | `bis_dp_search_export_20260615-045639.csv` | BIS | Residential Property Prices — Australia (Sydney series), BIS Data Portal export | BIS terms of permitted use |
 | `panel_main.csv` | compiled by the authors | first version of the panel, 2006:Q3 to 2024:Q3; the next section gives the sources of the columns still in use | terms of those sources (ABS: CC BY 4.0; RBA: Financial Data terms) |
 
@@ -114,7 +114,7 @@ the result against the table** — if it differs by more than punctuation (e.g. 
 missing or extra dimension-code segment, such as a `10` present in the canonical
 name but absent from your download), you have re-exported a *different* selection
 and should re-export with the dimensions shown rather than force-rename. The
-numbered `.xlsx` workbooks, `d02hist.xlsx`, the BIS export, and `panel_main.csv`
+numbered `.xlsx` workbooks, the BIS export, and `panel_main.csv`
 already have clean names and are not renamed.
 
 ## Re-downloading / refreshing
@@ -122,16 +122,16 @@ already have clean names and are not renamed.
 - **ABS** — via the ABS Data Explorer / data API (the `ABS_*` CSVs) or Time
   Series workbooks (the numbered `.xlsx`). Dataflow IDs are embedded in the
   filenames; `00_setup.R` documents the per-city column maps used by the readers.
-- **RBA D2** — download the current D2 workbook from the
-  [RBA statistical tables](https://www.rba.gov.au/statistics/tables/); the series
-  IDs above are stable across releases.
+- **RBA** — take the cash-rate target from table F1.1 of the
+  [RBA statistical tables](https://www.rba.gov.au/statistics/tables/) for the hand-typed
+  `cash_path` (below).
 - **BIS** — re-export the Australia residential property price series from the
   [BIS Data Portal](https://data.bis.org/); the committed file is a dated search
   export (15 June 2026). The `00_setup.R` filename constant isolates this path,
   so a fresh export can be dropped in and the pipeline rerun.
 
-On any refresh: edit `TARGET_END` and, if filenames changed, `F_LEND`/`F_OMAD`/
-`F_D2` in `code/00_setup.R`; update the hand-typed `cash_path` in
+On any refresh: edit `TARGET_END` and, if filenames changed, `F_LEND`/`F_OMAD`
+in `code/00_setup.R`; update the hand-typed `cash_path` in
 `code/01_build_panel.R`; then `Rscript run_all.R`. See "Adding later data" in
 `docs/notes.md`.
 

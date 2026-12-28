@@ -107,7 +107,7 @@ write_csv(PW, file.path(OUTDIR, "model_profile_omega.csv"))
 
 # ---- I4. Slower decay of the rental stock ----------------------------------------
 # DELTA_K, the quarterly decay of a deviation in the rental stock, is set at 1 percent.
-# Re-estimate all seven parameters with 0.2 percent. solve_path() looks DELTA_K up where
+# Re-estimate all seven parameters with 0.6 and 0.2 percent. solve_path() looks DELTA_K up where
 # 04_model_matching.R defined it, so change it there and then restore it.
 model_env <- environment(solve_path); decay0 <- DELTA_K
 fit_decay <- function(delta_k) {
@@ -116,7 +116,7 @@ fit_decay <- function(delta_k) {
   f <- fit_best(basins(th), J0)
   data.frame(delta_k = delta_k, distance = f$value, as.list(f$par))
 }
-PD <- bind_rows(lapply(c(decay0, 0.002), fit_decay))
+PD <- bind_rows(lapply(c(decay0, 0.006, 0.002), fit_decay))
 cat("\n== I4 decay of the rental stock ==\n"); print(PD, digits = 3, row.names = FALSE)
 write_csv(PD, file.path(OUTDIR, "model_decay.csv"))
 sink()

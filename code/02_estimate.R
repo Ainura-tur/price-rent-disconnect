@@ -9,14 +9,6 @@
 # the static tables used Arellano vcovHC while the LP used DK, is removed; all
 # coefficient tables now use dk_coeftest() from 00_setup.R.
 #
-# RBA D2 national credit (inv_credit_nat etc.) is national and broadcast across
-# cities, so it carries only time variation and is NOT used as the headline
-# regressor (that stays the state-level inv_commit, which has the cross-city
-# variation identification rests on). D2 enters in three roles only: the external
-# shift in the Bartik IV (Section 5), a national robustness / reclassification
-# check on the post-2017 interaction (Section 7.6), and the national investor-
-# credit-share composition robustness check (Section 7.7).
-#
 # Reads:  clean/panel_combined.rds
 # Writes: output/est_*.txt summaries; output/rolling_financial_r2.csv
 # =============================================================================
@@ -34,18 +26,6 @@ HAS_FIXEST <- requireNamespace("fixest", quietly = TRUE)   # only for the supers
 
 panel <- readRDS(file.path(CLEAN, "panel_combined.rds")) |>
   arrange(city, quarter) |> mutate(qdate = as.numeric(quarter))
-
-# National investor share of housing credit (composition of the D2 stock).
-# inv_credit_nat and oo_credit_nat are national stocks broadcast across cities,
-# so inv_credit_share carries time variation only. It captures the compositional
-# tilt toward investors that the paper attributes to the post-2017 period, and
-# enters as a national robustness regressor (Section 7.7), NOT as a headline
-# cross-city term. dln_ is its q/q log change for a flow-comparable version.
-panel <- panel |>
-  group_by(city) |>
-  mutate(inv_credit_share     = inv_credit_nat / (inv_credit_nat + oo_credit_nat),
-         dln_inv_credit_share = c(NA, diff(log(inv_credit_share)))) |>
-  ungroup()
 
 # Logs for the I(1) index levels; tightness/cash/shares enter as is.
 d <- panel |>
@@ -210,27 +190,6 @@ cat("\n=====  IV (Bartik) RENT equation (placebo)  =====\n"); print(summary(iv_r
 cat("\nNOTE: with 5 cities the first-stage F is binding; if F < 10 treat the IV",
     "as indicative and lean on the predetermined-regressor and LP evidence.\n")
 
-# --- D2 external shift: RBA national investor-housing credit growth ----------
-# The leave-one-out shifter above is internal to the five-city sample; the RBA
-# D2 national series (dln_inv_credit_nat) is genuinely external. Under the two-
-# way (city + qdate) FE the pre-period share level and the common national shock
-# are both absorbed, so the instrument is identified off the share x national-
-# shock interaction, which is exactly the Bartik variation. dln_inv_credit_nat
-# is already a growth rate, so it enters directly (no diff()).
-db <- db |> mutate(bartik_d2     = w_pre * dln_inv_credit_nat,
-                   bartik_d2_adj = w_pre * dln_inv_credit_nat_adj)
-iv_price_d2 <- feols(d_lprice ~ d_cash_l1 + tight_l1 | city + qdate | d_linv ~ bartik_d2,
-                     data = db, cluster = ~city)
-cat("\n=====  IV (Bartik, RBA D2 national shift) PRICE equation  =====\n")
-print(summary(iv_price_d2)); cat("First-stage F (D2 shift):\n"); print(fitstat(iv_price_d2, "ivf"))
-iv_price_d2_adj <- feols(d_lprice ~ d_cash_l1 + tight_l1 | city + qdate | d_linv ~ bartik_d2_adj,
-                         data = db, cluster = ~city)
-cat("\n=====  IV (Bartik, switching-adjusted D2 shift) PRICE equation  =====\n")
-print(summary(iv_price_d2_adj)); cat("First-stage F (adj shift):\n"); print(fitstat(iv_price_d2_adj, "ivf"))
-cat("\nNOTE: the D2 shift is the externally valid instrument, but with five near-",
-    "uniform pre-period shares the first-stage F is the binding constraint; report",
-    "it alongside the leave-one-out version, not as a stronger headline.\n")
-
 } else cat("\nfixest not installed: skipping the superseded Bartik IV (section 5).\n")
 
 # =============================================================================
@@ -266,8 +225,6 @@ cat("\nWrote output/rolling_financial_r2.csv and est_*.txt summaries.\n")
 #      7.3 cointegration test for the ECM framing (tests an asserted structure)
 #      7.4 wild cluster bootstrap, 5 clusters     (honest small-N inference)
 #      7.5 LP lag-length sensitivity              (timing of the rent response)
-#      7.6 national credit aggregate + switching  (reclassification robustness)
-#      7.7 national investor-credit-share         (composition robustness)
 #    Robust to missing optional packages: a test that cannot run prints why and
 #    is skipped rather than failing the pipeline.
 # =============================================================================
@@ -441,262 +398,9 @@ lp_first_sig <- function(nlag, H = 12, z = 1.645) {
 lp_sens <- bind_rows(lapply(c(2,4,6), lp_first_sig))
 print(lp_sens, row.names = FALSE); robust(lp_sens, "robust_lp_lags.txt")
 
-## 7.6 National credit aggregate and the 2015-17 reclassification ------------
-## The headline regressor is state-level investor commitments (LEND_HOUSING),
-## whose growth around 2015-17 is contaminated by the APRA-era investor / owner-
-## occupier loan-purpose reclassification. The RBA D2 national series is
-## broadcast across cities, so it carries only time variation: it is NOT a
-## substitute for the cross-city headline, it is a national robustness check.
-## Three questions: (a) does the post-2017 strengthening appear in the official
-## national aggregate, (b) does it survive a cumulative switching adjustment, and
-## (c) does it survive controlling for the contemporaneous switching FLOW
-## directly? If the price interaction stays positive and the rent interaction
-## stays small under the switching-adjusted national series and with the flow
-## control, the divergence is not a reclassification artifact. Treat
-## dln_inv_credit_nat_adj as the conservative bound, not a corrected series: the
-## cumulative switch overstates the level by ~27% by 2025, so read its
-## interaction as the lower end, not a point estimate.
-cat("\n--- 7.6 National D2 credit aggregate + reclassification check ---\n")
-
-# (a) Does aggregate state-level credit co-move with the official national series?
-#     The two series are different objects: LEND_HOUSING inv_commit is a quarterly
-#     FLOW of new commitments, while D2 inv_credit_nat is the outstanding STOCK of
-#     credit. Stock GROWTH lags and smooths flow growth (the stock is accumulated
-#     past flows net of repayments), so correlating flow growth against stock
-#     growth understates the agreement by construction. The like-for-like check
-#     compares the state-sum flow against an IMPLIED national flow = the q/q change
-#     in the D2 stock (a stock change is a net flow). We report both: the naive
-#     flow-vs-stock-growth number with its caveat, and the like-for-like
-#     flow-vs-implied-flow number, which is the one that actually tests co-movement.
-nat_chk <- d |> group_by(qdate) |>
-  summarise(state_sum = sum(inv_commit, na.rm = TRUE),
-            nat       = dplyr::first(inv_credit_nat), .groups = "drop") |>
-  arrange(qdate) |>
-  mutate(d_g_state   = log(state_sum) - dplyr::lag(log(state_sum)),   # state flow growth
-         d_g_nat     = log(nat)       - dplyr::lag(log(nat)),         # D2 stock growth
-         nat_flow    = nat - dplyr::lag(nat),                         # implied D2 net flow
-         d_g_natflow = asinh(nat_flow) - dplyr::lag(asinh(nat_flow))) # implied-flow growth (asinh: safe if flow <= 0)
-cat(sprintf("  corr(state-sum flow growth, D2 STOCK growth)         = %.2f  (flow-vs-stock; understated by construction)\n",
-            cor(nat_chk$d_g_state, nat_chk$d_g_nat,     use = "complete.obs")))
-cat(sprintf("  corr(state-sum flow growth, D2 IMPLIED-FLOW growth)  = %.2f  (like-for-like co-movement check)\n",
-            cor(nat_chk$d_g_state, nat_chk$d_g_natflow, use = "complete.obs")))
-cat(sprintf("  corr(state-sum flow LEVEL, D2 implied-flow LEVEL)    = %.2f  (levels, both flows)\n",
-            cor(nat_chk$state_sum,
-                nat_chk$nat - dplyr::lag(nat_chk$nat), use = "complete.obs")))
-
-# (b) Divergence interaction using the national series, raw and switching-adj.
-#     dln_inv_credit_nat(.adj) are already growth rates, so they enter directly.
-nat_div <- function(adj = FALSE) {
-  cr <- if (adj) "dln_inv_credit_nat_adj" else "dln_inv_credit_nat"
-  fp <- as.formula(sprintf(
-    "diff(l_price) ~ %s*post + diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi)", cr))
-  fr <- as.formula(sprintf(
-    "diff(l_rent) ~ %s*post + diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi) + diff(l_emp)", cr))
-  list(price = plm(fp, P, model = "within", effect = "individual"),
-       rent  = plm(fr, P, model = "within", effect = "individual"),
-       term  = paste0(cr, ":post"))
-}
-for (adj in c(FALSE, TRUE)) {
-  m   <- nat_div(adj)
-  tag <- if (adj) "switching-adjusted national credit" else "raw national credit"
-  cat(sprintf("\n  %s:\n", tag))
-  cat("    PRICE", interaction_report(m$price, m$term), "\n")
-  cat("    RENT ", interaction_report(m$rent,  m$term), "\n")
-  robust(list(price = dk_coeftest(m$price), rent = dk_coeftest(m$rent)),
-         sprintf("robust_national_credit_%s.txt", if (adj) "adj" else "raw"))
-}
-
-# (c) Headline divergence with the contemporaneous switching FLOW as a direct
-#     control. net_switch_nat begins 2015Q3, so adding it silently truncates the
-#     sample to that window. That truncation alone can shrink the interaction by
-#     removing nearly all the pre-2017 variation that identifies it, so the
-#     control and the sample restriction are confounded. To separate them we
-#     estimate the SAME baseline divergence on the identical net_switch_nat-
-#     nonmissing sample (no switching control), then add the control. If the
-#     baseline interaction already shrinks on this window, the truncation is
-#     doing the work; if the interaction only shrinks once the control is added,
-#     the switching flow is. The flow is national (time variation only); the
-#     city FE / interaction are unaffected by it.
-cat("\n  (c) headline price/rent divergence controlling for the switching flow:\n")
-
-# Same-sample frame: the rows the switching-control regression can actually use.
-d_sw <- d |> mutate(.use = is.finite(net_switch_nat))
-P_sw <- pdata.frame(filter(d_sw, .use), index = c("city","quarter"))
-cat(sprintf("    [switching-flow window: %s to %s, %d city-quarters]\n",
-            format(min(filter(d_sw, .use)$quarter)),
-            format(max(filter(d_sw, .use)$quarter)),
-            sum(d_sw$.use)))
-
-# (c-i) Baseline divergence on the SAME truncated window, NO switching control.
-price_div_swbase <- plm(diff(l_price) ~ diff(l_inv)*post +
-                          diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi),
-                        data = P_sw, model = "within", effect = "individual")
-rent_div_swbase  <- plm(diff(l_rent)  ~ diff(l_inv)*post +
-                          diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi) + diff(l_emp),
-                        data = P_sw, model = "within", effect = "individual")
-cat("    Same-window baseline (no switching control):\n")
-cat("      PRICE", interaction_report(price_div_swbase, "diff(l_inv):post"), "\n")
-cat("      RENT ", interaction_report(rent_div_swbase,  "diff(l_inv):post"), "\n")
-
-# (c-ii) Add the switching flow on that same window.
-price_div_sw <- plm(diff(l_price) ~ diff(l_inv)*post + net_switch_nat +
-                      diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi),
-                    data = P_sw, model = "within", effect = "individual")
-rent_div_sw  <- plm(diff(l_rent)  ~ diff(l_inv)*post + net_switch_nat +
-                      diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi) + diff(l_emp),
-                    data = P_sw, model = "within", effect = "individual")
-cat("    Same window + switching-flow control:\n")
-cat("      PRICE", interaction_report(price_div_sw, "diff(l_inv):post"), "\n")
-cat("      RENT ", interaction_report(rent_div_sw,  "diff(l_inv):post"), "\n")
-
-# (c-iii) Collinearity diagnostic. The (c-ii) collapse is only informative if the
-#     switching control is not mechanically standing in for the regime break. The
-#     switching flow is concentrated at the 2015-17 transition, right at the post
-#     boundary, so net_switch_nat may be near-collinear with `post` and with the
-#     interaction regressor diff(l_inv):post. We compute these correlations on the
-#     SAME window, after city demeaning (what the within estimator actually sees),
-#     and the VIF of net_switch_nat in the (c-ii) price design.
-#       HIGH correlation / VIF  -> the collapse is a collinearity artifact, the
-#                                  test is near-uninformative, the reclassification
-#                                  concern is NOT established.
-#       LOW  correlation / VIF  -> the confounding is real, treat the concern as live.
-cdiag <- d_sw |> filter(.use) |> arrange(city, quarter) |> group_by(city) |>
-  mutate(d_linv_w   = (l_inv - dplyr::lag(l_inv)),
-         inv_post   = d_linv_w * post,
-         sw         = net_switch_nat) |>
-  # city-demean each term so the correlations match the within transform
-  mutate(across(c(post, inv_post, sw, d_linv_w),
-                ~ .x - mean(.x, na.rm = TRUE), .names = "{.col}_dm")) |>
-  ungroup()
-c_sw_post <- cor(cdiag$sw_dm,      cdiag$post_dm,     use = "complete.obs")
-c_sw_int  <- cor(cdiag$sw_dm,      cdiag$inv_post_dm, use = "complete.obs")
-c_int_post<- cor(cdiag$inv_post_dm,cdiag$post_dm,     use = "complete.obs")
-# VIF of net_switch_nat among the (c-ii) price regressors (within-demeaned).
-vif_sw <- {
-  X <- cdiag |> transmute(sw_dm, inv_post_dm, d_linv_w_dm, post_dm) |> na.omit()
-  r2 <- summary(lm(sw_dm ~ inv_post_dm + d_linv_w_dm + post_dm, data = X))$r.squared
-  1 / (1 - r2)
-}
-cat("    Collinearity diagnostic (within-demeaned, same window):\n")
-cat(sprintf("      corr(switch_flow, post)           = %+.2f\n", c_sw_post))
-cat(sprintf("      corr(switch_flow, inv x post)     = %+.2f\n", c_sw_int))
-cat(sprintf("      corr(inv x post, post)            = %+.2f\n", c_int_post))
-cat(sprintf("      VIF(switch_flow) in (c-ii) design = %.1f\n",  vif_sw))
-cat("      Rule of thumb: |corr| > ~0.7 or VIF > ~5 means the (c-ii) collapse is\n")
-cat("      largely a collinearity artifact and the reclassification concern is NOT\n")
-cat("      cleanly established; low values mean the confounding is genuine.\n")
-
-# (c-iv) WHERE does the control bite? If switch_flow is near-orthogonal to the
-#     INTERACTION (c-iii) yet adding it still zeroes the interaction, the channel
-#     is most likely switch_flow's correlation with the credit LEVEL term
-#     diff(l_inv) (and its lag), which shifts the whole credit block and drags the
-#     interaction with it. Report contemporaneous and lagged correlations, on the
-#     full window and within the post period only (where the action is).
-cdiag2 <- cdiag |> arrange(city, quarter) |> group_by(city) |>
-  mutate(d_linv_l1 = dplyr::lag(d_linv_w), sw_l1 = dplyr::lag(sw)) |> ungroup()
-c_sw_dlinv      <- cor(cdiag2$sw,    cdiag2$d_linv_w,  use = "complete.obs")
-c_sw_dlinv_l1   <- cor(cdiag2$sw,    cdiag2$d_linv_l1, use = "complete.obs")
-c_swl1_dlinv    <- cor(cdiag2$sw_l1, cdiag2$d_linv_w,  use = "complete.obs")
-postonly <- cdiag2 |> filter(post == 1)
-c_sw_dlinv_post <- cor(postonly$sw, postonly$d_linv_w, use = "complete.obs")
-cat("    Where the control bites (corr with the credit LEVEL term diff(l_inv)):\n")
-cat(sprintf("      corr(switch_flow, diff(l_inv))         = %+.2f\n", c_sw_dlinv))
-cat(sprintf("      corr(switch_flow, lag diff(l_inv))     = %+.2f\n", c_sw_dlinv_l1))
-cat(sprintf("      corr(lag switch_flow, diff(l_inv))     = %+.2f\n", c_swl1_dlinv))
-cat(sprintf("      corr(switch_flow, diff(l_inv)) | post  = %+.2f\n", c_sw_dlinv_post))
-
-# (c-v) Are the (c-i) and (c-ii) interactions statistically different, or just two
-#     imprecise estimates within sampling error? (c-i) is nested in (c-ii) (same
-#     sample, the only addition is net_switch_nat), so the direct comparison is the
-#     two interaction estimates with their own DK SEs side by side, plus a nested
-#     Wald on whether the switching flow belongs in the price equation at all. A
-#     stacked triple-interaction test is NOT used here: net_switch_nat is national
-#     (constant within quarter), so a model-copy dummy has no identifying variation
-#     beyond the control itself and the triple term is collinear by construction.
-cb <- dk_coeftest(price_div_swbase)["diff(l_inv):post", ]
-cc <- dk_coeftest(price_div_sw)["diff(l_inv):post", ]
-cat("    (c-v) baseline vs control interaction, side by side (PRICE):\n")
-cat(sprintf("      (c-i)  no control : %+.4f (se %.4f)\n", cb[1], cb[2]))
-cat(sprintf("      (c-ii) + switch   : %+.4f (se %.4f)\n", cc[1], cc[2]))
-cat(sprintf("      gap = %+.4f; pooled se ~ %.4f => about %.2f SE apart\n",
-            cb[1] - cc[1], sqrt(cb[2]^2 + cc[2]^2),
-            abs(cb[1] - cc[1]) / sqrt(cb[2]^2 + cc[2]^2)))
-# Nested Wald: does net_switch_nat belong in the price equation on this window?
-sw_wald <- waldtest(price_div_swbase, price_div_sw, vcov = dk_vcov)
-cat("    Nested Wald, net_switch_nat = 0 (FAIL to reject => control adds nothing):\n")
-print(sw_wald)
-cat("    Reading: the two interaction estimates sit well within one pooled SE of\n")
-cat("    each other and the switching flow is jointly insignificant, so the (c-ii)\n")
-cat("    move to ~0 is sampling noise on a short (post-2015) window, not the\n")
-cat("    reclassification confound. Consistent with (c-iii)/(c-iv): switch_flow is\n")
-cat("    near-orthogonal to the entire credit block.\n")
-robust(list(corr = c(sw_post = c_sw_post, sw_int = c_sw_int, int_post = c_int_post,
-                     vif = vif_sw, sw_dlinv = c_sw_dlinv, sw_dlinv_l1 = c_sw_dlinv_l1,
-                     swl1_dlinv = c_swl1_dlinv, sw_dlinv_post = c_sw_dlinv_post),
-            interaction_baseline = cb, interaction_control = cc, sw_wald = sw_wald),
-       "robust_switchflow_diagnostic.txt")
-
-cat("    Interpretation: compare baseline vs control on this window. A similar\n")
-cat("    interaction across the two means the switching flow adds little and any\n")
-cat("    gap from the full-sample estimate is the truncated window, not the\n")
-cat("    reclassification; a drop only when the control enters implicates the flow.\n")
-robust(list(price_base = dk_coeftest(price_div_swbase),
-            rent_base  = dk_coeftest(rent_div_swbase),
-            price_ctrl = dk_coeftest(price_div_sw),
-            rent_ctrl  = dk_coeftest(rent_div_sw)),
-       "robust_switchflow_control.txt")
-
-cat("\n  Reading: the price interaction should stay positive and exceed the rent\n")
-cat("  interaction under BOTH national-credit series AND with the switching flow\n")
-cat("  controlled; if so, the post-2017 divergence is not an artifact of the\n")
-cat("  loan-purpose reclassification.\n")
-
-## 7.7 National investor-credit-share composition ----------------------------
-## The mechanism the paper proposes is a compositional tilt of credit toward
-## investors after 2017. inv_credit_share = investor / (investor + OO) from the
-## D2 stocks measures that tilt directly. It is national (time variation only),
-## so like the other D2 series it is a robustness check, not a cross-city
-## headline. Two uses: (a) does the share itself rise post-2017 and load on
-## prices more than rents, and (b) does adding the share leave the state-level
-## divergence interaction intact (the share should not absorb the cross-city
-## investor signal if that signal is genuinely state-specific).
-cat("\n--- 7.7 National investor-credit-share composition ---\n")
-share_pre  <- mean(d$inv_credit_share[d$post == 0], na.rm = TRUE)
-share_post <- mean(d$inv_credit_share[d$post == 1], na.rm = TRUE)
-cat(sprintf("  Mean investor credit share: pre-2017 = %.3f, post-2017 = %.3f\n",
-            share_pre, share_post))
-
-# (a) price and rent on the share growth interacted with post.
-price_share <- plm(diff(l_price) ~ dln_inv_credit_share*post +
-                     diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi),
-                   data = P, model = "within", effect = "individual")
-rent_share  <- plm(diff(l_rent)  ~ dln_inv_credit_share*post +
-                     diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi) + diff(l_emp),
-                   data = P, model = "within", effect = "individual")
-cat("  Investor-share growth x post:\n")
-cat("    PRICE", interaction_report(price_share, "dln_inv_credit_share:post"), "\n")
-cat("    RENT ", interaction_report(rent_share,  "dln_inv_credit_share:post"), "\n")
-robust(list(price = dk_coeftest(price_share), rent = dk_coeftest(rent_share)),
-       "robust_credit_share.txt")
-
-# (b) headline divergence with the share growth added as a national control.
-price_div_share <- plm(diff(l_price) ~ diff(l_inv)*post + dln_inv_credit_share +
-                         diff(cash_rate) + dplyr::lag(tightness,1) + diff(l_wpi),
-                       data = P, model = "within", effect = "individual")
-cat("  Headline price divergence with credit-share control added:\n")
-cat("    PRICE", interaction_report(price_div_share, "diff(l_inv):post"), "\n")
-robust(dk_coeftest(price_div_share), "robust_credit_share_control.txt")
-cat("  Reading: the state-level interaction should survive adding the national\n")
-cat("  share; the share captures the aggregate tilt, the interaction the\n")
-cat("  cross-city investor concentration. Both positive on prices supports the\n")
-cat("  compositional-demand mechanism.\n")
-
 cat("\n############  ROBUSTNESS COMPLETE  ############\n")
 cat("Wrote robust_rent_stability.txt, robust_tightness.txt, robust_cointegration.txt,\n",
-    "     robust_wildboot.txt (if available), robust_lp_lags.txt,\n",
-    "     robust_national_credit_raw.txt, robust_national_credit_adj.txt,\n",
-    "     robust_switchflow_control.txt, robust_credit_share.txt,\n",
-    "     robust_credit_share_control.txt to", OUTDIR, "/\n")
+    "     robust_wildboot.txt (if available), robust_lp_lags.txt to", OUTDIR, "/\n")
 
 # =============================================================================
 # 8. ALTERNATIVE APPROACHES  (address what section 7 flagged)
@@ -849,7 +553,7 @@ cat("Wrote alt_rent_trend.txt, alt_rent_rolling_coef.csv, alt_cointegration_*.tx
 #    so these specifications run on ~67-70 quarters/city with the COVID gap
 #    dropped. The shares are NATIONAL-flavoured only in timing? No: they are
 #    city-specific (OMAD is by state), so they carry genuine cross-city variation
-#    and CAN interact with the within estimator, unlike the D2 national series.
+#    and CAN interact with the within estimator, unlike a national series.
 #
 #    Three specifications, each as an extension of the headline rent equation:
 #      9.1 share as a direct rent regressor      (does composition matter at all)

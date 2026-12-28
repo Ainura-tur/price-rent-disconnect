@@ -123,6 +123,18 @@ write_csv(data.frame(model = names(fits), n = sapply(fits, nobs),
                      within_r2 = sapply(fits, function(m) unname(summary(m)$r.squared["rsq"]))),
           file.path(OUTDIR, "sa_fit.csv"))
 
+# Section 8.1: the other coefficients when the log price-rent ratio is left out of the
+# static and the dynamic rent equation.
+no_ratio <- list(static = fe(dr ~ tight_l1 + dw + dn, est), dynamic = fe(dr ~ dr_l1 + tight_l1 + dw + dn, est))
+with_ratio <- list(static = B0, dynamic = B)
+ratio_check <- bind_rows(lapply(names(no_ratio), function(e) {
+  k <- names(coef(no_ratio[[e]])); a <- ct(with_ratio[[e]]); z <- ct(no_ratio[[e]])
+  data.frame(equation = e, term = k, with_ratio = a[k, 1], with_ratio_se = a[k, 2],
+             without_ratio = z[k, 1], without_ratio_se = z[k, 2], n = nobs(no_ratio[[e]]), row.names = NULL)
+}))
+cat("-- without the log price-rent ratio --\n"); print(ratio_check, digits = 3)
+write_csv(ratio_check, file.path(OUTDIR, "sa_B_no_ratio.csv"))
+
 # ---- C. Local projections ----------------------------------------------------
 H <- 12; z90 <- 1.645
 dl <- d
@@ -206,6 +218,21 @@ w_c <- waldtest(D_nc, D_full, vcov = dkv); w_p <- waldtest(D_np, D_full, vcov = 
 sums <- sapply(list(price = paste0("dp_l", 1:4), credit = paste0("di_l", 1:4)), function(v) {
   bb <- coef(D_full)[v]; VV <- dkv(D_full)[v, v]; c(sum = sum(bb), se = sqrt(sum(VV))) })
 cat("\n== D channel test ==\n"); print(w_c); print(w_p); print(round(sums, 4))
+# Online Appendix S4: the sum of the four price coefficients without and with the
+# lending lags, and the sum of the four lending coefficients.
+lag_sum <- function(m, v, spec) {
+  s <- sum(coef(m)[v]); se <- sqrt(sum(dkv(m)[v, v]))
+  data.frame(specification = spec, sum = s, se = se, p = 2 * pnorm(-abs(s / se)), n = nobs(m))
+}
+price_lags <- paste0("dp_l", 1:4); credit_lags <- paste0("di_l", 1:4)
+D_sums <- bind_rows(lag_sum(D_nc, price_lags, "price lags, without lending lags"),
+                    lag_sum(D_full, price_lags, "price lags, with lending lags"),
+                    lag_sum(D_full, credit_lags, "lending lags, with price lags"))
+w_nc <- waldtest(fe(dr ~ dr_l1 + tight_l1 + dw + dn, ch), D_nc, vcov = dkv)   # the four price lags, without lending lags
+D_sums$joint_chi2 <- c(w_nc$Chisq[2], w_p$Chisq[2], w_c$Chisq[2])
+D_sums$joint_p <- pchisq(D_sums$joint_chi2, 4, lower.tail = FALSE)
+print(D_sums, digits = 4)
+write_csv(D_sums, file.path(OUTDIR, "sa_D_lag_sums.csv"))
 out(list(full = ct(D_full), credit_given_price = w_c, price_given_credit = w_p, sums = sums), "D_channel.txt")
 
 # ---- E. Implied omega*kappa*eta ----------------------------------------------

@@ -1,0 +1,107 @@
+01c_sydney_bond_index.R, run 2026-12-08 18:01 
+Read 3310218 records from 10 files: Rental-bond-lodgements-year-2021.xlsx, rental-bond-lodgements-year-2024_1.xlsx, RentalBond_Lodgements_Year_2016.xlsx, RentalBond_Lodgements_Year_2017.xlsx, RentalBond_Lodgements_Year_2018.xlsx, RentalBond_Lodgements_Year_2019.xlsx, RentalBond_Lodgements_Year_2020.xlsx, RentalBond_Lodgements_Year_2022.xlsx, RentalBond_Lodgements_Year_2023.xlsx, rentalbond_lodgements_year_2025.xlsx 
+Greater Sydney: APPROXIMATE postcode range (no DCJ rent tables workbook with a postcode sheet in raw_rev/nsw/dcj_xlsx): 326 postcodes 
+Greater Sydney records 2386391; with known bedrooms and rent in [50, 5000]: 2229085 
+Quarters with records: 2016Q1 2016Q2 2016Q3 2016Q4 2017Q1 2017Q2 2017Q3 2017Q4 2018Q1 2018Q2 2018Q3 2018Q4 2019Q1 2019Q2 2019Q3 2019Q4 2020Q1 2020Q2 2020Q3 2020Q4 2021Q1 2021Q2 2021Q3 2021Q4 2022Q1 2022Q2 2022Q3 2022Q4 2023Q1 2023Q2 2023Q3 2023Q4 2024Q1 2024Q2 2024Q3 2024Q4 2025Q1 2025Q2 2025Q3 2025Q4 
+Quarterly changes available (both quarters in the records): 39 
+
+== Quarterly log changes: paper's Sydney series (DCJ medians) and the record-based indices == 
+ quarter   paper replica   strat hedonic hedonic_se
+  2016Q2  0.0030 -0.0031  0.0055  0.0069     0.0018
+  2016Q3  0.0142  0.0198  0.0125  0.0087     0.0016
+  2016Q4 -0.0040 -0.0014  0.0068  0.0107     0.0017
+  2017Q1  0.0160  0.0160  0.0117  0.0097     0.0017
+  2017Q2  0.0137  0.0157  0.0182  0.0144     0.0018
+  2017Q3  0.0088  0.0019 -0.0040 -0.0049     0.0015
+  2017Q4 -0.0127 -0.0077 -0.0050  0.0009     0.0017
+  2018Q1  0.0146  0.0166  0.0126  0.0092     0.0016
+  2018Q2 -0.0137 -0.0165 -0.0051 -0.0040     0.0017
+  2018Q3  0.0039  0.0088 -0.0094 -0.0109     0.0021
+  2018Q4 -0.0128 -0.0177 -0.0098 -0.0079     0.0015
+  2019Q1  0.0201  0.0201  0.0058  0.0044     0.0016
+  2019Q2 -0.0380 -0.0370 -0.0125 -0.0117     0.0016
+  2019Q3  0.0045  0.0055 -0.0094 -0.0099     0.0014
+  2019Q4 -0.0138 -0.0148 -0.0022  0.0009     0.0015
+  2020Q1  0.0235  0.0336  0.0170  0.0147     0.0014
+  2020Q2 -0.0413 -0.0504 -0.0617 -0.0587     0.0034
+  2020Q3  0.0015  0.0024 -0.0096 -0.0050     0.0019
+  2020Q4 -0.0134 -0.0155 -0.0127 -0.0124     0.0020
+  2021Q1  0.0248  0.0246  0.0146  0.0129     0.0020
+  2021Q2 -0.0247 -0.0181  0.0117  0.0111     0.0018
+  2021Q3  0.0266  0.0221  0.0058  0.0084     0.0016
+  2021Q4  0.0082  0.0055  0.0159  0.0155     0.0016
+  2022Q1  0.0405  0.0416  0.0366  0.0367     0.0024
+  2022Q2  0.0234  0.0227  0.0412  0.0346     0.0023
+  2022Q3  0.0493  0.0424  0.0391  0.0367     0.0022
+  2022Q4  0.0240  0.0321  0.0415  0.0353     0.0017
+  2023Q1  0.0610  0.0545  0.0509  0.0534     0.0029
+  2023Q2  0.0348  0.0359  0.0375  0.0350     0.0023
+  2023Q3  0.0524  0.0523  0.0176  0.0186     0.0021
+  2023Q4 -0.0076 -0.0020  0.0252  0.0240     0.0021
+  2024Q1  0.0401  0.0416  0.0389  0.0391     0.0027
+  2024Q2  0.0045  0.0046  0.0099  0.0110     0.0028
+  2024Q3  0.0221  0.0220 -0.0041  0.0001     0.0019
+  2024Q4 -0.0313 -0.0313 -0.0001 -0.0013     0.0019
+  2025Q1  0.0481  0.0521  0.0226  0.0242     0.0023
+  2025Q2 -0.0286 -0.0334  0.0078  0.0076     0.0017
+  2025Q3  0.0351  0.0362  0.0072  0.0096     0.0015
+  2025Q4  0.0030  0.0027  0.0180  0.0148     0.0021
+  replica  vs paper: 39 quarters, correlation 0.986, mean difference +0.0001, mean absolute difference 0.0032 
+  strat    vs paper: 39 quarters, correlation 0.719, mean difference +0.0002, mean absolute difference 0.0141 
+  hedonic  vs paper: 39 quarters, correlation 0.735, mean difference +0.0001, mean absolute difference 0.0139 
+
+== Cumulative log change over each run of consecutive quarters == 
+  2016Q1 to 2025Q4: paper +0.3798, replica +0.3841, strat +0.3866, hedonic +0.3822 
+
+== Cumulative log change by period (changes into quarters of the period) == 
+  2016-19 (15 changes): paper +0.0038, replica +0.0060, strat +0.0157, hedonic +0.0164; hedonic minus paper +0.0126 
+  2020-21 (8 changes): paper +0.0052, replica +0.0042, strat -0.0190, hedonic -0.0135; hedonic minus paper -0.0187 
+  2022-23 (8 changes): paper +0.2779, replica +0.2794, strat +0.2897, hedonic +0.2743; hedonic minus paper -0.0037 
+  2024-25 (8 changes): paper +0.0929, replica +0.0945, strat +0.1002, hedonic +0.1050; hedonic minus paper +0.0121 
+
+== Mix of new bonds by quarter (Greater Sydney, cleaned) == 
+ quarter bonds flats inner one_bed median_rent
+  2016Q1 38619 0.544 0.256   0.203         515
+  2016Q2 40312 0.524 0.248   0.205         520
+  2016Q3 43371 0.534 0.262   0.223         520
+  2016Q4 42392 0.529 0.236   0.204         520
+  2017Q1 46606 0.544 0.261   0.231         530
+  2017Q2 45038 0.550 0.238   0.214         540
+  2017Q3 50815 0.546 0.272   0.244         535
+  2017Q4 47705 0.558 0.252   0.229         535
+  2018Q1 52397 0.576 0.274   0.242         550
+  2018Q2 50837 0.563 0.256   0.239         535
+  2018Q3 57009 0.585 0.269   0.239         540
+  2018Q4 54019 0.577 0.262   0.234         530
+  2019Q1 60052 0.601 0.284   0.250         540
+  2019Q2 54636 0.581 0.256   0.229         520
+  2019Q3 63211 0.589 0.278   0.244         520
+  2019Q4 56894 0.587 0.262   0.239         520
+  2020Q1 61743 0.615 0.279   0.253         530
+  2020Q2 60206 0.623 0.287   0.245         500
+  2020Q3 70451 0.657 0.307   0.249         500
+  2020Q4 62187 0.653 0.305   0.253         500
+  2021Q1 65703 0.667 0.307   0.258         500
+  2021Q2 59599 0.648 0.274   0.246         500
+  2021Q3 55629 0.630 0.278   0.242         500
+  2021Q4 59269 0.636 0.280   0.254         510
+  2022Q1 63115 0.655 0.296   0.263         530
+  2022Q2 57551 0.625 0.271   0.255         550
+  2022Q3 59961 0.593 0.276   0.251         580
+  2022Q4 55747 0.549 0.292   0.276         595
+  2023Q1 59184 0.584 0.282   0.263         630
+  2023Q2 55876 0.580 0.300   0.293         650
+  2023Q3 61299 0.601 0.310   0.276         680
+  2023Q4 52222 0.589 0.266   0.264         680
+  2024Q1 58888 0.608 0.305   0.282         705
+  2024Q2 54698 0.585 0.288   0.281         715
+  2024Q3 64161 0.605 0.327   0.286         725
+  2024Q4 56134 0.566 0.286   0.268         720
+  2025Q1 64960 0.597 0.332   0.293         750
+  2025Q2 52641 0.565 0.267   0.258         740
+  2025Q3 61483 0.585 0.327   0.290         750
+  2025Q4 52465 0.587 0.282   0.262         750
+inner: postcodes 2000-2050 (rough inner city); one_bed: studios and one bedroom 
+ 
+Wrote clean_rev/new_lease_rents_syd_strat.csv: Sydney changes replaced in 39 quarters (2016Q2 to 2025Q4) 
+Wrote clean_rev/new_lease_rents_syd_hedonic.csv: Sydney changes replaced in 39 quarters (2016Q2 to 2025Q4) 
