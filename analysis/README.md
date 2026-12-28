@@ -287,4 +287,4 @@ of the model stop at different points on the κ–η ridge; no number reported i
 the paper changed. The upper panel of Table S2.5
 (`01c_sydney_bond_index.R`) and the postcode comparison in Online Appendix S2
 (`01d_sydney_bond_plots.R`) need the NSW bond records, which are not in the
-repository.
+repository. `verification/version_84/table_sources/sydney_bond/` holds two of their outputs.

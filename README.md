@@ -243,7 +243,9 @@ estimate changed.
 
 The R stages and the scripts in `analysis/` then ran again, without the bootstrap of the
 five-city model. [`verification/version_84/`](verification/version_84/README.md) says what ran
-and how the results compare with those of the code at the tag `submission-1`.
+and how the results compare with those of the code at the tag `submission-1`. The package now also
+holds two saved outputs of the checks that use the NSW bond records (Section 3, the upper panel of
+Table S2.5 and the postcode comparison in S2).
 
 **Commit.** The tag `submission-2` marks the code for version 84 of the paper, and `submission-1`
 the code for version 83. A commit cannot contain its own hash, so read it from the tag, or from
@@ -261,7 +263,8 @@ It contains the repository at that tag: the scripts, the inputs that we may shar
 the seeds and the software versions. It also contains the two folders that Git leaves out,
 `output/` and `logs/`: the outputs of the final run, bootstrap draws included, after the R stages of
 version 84 ran over them ([`verification/version_84/README.md`](verification/version_84/README.md)),
-and the logs of both runs. The archive holds no bond records. The text of the release gives the
+and the logs of both runs. `output/sydney_bond/` holds two saved outputs of the checks that use the
+NSW bond records; the archive does not hold the records. The text of the release gives the
 SHA-256 of the archive; this README cannot, because it is part of the archive. To check the files,
 unpack the archive and run, in its folder:
 
@@ -351,14 +354,19 @@ effect, so it can change in the third decimal (Online Appendix S9.1). The other 
 Table 4 stay the same.
 
 Stages 1c and 1d need the NSW bond records, which the repository does not hold, so they
-did not run. Without the bond reports, 1b rebuilds the index from the quarterly changes
-in the committed file.
+did not run. [`verification/version_84/table_sources/sydney_bond/`](verification/version_84/table_sources/sydney_bond)
+holds two outputs of their earlier run, and `check_tables.ipynb` compares them with the paper.
+Without the bond reports, 1b rebuilds the index from the quarterly changes in the committed file.
+It then skips two checks, for which the package holds no output: the correlation of 0.98 with Homes
+Victoria's rent index (Section 3 and S2) and the equal weights for Sydney (S2).
 
 Two checks can be repeated in a few minutes:
 
 - [`verification/check_tables.ipynb`](verification/check_tables.ipynb) reads the
   LaTeX files of the paper and compares every number in Tables 1 to 5, S2.4, S2.7, S2.8,
-  S3.5 and S9.1, and the results that version 84 added to the text, with the outputs. It also lists the files in `results/` that a rerun has changed.
+  S3.5 and S9.1, the upper panel of Table S2.5, the results that version 84 added to the text, and the numbers
+  that Section 3 and S2 take from the NSW bond records
+  ([one exception](verification/version_84/README.md#the-checks-with-the-nsw-bond-records)), with the outputs. It also lists the files in `results/` that a rerun has changed.
 - [`verification/independent_table1.R`](verification/independent_table1.R) computes
   Table 1 a second time. It shares no code with the notebook that makes the table, and
   it draws its own resamples. `verification/independent_table1.csv` holds its results.

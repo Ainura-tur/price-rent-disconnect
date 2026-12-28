@@ -395,6 +395,8 @@ were Table 1 until version 70, are now Table 2.
     instrument in S5 uses it.
   - `check_tables.ipynb` now also covers the results above, except the rent equation without the ratio, for which the paper
     prints no number, and the gains of 16 and 9 percent in Section 6.
+  - **Bond records.** `verification/version_84/table_sources/sydney_bond/` holds two outputs of an earlier run of `01c` and
+    `01d`. `check_tables.ipynb` compares them with the upper panel of Table S2.5 and with the text of Section 3 and S2.
   - `verification/version_84/README.md` gives the runs. `verification/register.csv` calls them `U-2026-12-28`.
   - The tag `submission-2` marks version 84, and the paper cites it. The archive of that release holds the outputs of the final
     run, over which the R stages of version 84 ran again.
