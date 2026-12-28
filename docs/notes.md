@@ -57,8 +57,9 @@ optional packages, and the record of reproduction checks.
   (`mech_*.txt`, `nlin_*.txt`, `alt_*`), `02a_migration_granularity.R`, the
   seasonal, Sydney, cash-rate and reclassification checks in `02d_sa_tables.R`
   (`sa2_S4` to `sa2_S7`), the model's state dependence in `04_model_matching.R`
-  (`model_state_dependence.csv`), and the four-city responses with national timing
-  and exposure in `analysis/apra/common.py`.
+  (`model_state_dependence.csv`), the four-city responses with national timing
+  and exposure in `analysis/apra/common.py`, and the variants of the three-measure set in
+  `analysis/apra/ext2.py` (`ext_variants.csv`).
 - `03_figures.R` and `06_paper_figures.R` draw a version of the transmission
   diagram, `output/fig_transmission.pdf`. The paper's Figure A.1 is TikZ code
   in its LaTeX source. The header of `06_paper_figures.R` lists the other
@@ -68,7 +69,7 @@ optional packages, and the record of reproduction checks.
 
 1. Edit `TARGET_END` in `code/00_setup.R`.
 2. Save the new ABS files in `raw/`. If the file names from the ABS data API
-   change, update `F_LEND`, `F_OMAD` and `F_D2` in `code/00_setup.R`.
+   change, update `F_LEND` and `F_OMAD` in `code/00_setup.R`.
 3. Update the cash-rate path typed into `code/01_build_panel.R`. The stage
    checks that it reaches `TARGET_END` and stops if it does not.
 4. Check the column maps for each city in the spreadsheet extensions;
@@ -382,3 +383,16 @@ were Table 1 until version 70, are now Table 2.
   - Versions 82 and 83 change words only. Section 9.1 says that the authors chose the 14 percent rate after they had run the
     held-out test at other rates, and the text states the condition of complete pass-through wherever it reads that test.
     Section 9 says that the forecasting gains are historical and concentrated in 2020–2025.
+- 28 December 2026, version 84 of the paper. Version 84 changes words and drops results; no estimate changed. Limitations
+  is now Section 9, and Discussion and Conclusion is Section 10.
+  - **Added.** Three results in version 84 had no saved output, so scripts now write them: the sums of the lagged price
+    coefficients in S4 (`sa_D_lag_sums.csv`), the rent equation without the log price–rent ratio for Section 8.1
+    (`sa_B_no_ratio.csv`), and the four-city parameters with their intervals for the notes to Table 5
+    (`results/estimates_four_city_omega_*.csv`). `04b_identification.R` also fits a stock decay of 0.6 percent.
+  - **Removed.** The event studies (`event.py`, `event2.py`, `pc_event.py` and their three result files), and the RBA's
+    national credit series (`raw/d02hist.xlsx`, its columns in `panel_combined.csv`, and the checks in Sections 5, 7.6 and 7.7
+    of `02_estimate.R` that used it). The paper no longer reports either. The investor share of new lending stays, because an
+    instrument in S5 uses it.
+  - `check_tables.ipynb` now also covers the results above, except the rent equation without the ratio, for which the paper
+    prints no number, and the gains of 16 and 9 percent in Section 6.
+  - `verification/version_84/README.md` gives the runs. `verification/register.csv` calls them `U-2026-12-28`.

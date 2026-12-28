@@ -56,13 +56,8 @@ else
   echo "-- first_year_split.ipynb and figures_2_and_S2_2.ipynb skipped: they need Jupyter"
 fi
 
-echo "== Section 4.2, Online Appendix S5: APRA instruments and event studies"
+echo "== Section 4.2, Online Appendix S5: APRA instruments"
 cd analysis/apra
-for s in lpiv common event ext ext2 common3 ar_sets event2 placebo; do
+for s in lpiv common ext ext2 common3 ar_sets placebo; do
   echo "-- $s"; $PY "$s.py"
 done
-if [ -f ../../output/sydney_bond/bonds_clean.rds ]; then
-  echo "-- pc_event"; $PY pc_event.py
-else
-  echo "-- pc_event skipped: output/sydney_bond/bonds_clean.rds not found (01c_sydney_bond_index.R needs the NSW bond records)"
-fi

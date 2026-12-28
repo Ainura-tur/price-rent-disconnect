@@ -11,7 +11,7 @@ and outputs of the R stages, so run the R pipeline first: at least stages 01,
 Requirements: R with `dplyr`, `zoo`, `sandwich` and `plm` for
 `run_rent_forecasts.R` and `run_lead_correlations.R`;
 Python 3.10 or later with NumPy, SciPy, pandas and Matplotlib, and `pyreadr`
-for `terminal_date_check.py` and `apra/pc_event.py`
+for `terminal_date_check.py`
 (`pip install -r analysis/requirements.txt`). The four notebooks also need Jupyter,
 and `bootstrap_precision.ipynb` needs Numba.
 
@@ -207,7 +207,8 @@ wages and new-lease rents quoted in the Introduction, from
 | `full_block12.csv` | Online Appendix S3, bands with twelve-quarter blocks |
 | `pre2020_block8.csv` | Section 5 and Online Appendix S3, windows ending by 2019 |
 | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` | Section 8.4 and the estimated-ω row of Table 5 |
-| `*_omega_*.csv` | Table 5; for 0.14 and `est` also Table S2.4; for 0.14, 0.35 and `est` Figure S2.2; for `est` Table S2.2 |
+| `estimates_four_city_omega_*.csv` | The four-city parameters with 90 percent bootstrap intervals: the speed of tenure switching in the notes to Table 5 |
+| other `*_omega_*.csv` | Table 5; for 0.14 and `est` also Table S2.4; for 0.14, 0.35 and `est` Figure S2.2; for `est` Table S2.2 |
 | `omega_fit_counts.csv` | Table S9.1, four-city columns |
 | `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4, and the conditional test result in Table 5 |
 | `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws; the open marker in Figure 2 |
@@ -234,13 +235,10 @@ Driscoll–Kraay errors with four lags. `data.py` builds the panel from
 |---|---|---|
 | `lpiv.py` | `results/apra/lpiv_results.csv` | Reproduces `output/lpiv_apra.csv` from `03f_apra_instruments.R` and adds new-lease rents (Table S5.3) |
 | `ext.py` | `results/apra_variants/ext_lpiv.csv` | The three measures as separate instruments (Table S5.1); national timing and exposure × interest-only cap (Table S5.3, Panels A and B); and the exploratory exposure pairings cited in S5 |
-| `ext2.py` | `results/apra_variants/ext_variants.csv` | Checks of the three-measure set: without the 2021 buffer, without Sydney, the buffer alone. The exposure instrument without Sydney, and each city's investor share in 2014 (`investor_share_2014.csv`) |
+| `ext2.py` | `results/apra_variants/investor_share_2014.csv`, `ext_variants.csv` | Each city's investor share in 2014, cited in S5. The second file holds checks that the paper does not report: the three-measure set without the 2021 buffer, without Sydney and with the buffer alone, and the exposure instrument without Sydney |
 | `common3.py` | `results/apra_variants/common3.csv` | The three measures on the four-city common-control rows, with Hansen's J: the two gaps in S5.1 |
 | `ar_sets.py` | `results/apra_variants/ar_sets.csv` | Anderson–Rubin sets: Table S5.2, its notes, and the notes to Table S5.1 |
 | `placebo.py` | printed | Do changes in the measures predict lending and price growth over the previous year? |
-| `event.py` | `results/apra/event_results.csv` | Exposure event study around 2014:Q4 and 2017:Q1 |
-| `event2.py` | `results/apra_variants/event_signed.csv` | Stacked signed event study over four episodes |
-| `pc_event.py` | `results/apra_variants/postcode_event.csv` | Sydney postcodes by their 2016 share of flats. Reads `output/sydney_bond/bonds_clean.rds` from `01c_sydney_bond_index.R`, which needs the NSW bond records |
 | `common.py` | `results/apra/common_results.csv` | Four-city common-control responses with national timing and exposure; not tabulated |
 
 `ar_sets.py` inverts the Anderson–Rubin test on a grid from −1 to 1 in steps
@@ -286,7 +284,7 @@ Python refits match the R intervals of Table 4 to 2e-6, except the lower bound o
 on Linux with R 4.3.3 and Python 3.13, `sh analysis/run_all.sh` reproduced
 every file in `results/` to rounding error, except that some bootstrap refits
 of the model stop at different points on the κ–η ridge; no number reported in
-the paper changed. `apra/pc_event.py`, the upper panel of Table S2.5
+the paper changed. The upper panel of Table S2.5
 (`01c_sydney_bond_index.R`) and the postcode comparison in Online Appendix S2
 (`01d_sydney_bond_plots.R`) need the NSW bond records, which are not in the
 repository.

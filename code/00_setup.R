@@ -58,12 +58,11 @@ CITY_COLS <- c(Sydney="#c0392b", Melbourne="#2c3e50", Brisbane="#16a085",
 OMEGA_BASE <- 0.14
 
 # ---- Modern-API source files (centralised for the quarterly refresh) --------
-# The three API-dataflow CSVs added after the original nine-script pipeline.
+# The API-dataflow CSVs added after the original nine-script pipeline.
 # Kept here so a data refresh updates filenames in one place. All are read in
 # 01_build_panel.R; the long ABS DSD filenames are the only volatile part.
 F_LEND <- file.path(RAW, "ABS_LEND_HOUSING_1_1_______10_20_1_2_3_4_5_6_7_8_AUS_Q.csv")   # investor lending (5601.0 successor)
 F_OMAD <- file.path(RAW, "ABS_OMAD_VISA___11_12_15_22_23_24_25_1009_1010_1020_1030_1040_1041_2203_2208_01_02_03_1_2_3_4_5_AUS_Q.csv")  # NOM by visa group
-F_D2   <- file.path(RAW, "d02hist.xlsx")                                                  # RBA D2 national housing credit
 
 # Migration visa-share guards (used when forming nom_temp_share / nom_student_share
 # from 4q rolling sums). The raw quarterly ratio is unusable: total net NOM crosses

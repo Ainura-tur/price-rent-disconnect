@@ -98,63 +98,7 @@ saveRDS(price, file.path(CLEAN, "price_panel.rds"))
 write_csv(price |> mutate(quarter = format(quarter)), file.path(CLEAN, "price_panel.csv"))
 
 # =============================================================================
-# A2. NATIONAL HOUSING CREDIT (RBA D2)   built once, broadcast across cities
-# =============================================================================
-# DLCACIHN investor-housing credit and DLCACOHN owner-occupier credit (stocks,
-# $bn, original) plus DLCANS net switching of housing loan purpose (flow, $bn).
-# National only: this is the national leg of the shift-share instrument and a
-# national robustness series. It does NOT replace the state-level investor
-# commitments (inv_commit, LEND_HOUSING); it sits alongside as inv_credit_nat.
-#
-# Date handling matches the ABS reads above: with col_names = FALSE the mixed
-# text/date column 1 comes back as character with date cells as Excel serials,
-# so we recover dates via as.Date(as.numeric(.), origin = "1899-12-30").
-f_d2 <- file.path(RAW, "d02hist.xlsx")
-D2_IDS <- c(inv_credit_nat = "DLCACIHN",
-            oo_credit_nat  = "DLCACOHN",
-            net_switch_nat = "DLCANS")
-
-d2_raw <- read_excel(f_d2, sheet = "Data", col_names = FALSE)
-d2_ids <- as.character(unlist(d2_raw[11, ]))          # row 11 = Series ID row
-d2_idx <- match(D2_IDS, d2_ids)
-stopifnot(!anyNA(d2_idx))                             # fail if IDs move/disappear
-
-d2_monthly <- tibble(
-  date           = d2_raw[[1]],
-  inv_credit_nat = d2_raw[[d2_idx[1]]],
-  oo_credit_nat  = d2_raw[[d2_idx[2]]],
-  net_switch_nat = d2_raw[[d2_idx[3]]]
-) |>
-  slice(12:n()) |>                                    # row 12 = first observation
-  mutate(date = as.Date(as.numeric(date), origin = "1899-12-30"),
-         across(c(inv_credit_nat, oo_credit_nat, net_switch_nat), as.numeric)) |>
-  filter(!is.na(date)) |> arrange(date)
-
-# Quarterly collapse: stocks take the end-of-quarter level; the switching flow
-# is summed within the quarter. sum_or_na preserves NA before the switching
-# series begins (2015) rather than coercing absent data to a spurious zero.
-sum_or_na <- function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
-
-d2_credit <- d2_monthly |>
-  mutate(quarter = as.yearqtr(date)) |>
-  group_by(quarter) |>
-  summarise(inv_credit_nat = dplyr::last(inv_credit_nat),
-            oo_credit_nat  = dplyr::last(oo_credit_nat),
-            net_switch_nat = sum_or_na(net_switch_nat),
-            .groups = "drop") |>
-  arrange(quarter) |>
-  # Switching-adjusted investor stock for the 2015-17 reclassification check.
-  # SIGN CONVENTION: this assumes a positive DLCANS is an amount switched OUT of
-  # investor (consistent with the late-2015 fall in investor / rise in OO), so
-  # it is added back to investor. Verify against the D2 'Notes' / 'Series breaks'
-  # sheets before relying on inv_credit_nat_adj; flip the sign if reversed.
-  mutate(switch_cum             = cumsum(coalesce(net_switch_nat, 0)),
-         inv_credit_nat_adj     = inv_credit_nat + switch_cum,
-         dln_inv_credit_nat     = c(NA, diff(log(inv_credit_nat))),
-         dln_inv_credit_nat_adj = c(NA, diff(log(inv_credit_nat_adj))))
-
-# =============================================================================
-# A3. STATE INVESTOR LENDING COMMITMENTS (ABS LEND_HOUSING)  built once
+# A2. STATE INVESTOR LENDING COMMITMENTS (ABS LEND_HOUSING)  built once
 # =============================================================================
 # New-loan-commitment VALUES to investors for housing, by state, from the modern
 # ABS Lending Indicators dataflow (LEND_HOUSING 1.1). This supersedes the legacy
@@ -459,7 +403,6 @@ ext <- ext |>
 # D. STITCH, DERIVE, WRITE
 # =============================================================================
 panel_combined <- bind_rows(panel, ext) |> arrange(city, quarter) |>
-  left_join(d2_credit, by = "quarter") |>   # national D2 credit, broadcast across cities
   group_by(city) |>
   mutate(
     nm_4q = zoo::rollsumr(net_migration, 4, fill = NA),
@@ -482,7 +425,7 @@ panel_combined <- bind_rows(panel, ext) |> arrange(city, quarter) |>
 # Coverage report.
 vars <- c("rents","prop_price","dwell_total","net_migration","wpi","employment",
           "gfcf_public","gfcf_private","housing_services","cash_rate","inv_commit",
-          "inv_credit_nat","nom_temp_share","nom_student_share")
+          "nom_temp_share","nom_student_share")
 cat("\n--- last non-NA quarter per variable ---\n")
 for (v in vars) {
   last_q <- panel_combined |> filter(!is.na(.data[[v]])) |> summarise(m = max(quarter)) |> pull(m)
