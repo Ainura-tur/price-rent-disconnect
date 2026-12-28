@@ -12,7 +12,7 @@ give the new outputs.
 | R stages, code of version 84 | `Rscript run_all.R` in a fresh copy (`log_r_stages.txt`) | 19 stages, no error |
 | Every script in `analysis/`, with the notebooks for Table 1 and for Figures 2 and S2.2 | `sh analysis/run_all.sh 2` (`log_analysis.txt`) | no error |
 | Table 1, second program | `Rscript verification/independent_table1.R` | agrees with the paper's table |
-| Printed tables against the outputs | `verification/check_tables.ipynb` | all 604 numbers match |
+| Printed tables against the outputs | `verification/check_tables.ipynb` | all 605 numbers match |
 
 Both R runs used the same computer, with R 4.3.3, the same package versions as the final run of 23 December, and
 OpenBLAS on one thread. Python was 3.13.18 with NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1 and Matplotlib 3.11.2.
@@ -54,15 +54,15 @@ records.
 
 At the four decimals that the first file prints, its quarterly changes equal those of the two Sydney indices in `clean_rev/`: the
 index that 01c reads and the hedonic index that it writes. `check_tables.ipynb` compares the two files with the ten numbers in the upper panel of
-Table S2.5 and with 21 numbers in the text of Section 3 and S2. All of them match. Since version 71, 01d also writes the
+Table S2.5 and with 22 numbers in the text of Section 3 and S2. All of them match. Since version 71, 01d also writes the
 postcode numbers to `postcode_summary.txt`. This run did not save that file, so the notebook works them out from the postcode table.
 
-Three numbers in the text are not in this comparison:
+The fitted rise across postcodes in S2, 0.23 log points where rents had not fallen, comes from a line weighted by bonds (0.228), like
+the correlation and the average in the same passage. The text gave 0.22 until 28 December.
 
-- **The fitted rise across postcodes (S2).** The text gives 0.22 log points where rents had not fallen. A line weighted by bonds,
-  like the correlation and the average in the same passage, gives 0.228. An unweighted line gives 0.221.
-- **Melbourne (Section 3 and S2) and the equal weights for Sydney (S2).** The correlation of 0.98 with Homes Victoria's rent index
-  and the difference of 0.4 percentage points need the state bond reports. No saved output shows them.
+Two numbers in the text are not in this comparison, because they need the state bond reports and no saved output shows them: the
+correlation of 0.98 with Homes Victoria's rent index (Section 3 and S2), and the difference of 0.4 percentage points from equal
+weights in Sydney (S2).
 
 Both files are the authors' calculation from NSW Fair Trading's rental bond lodgement records. `clean_rev/README.md` gives the
 licence and the attribution.
@@ -80,5 +80,5 @@ stock decay of 0.6 percent (`model_decay.csv`, `model_ident.txt`). Two files are
 `sa_D_lag_sums.csv`. The folder `logs/` holds the logs of the final run and of this one. `output/sydney_bond/` holds the two files
 from the NSW bond records, described above.
 
-The paper cites `submission-2`. `check_tables.ipynb` ran again with that text of the paper and these outputs, and all 604
+The paper cites `submission-2`. `check_tables.ipynb` ran again with that text of the paper and these outputs, and all 605
 numbers match.

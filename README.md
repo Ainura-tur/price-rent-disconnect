@@ -212,7 +212,7 @@ submission, update its hash before tagging.
 | Manuscript file | SHA-256 |
 |---|---|
 | `Rental_disconnect84.tex` | `25f30c5571a1c7f2d93417e9fe867d76152ec9bfd68a9ce173225767294961b9` |
-| `Rental_disconnect84_online.tex` | `5ccb2299f37eb933aaa8ef89307b8d3498b03469ace473e79e2e0632f0ff8fc9` |
+| `Rental_disconnect84_online.tex` | `6ad9db87a1401d249a4754d9cd477c7584945ed9cf3457b61657b131687ef195` |
 | `rent_disconnect_references.bib` | `5a205586348368f6d3a0e0288ef03a55b588ce508a665e97a16020f6ff471c85` |
 | `main_crossrefs.tex` | `50ab9068fd518d2ba5d4175ca860086a06887a18d8e63caf80a43b22335f32a7` |
 | `online_crossrefs.tex` | `6deb4ba049cb95d40de47886091e2a0f8d1c2f699a00704ccd605441e11bc5b3` |
@@ -365,8 +365,7 @@ Two checks can be repeated in a few minutes:
 - [`verification/check_tables.ipynb`](verification/check_tables.ipynb) reads the
   LaTeX files of the paper and compares every number in Tables 1 to 5, S2.4, S2.7, S2.8,
   S3.5 and S9.1, the upper panel of Table S2.5, the results that version 84 added to the text, and the numbers
-  that Section 3 and S2 take from the NSW bond records
-  ([one exception](verification/version_84/README.md#the-checks-with-the-nsw-bond-records)), with the outputs. It also lists the files in `results/` that a rerun has changed.
+  that Section 3 and S2 take from the NSW bond records, with the outputs. It also lists the files in `results/` that a rerun has changed.
 - [`verification/independent_table1.R`](verification/independent_table1.R) computes
   Table 1 a second time. It shares no code with the notebook that makes the table, and
   it draws its own resamples. `verification/independent_table1.csv` holds its results.
