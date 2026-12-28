@@ -42,8 +42,17 @@ OpenBLAS on one thread. Python was 3.13.18 with NumPy 2.5.3, pandas 3.0.5, SciPy
 `table_sources/` holds the new outputs of the R stages: `sa_D_lag_sums.csv` (S4), `sa_B_no_ratio.csv` (Section 8.1) and
 `model_decay.csv` (S9.1).
 
-## For the next release
+## The archive of the release `submission-2`
 
-The archive for `submission-1` holds the folder `output/` of the final run, with the bootstrap draws. For a new archive,
-either run `sh reproduce.sh`, or keep that folder, delete its six files `robust_national_credit_*.txt`,
-`robust_switchflow_*.txt` and `robust_credit_share*.txt`, and run `sh reproduce.sh` over it, which reuses the saved draws.
+The archive of `submission-1` holds the folder `output/` of the final run, with the bootstrap draws. For `submission-2`, that
+folder lost its six files `robust_national_credit_*.txt`, `robust_switchflow_*.txt` and `robust_credit_share*.txt`, which came
+from the RBA series. `Rscript run_all.R` then ran over it on 28 December, with the code of version 84 and the R packages of the
+final run. All 20 stages ended without an error; stage 04c ran too, because it found the saved draws.
+
+Of the 426 files that the folder kept, 403 are identical byte for byte. The other 23 differ only in the date of the run (16
+vector figures and four text files), in the RBA columns that `panel_combined.csv` no longer holds, or in the added row for a
+stock decay of 0.6 percent (`model_decay.csv`, `model_ident.txt`). Two files are new: `sa_B_no_ratio.csv` and
+`sa_D_lag_sums.csv`. The folder `logs/` holds the logs of the final run and of this one.
+
+The paper cites `submission-2`. `check_tables.ipynb` ran again with that text of the paper and these outputs, and all 573
+numbers match.

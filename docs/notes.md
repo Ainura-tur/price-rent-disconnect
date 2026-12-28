@@ -396,3 +396,5 @@ were Table 1 until version 70, are now Table 2.
   - `check_tables.ipynb` now also covers the results above, except the rent equation without the ratio, for which the paper
     prints no number, and the gains of 16 and 9 percent in Section 6.
   - `verification/version_84/README.md` gives the runs. `verification/register.csv` calls them `U-2026-12-28`.
+  - The tag `submission-2` marks version 84, and the paper cites it. The archive of that release holds the outputs of the final
+    run, over which the R stages of version 84 ran again.

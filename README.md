@@ -211,7 +211,7 @@ submission, update its hash before tagging.
 
 | Manuscript file | SHA-256 |
 |---|---|
-| `Rental_disconnect84.tex` | `eccf98bb50c7ce36f5c355bad1a5b9680b65173c20e9703e3d7d35d09ac4203a` |
+| `Rental_disconnect84.tex` | `25f30c5571a1c7f2d93417e9fe867d76152ec9bfd68a9ce173225767294961b9` |
 | `Rental_disconnect84_online.tex` | `5ccb2299f37eb933aaa8ef89307b8d3498b03469ace473e79e2e0632f0ff8fc9` |
 | `rent_disconnect_references.bib` | `5a205586348368f6d3a0e0288ef03a55b588ce508a665e97a16020f6ff471c85` |
 | `main_crossrefs.tex` | `50ab9068fd518d2ba5d4175ca860086a06887a18d8e63caf80a43b22335f32a7` |
@@ -245,38 +245,43 @@ The R stages and the scripts in `analysis/` then ran again, without the bootstra
 five-city model. [`verification/version_84/`](verification/version_84/README.md) says what ran
 and how the results compare with those of the code at the tag `submission-1`.
 
-**Commit.** The tag `submission-1` marks the code for version 83 of the paper. The code for
-version 84 starts from that tag and needs a tag of its own when it is released. To see what
-the final run and the tag hold:
+**Commit.** The tag `submission-2` marks the code for version 84 of the paper, and `submission-1`
+the code for version 83. A commit cannot contain its own hash, so read it from the tag, or from
+the text of the release:
 
 ```sh
-git rev-parse "submission-1^{commit}"                 # the commit
-git ls-tree -r submission-1 results clean_rev         # each archived output, with its hash
+git rev-parse "submission-2^{commit}"                 # the commit
+git ls-tree -r submission-2 results clean_rev         # each archived output, with its hash
 git diff --stat 36981f2 submission-1                  # what changed after the final run
-git diff --stat submission-1                          # what changed for version 84
+git diff --stat submission-1 submission-2             # what changed for version 84
 ```
 
-**Release.** The release for the tag `submission-1` holds one archive, `price-rent-disconnect_submission-1.zip`.
+**Release.** The release for the tag `submission-2` holds one archive, `price-rent-disconnect_submission-2.zip`.
 It contains the repository at that tag: the scripts, the inputs that we may share, the results,
 the seeds and the software versions. It also contains the two folders that Git leaves out,
-`output/` and `logs/`, as the final run wrote them, with the later files of
-`02i_tenancy_repricing.R`. It holds no bond records. The text of the release gives the SHA-256 of
-the archive; this README cannot, because it is part of the archive. To check the files, unpack
-the archive and run, in its folder:
+`output/` and `logs/`: the outputs of the final run, bootstrap draws included, after the R stages of
+version 84 ran over them ([`verification/version_84/README.md`](verification/version_84/README.md)),
+and the logs of both runs. The archive holds no bond records. The text of the release gives the
+SHA-256 of the archive; this README cannot, because it is part of the archive. To check the files,
+unpack the archive and run, in its folder:
 
 ```sh
 sha256sum -c --quiet SHA256SUMS.txt                         # every file
-sha256sum -c --quiet verification/final_run/SHA256SUMS.txt  # the files that the final run wrote
 ```
 
-In that folder, with the paper's two LaTeX files in `manuscript/`,
+The archive of the release `submission-1` holds the files of the final run exactly as that run wrote
+them. In its folder, `sha256sum -c --quiet verification/final_run/SHA256SUMS.txt` checks them.
+
+In the folder of `submission-2`, with the paper's two LaTeX files in `manuscript/`,
 `verification/check_tables.ipynb` compares the tables with the outputs in seconds.
 `sh reproduce.sh` reuses the saved bootstrap draws there; delete `output/` first to compute them
 again.
 
 **Software.** The files in `results/` and the outputs in the release come from the final
 run, on Ubuntu 24.04 with the versions below. The exceptions are the
-`results/estimates_four_city_omega_*.csv`, which were added for version 84. [`verification/final_run/environment.txt`](verification/final_run/environment.txt)
+`results/estimates_four_city_omega_*.csv`, which were added for version 84, and the outputs of the
+R stages that ran again for the archive of `submission-2`, with the same versions of R and its
+packages. [`verification/final_run/environment.txt`](verification/final_run/environment.txt)
 lists every package.
 
 | | Versions in the final run |
