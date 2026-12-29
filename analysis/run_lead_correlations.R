@@ -1,5 +1,5 @@
 # =============================================================================
-# run_lead_correlations.R -- Table S2.3: how far CPI rent growth lags
+# run_lead_correlations.R -- Online Appendix S2 (Table S2.3 until version 84): how far CPI rent growth lags
 # new-lease rent growth
 #
 # For each city, correlates annual growth in CPI rents in quarter t with annual
@@ -45,7 +45,7 @@ index_path <- if (file.exists(index_file)) index_file else file.path(repo, "clea
 CITIES <- c("Sydney", "Melbourne", "Brisbane", "Adelaide")
 LAGS   <- 0:8
 DRAWS  <- 999L
-BLOCKS <- c(8L, 4L, 12L)                   # the first is the one Table S2.3 reports
+BLOCKS <- c(8L, 4L, 12L)                   # the first is the one the paper reports
 OMEGAS <- c(0.07, 0.10, 0.14, 0.16, 0.25, 0.35)  # repricing rates for the filtered series; 0.14 is the baseline
 set.seed(20261221)
 

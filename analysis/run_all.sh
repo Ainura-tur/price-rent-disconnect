@@ -5,7 +5,7 @@
 # Most of the run time goes to bootstrap refits of the model: about a minute and a
 # half for each repricing rate on two cores. Two notebooks run at the end, if Jupyter
 # is installed. The other two notebooks and the runs with more than 399 draws of the
-# held-out test (Table 5, last column, and Table S2.8) are not included;
+# held-out test (Table 5, last column, and Table S2.6) are not included;
 # analysis/README.md describes them.
 set -e
 cd "$(dirname "$0")/.."
@@ -20,13 +20,13 @@ echo "== Table 2 and Section 6: forecasts of CPI rent growth, also with Sydney's
 Rscript analysis/run_rent_forecasts.R . results
 Rscript analysis/run_rent_forecasts.R . results/table1_sydney_hedonic new_lease_rents_syd_hedonic.csv
 
-echo "== Table S2.3 and Section 6: lead correlations of CPI and new-lease rent growth"
+echo "== Online Appendix S2 and Section 6: lead correlations of CPI and new-lease rent growth"
 Rscript analysis/run_lead_correlations.R . results
 
 echo "== Section 5, Section 8.4, Table 5"
 $PY analysis/run_matched_validation.py . results --draws 399 --workers "$W"
 
-echo "== Table 5, Table S2.4 and the interval for omega in Table S2.2: the held-out test at each repricing rate"
+echo "== Table 5 and the interval for omega in Table S2.3: the held-out test at each repricing rate"
 for o in est 0.35 0.29 0.25 0.16 0.14 0.10 0.07; do
   $PY analysis/run_omega_variants.py . results --omega "$o" --workers "$W"
 done
@@ -48,9 +48,9 @@ run_notebook() {
     --output-dir output "analysis/$1.ipynb"
 }
 if $PY -c "import nbconvert" 2>/dev/null; then
-  echo "== Table 1, Tables S3.4 and S3.5, Section 4.2: the two parts of the first-year gap (about ten minutes)"
+  echo "== Table 1, Tables S3.3 and S3.4, Section 4.2: the two parts of the first-year gap (about ten minutes)"
   run_notebook first_year_split
-  echo "== Figure 2 and Figure S2.2"
+  echo "== Figure 2, and the held-out figure that version 85 dropped"
   run_notebook figures_2_and_S2_2
 else
   echo "-- first_year_split.ipynb and figures_2_and_S2_2.ipynb skipped: they need Jupyter"

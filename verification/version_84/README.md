@@ -69,6 +69,9 @@ licence and the attribution.
 
 ## The archive of the release `submission-2`
 
+The authors did not make this release. Version 85 cites the repository instead, and the main README says where the bootstrap
+draws are. The text below records what was prepared for it.
+
 The archive of `submission-1` holds the folder `output/` of the final run, with the bootstrap draws. For `submission-2`, that
 folder lost its six files `robust_national_credit_*.txt`, `robust_switchflow_*.txt` and `robust_credit_share*.txt`, which came
 from the RBA series. `Rscript run_all.R` then ran over it on 28 December, with the code of version 84 and the R packages of the
@@ -80,5 +83,5 @@ stock decay of 0.6 percent (`model_decay.csv`, `model_ident.txt`). Two files are
 `sa_D_lag_sums.csv`. The folder `logs/` holds the logs of the final run and of this one. `output/sydney_bond/` holds the two files
 from the NSW bond records, described above.
 
-The paper cites `submission-2`. `check_tables.ipynb` ran again with that text of the paper and these outputs, and all 605
+Version 84 of the paper cites `submission-2`. `check_tables.ipynb` ran again with that text of the paper and these outputs, and all 605
 numbers match.
