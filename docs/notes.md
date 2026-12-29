@@ -345,8 +345,8 @@ were Table 1 until version 70, are now Table 2.
   computes Table 1 with a second program, and `final_run/` holds the logs, the software versions and the R outputs behind
   Tables 3 and 4. `terminal_date_check.csv` and `terminal_date_intervals.csv` now come from the draws of the unchanged
   `05_bootstrap.R`.
-- 22 December 2026, version 77 of the paper, after the final run. No estimate changed. Versions 76 and 77 set the paper up
-  for the Journal of Housing Economics, number the tables and figures of its appendices A.1 and B.1, and say that prices
+- 22 December 2026, version 77 of the paper, after the final run. No estimate changed. Versions 76 and 77 change the
+  layout of the paper, number the tables and figures of its appendices A.1 and B.1, and say that prices
   outside Sydney follow the mean dwelling price of the state after 2021:Q4. Appendix B now quotes the check that
   `01_build_panel.R` prints for Sydney: 1.76 percent on average and 5.76 percent at most
   (`verification/final_run/log_r_stages.txt`, line 118).
