@@ -1,0 +1,5 @@
+Our index minus the hedonic index against the change in the inner-city share: correlation 0.82
+Postcodes with enough bonds: 232 of 261 in the records
+Rent change 2021-2023 against 2019-2021: correlation -0.90, weighted by bonds
+Fitted change 2021-2023 where rents had not changed over 2019-2021: 0.228
+Mean change 2021-2023: 0.217, or 0.259 weighted by bonds

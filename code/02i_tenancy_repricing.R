@@ -208,7 +208,7 @@ if (nrow(test)) {
   above <- which(round(b$rate_high, 3) > top)
   cat(sprintf(paste0("  4. Slow adjustment: with the 399 draws of Table 5, the simultaneous band includes zero at\n",
                      "     %s percent and excludes it at %s percent. Every reading lies below\n",
-                     "     %s percent%s. Table S2.8 adds a rate of 19\n",
+                     "     %s percent%s. Table S2.6 adds a rate of 19\n",
                      "     percent and runs with more draws.\n"),
               words(test$omega[!test$rejected]), words(test$omega[test$rejected]), pct(low, 0),
               if (length(above)) sprintf("; reading %s lies above %s percent", paste(above, collapse = " and "), pct(top, 0))

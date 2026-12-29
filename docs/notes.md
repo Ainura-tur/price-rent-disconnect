@@ -51,6 +51,10 @@ optional packages, and the record of reproduction checks.
 
 ## Outputs the paper does not use
 
+- Version 85 of the online appendix dropped four tables and two figures: lead correlations, the
+  held-out bands at two rates (a table and a figure), window controls with outcome-specific lags,
+  responses with labour controls (a figure) and draws at the bounds. "Results that version 85
+  dropped" in README.md gives their scripts and files, which stay here.
 - Some stages also write results that the paper does not report, such as
   `04c_inflation.R` (credit conditions and measured inflation), the
   shift-share IV and the mechanism, spline and threshold checks in `02_estimate.R`
@@ -92,7 +96,7 @@ optional packages, and the record of reproduction checks.
 - `04_model_matching.R` also fits the model at the faster effective rate from the dynamic
   rent equation, 0.353 (`output/sa_B_omega.csv`), and writes both fits to
   `output/model_omega.csv`. The bootstrap keeps the rate from the rent equation in each
-  draw (`omega_rent_equation`), for its interval in Table S2.2 and the notes to Table 4.
+  draw (`omega_rent_equation`), for its interval in Table S2.3 and the notes to Table 4.
 - Until version 77 of the paper the baseline was 0.353, and each bootstrap draw
   re-estimated it.
 
@@ -341,8 +345,8 @@ were Table 1 until version 70, are now Table 2.
   computes Table 1 with a second program, and `final_run/` holds the logs, the software versions and the R outputs behind
   Tables 3 and 4. `terminal_date_check.csv` and `terminal_date_intervals.csv` now come from the draws of the unchanged
   `05_bootstrap.R`.
-- 22 December 2026, version 77 of the paper, after the final run. No estimate changed. Versions 76 and 77 set the paper up
-  for the Journal of Housing Economics, number the tables and figures of its appendices A.1 and B.1, and say that prices
+- 22 December 2026, version 77 of the paper, after the final run. No estimate changed. Versions 76 and 77 change the
+  layout of the paper, number the tables and figures of its appendices A.1 and B.1, and say that prices
   outside Sydney follow the mean dwelling price of the state after 2021:Q4. Appendix B now quotes the check that
   `01_build_panel.R` prints for Sydney: 1.76 percent on average and 5.76 percent at most
   (`verification/final_run/log_r_stages.txt`, line 118).
@@ -399,5 +403,19 @@ were Table 1 until version 70, are now Table 2.
     `01d`. `check_tables.ipynb` compares them with the upper panel of Table S2.5 and with the text of Section 3 and S2.
     One number in S2 changed: the fitted rise across postcodes is 0.23, from a line weighted by bonds, not 0.22.
   - `verification/version_84/README.md` gives the runs. `verification/register.csv` calls them `U-2026-12-28`.
-  - The tag `submission-2` marks version 84, and the paper cites it. The archive of that release holds the outputs of the final
+  - Version 84 of the paper cites a tag `submission-2`, which was planned but not made (see version 85 below). Its archive was to hold the outputs of the final
     run, over which the R stages of version 84 ran again.
+- 29 December 2026, version 85 of the paper. Version 85 shortens the online appendix and changes words; no estimate changed.
+  - **Table numbers.** From version 84 to 85: S2.5 to S2.1, S2.1 to S2.2, S2.2 to S2.3, S2.6 to S2.4, S2.7 to S2.5, S2.8 to
+    S2.6, S3.3 to S3.2, S3.4 to S3.3 and S3.5 to S3.4. The other tables and figures keep their numbers. README.md,
+    `analysis/README.md`, the register and the comments in the scripts use the new ones.
+  - **Dropped from the paper, kept here.** Tables S2.3, S2.4, S3.2 and S9.1 and Figures S2.2 and S6.1 of version 84
+    ("Results that version 85 dropped" in README.md).
+  - **Bond records.** Stages 01c and 01d ran again on the authors' copy of the NSW bond records and confirm the upper panel of
+    Table S2.1 and the postcode comparison in S2. `verification/register.csv` calls this run `V-2026-12-29`.
+  - `check_tables.ipynb` no longer reads the dropped tables. It now also covers Table S3.3 and the shares of draws at a bound in S9.3.
+  - **No release.** The paper cites this repository instead of a release `submission-2`, which the authors planned for
+    version 84 and did not make. README.md says where the bootstrap draws are.
+  - **Postcodes.** S2 and the notes to Table S2.1 give 261, the number of postcodes with records, not 326, the number
+    of codes in the range.
+  - `verification/version_85/README.md` gives the details.

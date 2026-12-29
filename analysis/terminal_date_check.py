@@ -8,7 +8,7 @@ script moves the terminal date to quarter 400 and reports:
      0-12, as a share of each response's peak. Five-city estimates from
      output/model_estimates.csv; four-city held-out fits at the baseline rate
      of 0.14, at 0.16 and 0.35, and with omega estimated (Section 8.4, Table
-     S2.4), and the held-out prediction at eight quarters under both terminal
+     5), and the held-out prediction at eight quarters under both terminal
      dates;
   2. the 399 five-city bootstrap draws: the share in which that change
      exceeds 1 and 5 percent, and the share of those with rho_d >= 0.98;

@@ -1,7 +1,7 @@
 # Scripts in `analysis/`
 
 These scripts produce Table 1, Figure 2 and the four-city results of
-Section 5, Table 2, Table S2.3 and Section 6, the terminal-date check of Online Appendix S9.1, the
+Section 5, Table 2 and Section 6, the terminal-date check of Online Appendix S9.1, the
 held-out test of Section 8.4 and Table 5, parts of Online Appendices S2 and
 S3, the APRA instruments of Online Appendix S5, and the growth figures in the
 Introduction. They read the analysis panel, the indices of rents on new leases
@@ -30,7 +30,7 @@ minutes; the second takes about a minute.
 
 ## Table 1: the two parts of the first-year gap
 
-`first_year_split.ipynb` makes Table 1 and Tables S3.4 and S3.5. Run it from
+`first_year_split.ipynb` makes Table 1 and Tables S3.3 and S3.4. Run it from
 this folder after stage 01. It splits the gap between dwelling prices and CPI
 rents into the price lead over new-lease rents and the rent gap between new-lease
 and CPI rents. It gives Fieller's and the percentile interval for the price
@@ -42,9 +42,9 @@ the innovation in Section 4.2 (`innovation_scale.csv`). With no added controls i
 reproduces `full_block8.csv`, `full_block12.csv` and `pre2020_block8.csv`. It takes
 about ten minutes on two cores.
 
-## Figures 2 and S2.2
+## Figure 2, and a figure that version 85 dropped
 
-`figures_2_and_S2_2.ipynb` draws both figures from saved results and writes them
+`figures_2_and_S2_2.ipynb` draws Figure 2 and the former Figure S2.2, which the paper has not included since version 85, from saved results and writes them
 to `output/`. In Figure 2, filled markers show the quarters at which the band
 excludes zero in every run of `bootstrap_precision_gaps.csv` as well. An open marker
 shows a quarter at which some of those runs include zero.
@@ -75,7 +75,7 @@ instead of 16, and with eight Newey–West lags instead of four (Section 6 and O
 Appendix S2). The training window expands, so a higher minimum only drops each
 city's earliest forecasts.
 
-## Table S2.3: lead correlations
+## Lead correlations (S2 and Section 6)
 
 ```sh
 Rscript analysis/run_lead_correlations.R . results
@@ -89,7 +89,8 @@ bootstrap draws, with blocks of eight quarters and, as a check, four and
 twelve (`lead_correlations.csv`). It then filters each city's new-lease index
 through the repricing rule at ω = 0.07, 0.10, 0.14, 0.16, 0.25 and 0.35 and gives the
 best lag of the filtered series (`lead_correlations_filtered.csv`), which maps
-lags to repricing rates in Online Appendix S2 and Section 6.
+lags to repricing rates in Online Appendix S2 and Section 6. Version 85 gives the best lags in the text
+of S2; the full table was Table S2.3 until version 84.
 
 ## Table 5: the held-out test at each repricing rate
 
@@ -109,13 +110,13 @@ the 0.63 row. For each rate, `matched_prediction_omega_*.csv` gives
 `new_predicted` at each horizon. The `error_lo` and `error_hi` columns give the
 pointwise band, and `simultaneous_lo` and `simultaneous_hi` the simultaneous
 band across horizons. The script also writes `fit_four_city_omega_*.csv` and
-`benchmark_bootstrap_omega_*.csv`. The files for 0.14 and `est` give Table S2.4, and
-with 0.35 Figure S2.2 (`figures_2_and_S2_2.ipynb`). Those for `est` also give the
-bootstrap interval for ω in Table S2.2. It imports `run_matched_validation.py` and reuses its
+`benchmark_bootstrap_omega_*.csv`. The files for 0.14 and `est` gave Table S2.4 of version 84, and
+with 0.35 its Figure S2.2 (`figures_2_and_S2_2.ipynb`); version 85 reports neither. Those for `est` also give the
+bootstrap interval for ω in Table S2.3. It imports `run_matched_validation.py` and reuses its
 bootstrap seed, so the resampled quarters match.
 
-Tables 5 and S2.8 repeat the test with 1,999 draws, and
-Table S2.8 also with twelve-quarter blocks and at a rate of 0.19. Write these runs
+Tables 5 and S2.6 repeat the test with 1,999 draws, and
+Table S2.6 also with twelve-quarter blocks and at a rate of 0.19. Write these runs
 to folders of their own, because `results/` holds 399 draws of eight-quarter
 blocks:
 
@@ -136,13 +137,13 @@ Two notebooks go further. Run them from this folder, after the R stages.
 
 - `run_omega_variants.ipynb` does the same work as `run_omega_variants.py`, one step at
   a time. It also counts the fits and the estimates that stop at a bound of the search
-  (`omega_fit_counts.csv`, Table S9.1).
+  (`omega_fit_counts.csv`, the four-city columns of Table S9.1 in version 84, which version 85 dropped).
 - `bootstrap_precision.ipynb` measures how far the verdicts near the edge depend on the
   random draws. It compiles the model and the search with Numba, checks both against
   `run_matched_validation.py`, and then repeats the test at every rate with 1,999 and
   99,999 draws of eight- and twelve-quarter blocks (`bootstrap_precision_heldout.csv`,
-  Table S2.8). It repeats 1,999 draws with 12 other seeds at five rates
-  (`bootstrap_precision_seeds.csv`, the last column of each panel of Table S2.8) and gives the bands for the two gaps of Section 5
+  Table S2.6). It repeats 1,999 draws with 12 other seeds at five rates
+  (`bootstrap_precision_seeds.csv`, the last column of each panel of Table S2.6) and gives the bands for the two gaps of Section 5
   (`bootstrap_precision_gaps.csv`). It takes about an hour on two cores.
 
 In every script and notebook, an interval or a band needs at least 95 percent of its
@@ -195,30 +196,32 @@ wages and new-lease rents quoted in the Introduction, from
 
 ## Where the results appear in the paper
 
+This table uses the numbering of version 85.
+
 | File in `results/` | Paper |
 |---|---|
-| `first_year_components.csv` | Table 1, Section 5, Table S3.5 and the text of Online Appendix S3 |
+| `first_year_components.csv` | Table 1, Section 5, Table S3.4 and the text of Online Appendix S3 |
 | `innovation_scale.csv` | Section 4.2, the standard deviation of the innovation |
 | `table1_panel_a.csv`, `table1_panel_b.csv`, `table1_pooled_forecasts.csv` | Table 2 and Section 6 |
 | `table1_settings.csv` | Section 6 and Online Appendix S2, other training samples and lags |
 | `table1_sydney_hedonic/` | Section 6, Sydney's hedonic index |
-| `lead_correlations.csv`, `lead_correlations_filtered.csv` | Table S2.3, Section 6 and Online Appendix S2 |
+| `lead_correlations.csv`, `lead_correlations_filtered.csv` | Online Appendix S2, the best lags and the rates they imply, and Section 6; the full table is not reported in version 85 |
 | `full_block8.csv` | Figure 2, Section 5, and the common-control projections in Online Appendix S3 |
 | `full_block12.csv` | Online Appendix S3, bands with twelve-quarter blocks |
 | `pre2020_block8.csv` | Section 5 and Online Appendix S3, windows ending by 2019 |
 | `matched_estimates.csv`, `matched_prediction.csv`, `benchmark_bootstrap.csv` | Section 8.4 and the estimated-ω row of Table 5 |
 | `estimates_four_city_omega_*.csv` | The four-city parameters with 90 percent bootstrap intervals: the speed of tenure switching in the notes to Table 5 |
-| other `*_omega_*.csv` | Table 5; for 0.14 and `est` also Table S2.4; for 0.14, 0.35 and `est` Figure S2.2; for `est` Table S2.2 |
-| `omega_fit_counts.csv` | Table S9.1, four-city columns |
-| `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.8 and the text around it, Section 8.4, and the conditional test result in Table 5 |
+| other `*_omega_*.csv` | Table 5; for 0.14 also the fit described in Online Appendix S2; for `est` Table S2.3. The table and the figure of the bands (S2.4 and S2.2 in version 84) are not reported in version 85 |
+| `omega_fit_counts.csv` | Not reported in version 85 (Table S9.1 in version 84, four-city columns) |
+| `bootstrap_precision_heldout.csv`, `bootstrap_precision_seeds.csv` | Table S2.6 and the text around it, Section 8.4, and the conditional test result in Table 5 |
 | `bootstrap_precision_gaps.csv` | Section 5 and Online Appendix S3, bands with other seeds and 99,999 draws; the open marker in Figure 2 |
-| `first_year_split.csv`, `first_year_split_paths.csv` | Table S3.4, the percentile intervals of Table S3.5, and the bands with the current-quarter changes held fixed in Section 5 and Online Appendix S3 |
+| `first_year_split.csv`, `first_year_split_paths.csv` | Table S3.3, the percentile intervals of Table S3.4, and the bands with the current-quarter changes held fixed in Section 5 and Online Appendix S3 |
 | `terminal_date_check.csv`, `terminal_date_intervals.csv` | Online Appendix S9.1, terminal date |
 | `outcome_specific_pandemic.csv` | Table S3.1 |
 | `pre2020_comparison.csv` | Online Appendix S3, windows ending by 2019 against the full sample |
-| `own_window.csv`, `own_window_changes.csv` | Table S3.2, upper panel, and the text of Online Appendix S3 |
-| `common_window.csv`, `common_window_changes.csv` | Table S3.3 and Section 5, controls over the window with common controls |
-| `own_hedonic.csv`, `common_hedonic.csv` | Table S2.5, lower panel |
+| `own_window.csv`, `own_window_changes.csv` | The text of Online Appendix S3 on earlier rent responses; the full table is not reported in version 85 (Table S3.2 in version 84, upper panel) |
+| `common_window.csv`, `common_window_changes.csv` | Table S3.2 and Section 5, controls over the window with common controls |
+| `own_hedonic.csv`, `common_hedonic.csv` | Table S2.1, lower panel |
 | `apra/`, `apra_variants/` | Online Appendix S5 (next section) |
 
 ## APRA instruments: `apra/`
@@ -284,7 +287,8 @@ Python refits match the R intervals of Table 4 to 2e-6, except the lower bound o
 on Linux with R 4.3.3 and Python 3.13, `sh analysis/run_all.sh` reproduced
 every file in `results/` to rounding error, except that some bootstrap refits
 of the model stop at different points on the κ–η ridge; no number reported in
-the paper changed. The upper panel of Table S2.5
+the paper changed. The upper panel of Table S2.1
 (`01c_sydney_bond_index.R`) and the postcode comparison in Online Appendix S2
 (`01d_sydney_bond_plots.R`) need the NSW bond records, which are not in the
-repository. `verification/version_84/table_sources/sydney_bond/` holds two of their outputs.
+repository. Both ran again on 29 December 2026 from the authors' copy of the records;
+`verification/version_84/` and `verification/version_85/` hold their outputs.

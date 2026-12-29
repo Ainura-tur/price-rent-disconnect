@@ -12,13 +12,12 @@
 #   Figure 3     fig_lp_irf_adjusted.png               0.8 \textwidth
 #   Figure 4     fig_model_fit.png                     0.8
 #   Figure S2.1  fig_new_lease_lp.png                  1.0
-#   Figure S6.1  fig_lp_postimpact.png                 0.85
 #   Figure S9.1  fig_model_profile.png                 1.0
 #
-# Figure 1 comes from 06b_new_lease_index_figure.R, and Figures 2 and S2.2 from
+# Figure 1 comes from 06b_new_lease_index_figure.R, and Figure 2 from
 # the Python scripts in analysis/. Figure A.1 is TikZ code in the paper's LaTeX
 # source. This script also draws figures that the paper does not include:
-# fig_transmission, fig_rental_trajectories, fig_price_rent_gap, fig_real_rent,
+# fig_lp_postimpact (Figure S6.1 until version 84), fig_transmission, fig_rental_trajectories, fig_price_rent_gap, fig_real_rent,
 # fig_model_counterfactual, fig_model_inflation, fig_lpiv_main,
 # fig_cr_valid_range, fig_divergence and fig_model_counterfactual_window.
 #
@@ -65,7 +64,7 @@ LW   <- 0.9                    # main lines
 PAL  <- c(Price = "#c0392b", Rent = "#1b6f7a")
 AMBER <- "#c87f0a"             # new-lease rents; passes colour-vision checks against both PAL colours
 # Legend names, and a shape for each outcome, because the two PAL colours print
-# as almost the same grey. Figures 1, 2 and S2.2 use the same colours.
+# as almost the same grey. Figures 1 and 2 use the same colours.
 LABEL <- c(Price = "Dwelling prices", Rent = "CPI rents")
 SHAPE <- c(Price = 16, Rent = 17)
 scale_outcome <- list(scale_colour_manual(values = PAL, labels = LABEL),
@@ -378,7 +377,7 @@ if (file.exists(file.path(CLEAN, "panel_combined.rds"))) {
   save_fig(city_fig("real_rent", "Rent / WPI"), "fig_real_rent.png", 1, 3.6)
 } else skip("City rent and price figures", "panel_combined.rds", "01_build_panel.R", dir = CLEAN)
 
-# ---- Figures 3 and S6.1: local projections (02c) ------------------------------------
+# ---- Figure 3 and fig_lp_postimpact: local projections (02c) ------------------------------------
 if (have("sa_C_lp.csv")) {
   C <- rd("sa_C_lp.csv")
 
@@ -413,7 +412,7 @@ if (have("sa_C_lp.csv")) {
     labs(x = "Quarters after the innovation", y = "Log points", colour = NULL, fill = NULL, shape = NULL) +
     theme_paper
   save_fig(gF1, "fig_lp_postimpact.png", 0.85, 5.15)
-} else skip("Figures 3 and S6.1", "sa_C_lp.csv", "02c_sa_additions.R")
+} else skip("Figure 3 and fig_lp_postimpact", "sa_C_lp.csv", "02c_sa_additions.R")
 
 # ---- Figure S2.1: rents on new leases (02f) -----------------------------------------
 # Panel (a): the three responses with 90 percent Driscoll-Kraay bands, as in

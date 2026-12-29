@@ -10,11 +10,12 @@
 #
 # The steps, in the order they run. The script stops at the first one that fails.
 #   r_stages             run_all.R: every R stage; with --bootstrap unless --quick
-#   bootstrap_precision  Table S2.8 and the bands with 99,999 draws (not with --quick)
-#   heldout_019          Table S2.8, 399 draws at a rate of 0.19 (not with --quick)
+#   bootstrap_precision  Table S2.6 and the bands with 99,999 draws (not with --quick)
+#   heldout_019          Table S2.6, 399 draws at a rate of 0.19 (not with --quick)
 #   analysis             analysis/run_all.sh: every script in analysis/, with the
-#                        notebooks for Table 1 and for Figures 2 and S2.2
-#   omega_fit_counts     Table S9.1, four cities (not with --quick)
+#                        notebooks for Table 1 and for Figure 2
+#   omega_fit_counts     four-city fits and draws at a bound; not reported since
+#                        version 85 (not with --quick)
 #   independent_table1   Table 1, computed a second time by another program
 #   check_tables         compares the paper's tables with the outputs; runs if
 #                        manuscript/ holds the paper's two LaTeX files
